@@ -1,21 +1,32 @@
 import * as U from "../util.js";
-import { cached } from "../api.js";
+import { loadServers } from "../serverViews.js";
 import { barChart } from "../charts.js";
 import { t, tp } from "../i18n/index.js";
 
 let rootEl = null;
 let runsPayload = null;
-let accountsPayload = null;
 let days = 30;
 let openExit = null;
+let groups = [];
+let serverFilter = "all";
+let showAllRuns = false;
+let loadingMore = false;
+let refreshSequence = 0;
+
+function hasRemovedHistory() {
+  return groups.some((group) => group.server.deletedAt &&
+    ((group.runs?.runs || []).length || (group.runs?.exits || []).length ||
+      Object.values(group.accounts?.histories || {}).some((history) => history.length)));
+}
 
 function dailyBars() {
-  const histories = accountsPayload?.histories || {};
   const totals = new Map();
 
-  for (const history of Object.values(histories)) {
-    for (const day of U.bucketByDay(history)) {
-      totals.set(day.dayKey, (totals.get(day.dayKey) || 0) + day.gained);
+  for (const group of groups.filter((item) => serverFilter === "all" || item.server.id === serverFilter)) {
+    for (const history of Object.values(group.accounts?.histories || {})) {
+      for (const day of U.bucketByDay(history)) {
+        totals.set(day.dayKey, (totals.get(day.dayKey) || 0) + day.gained);
+      }
     }
   }
 
@@ -61,13 +72,15 @@ function isInformative(r) {
 }
 
 function renderRuns() {
-  const runs = (runsPayload?.runs || []).filter(isInformative);
+  const runs = (runsPayload?.runs || []).filter((run) => (serverFilter === "all" || run.serverId === serverFilter) && (showAllRuns || isInformative(run)));
   const body = U.$("#runsBody", rootEl);
+  const serverClass = hasRemovedHistory() ? "" : ' class="multi-server-only"';
 
   if (!runs.length) {
-    body.innerHTML = `<tr><td colspan="7" class="empty-note">${U.escapeHtml(
-      t("runs.empty"),
-    )}</td></tr>`;
+    body.innerHTML =
+      `<tr><td colspan="${!serverClass || document.documentElement.hasAttribute("data-multi-server") ? 8 : 7}" class="empty-note">${U.escapeHtml(
+        t("runs.empty"),
+      )}</td></tr>`;
     return;
   }
 
@@ -82,6 +95,7 @@ function renderRuns() {
             )
             : "\u2013";
       return `<tr>
+                <td${serverClass}>${U.escapeHtml(r.serverName)}</td>
                 <td>${U.statusPill(r.status, r.outcome ? `Script reported: ${r.outcome}` : "")}</td>
                 <td>${U.escapeHtml(U.fmtDateTime(r.startTs || r.endTs))}</td>
                 <td>${U.escapeHtml(duration)}</td>
@@ -107,7 +121,7 @@ function exitPill(run) {
 }
 
 function renderExits() {
-  const exits = runsPayload?.exits || [];
+  const exits = (runsPayload?.exits || []).filter((run) => serverFilter === "all" || run.serverId === serverFilter);
   const list = U.$("#exitList", rootEl);
 
   U.$("#exitsError", rootEl).hidden = !runsPayload?.apiError;
@@ -138,7 +152,7 @@ function renderExits() {
       const detail = isOpen
         ? `<ul class="runacc-list">${(run.accounts || [])
           .map(
-            (a) => `<li class="runacc">
+            (a) => `<li class="runacc" data-server-id="${U.escapeAttr(run.serverId || "")}">
                             ${U.statusPill(a.success === true ? "success" : /run cancelled|stopped/i.test(a.error || "") ? "stopped" : "error")}
                             <span class="runacc-email">${U.escapeHtml(a.email)}</span>
                             <span class="runacc-detail">${U.escapeHtml(
@@ -156,6 +170,7 @@ function renderExits() {
       return `<li class="exit-item">
                 <button type="button" class="exit-head" data-exit="${i}" aria-expanded="${isOpen}">
                     ${exitPill(run)}
+                    <span${hasRemovedHistory() ? "" : ' class="multi-server-only"'}>${U.escapeHtml(run.serverName)}</span>
                     <span class="exit-when">${U.escapeHtml(U.fmtDateTime(run.endedAt || run.startedAt))}</span>
                     <span class="exit-meta">${[
                       t("runs.exit.points", {
@@ -192,9 +207,10 @@ export default {
   labelKey: "tab.runs",
   interval: 20000,
 
-  mount(root) {
+  mount(root, ctx) {
     rootEl = root;
     root.innerHTML = `
+            <label class="field field--inline multi-server-only" id="runsServerField"><span>Server</span><select id="runsServer" class="input"><option value="all">All servers</option></select></label>
             <section class="panel" aria-labelledby="runs-chart-heading">
                 <div class="panel-head">
                     <h2 id="runs-chart-heading" data-i18n="runs.pointsPerDay">Points per day</h2>
@@ -212,12 +228,14 @@ export default {
                 <div class="panel-head">
                     <h2 id="runs-table-heading" data-i18n="runs.tableHeading">Run history</h2>
                     <span class="panel-sub" data-i18n="runs.tableSub">Parsed from the bot&rsquo;s own log output</span>
+                    <label class="check"><input type="checkbox" id="runsShowAll"><span data-i18n="runs.showAll">Show all recorded runs</span></label>
+                    <button type="button" class="btn" id="runsLoadMore" data-i18n="runs.loadMore">Load older runs</button>
                 </div>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th data-i18n="runs.th.status">Status</th><th data-i18n="runs.th.started">Started</th><th data-i18n="runs.th.duration">Duration</th>
+                                <th id="runsServerHeading" class="multi-server-only" data-i18n="runs.th.server">Server</th><th data-i18n="runs.th.status">Status</th><th data-i18n="runs.th.started">Started</th><th data-i18n="runs.th.duration">Duration</th>
                                 <th data-i18n="runs.th.accounts">Accounts</th><th data-i18n="runs.th.gained">Gained</th><th data-i18n="runs.th.newTotal">New total</th><th data-i18n="runs.th.version">Version</th>
                             </tr>
                         </thead>
@@ -235,6 +253,40 @@ export default {
                 <ul class="exit-list" id="exitList"></ul>
             </section>`;
 
+    U.$("#runsServer", root).addEventListener("change", (event) => {
+      serverFilter = event.target.value;
+      openExit = null;
+      this.redraw();
+    });
+    U.$("#runsShowAll", root).addEventListener("change", (event) => {
+      showAllRuns = event.target.checked;
+      renderRuns();
+    });
+    U.$("#runsLoadMore", root).addEventListener("click", async () => {
+      if (loadingMore) return;
+      loadingMore = true;
+      const button = U.$("#runsLoadMore", root);
+      button.disabled = true;
+      const targets = groups.filter((group) => group.runs && (serverFilter === "all" || group.server.id === serverFilter));
+      const results = await Promise.allSettled(targets.map((group) =>
+        ctx.api.forServer(group.server.id, group.archived).runs(100, group.runs.runs.length)));
+      const errors = [];
+      results.forEach((result, index) => {
+        const group = groups.find((item) => item.server.id === targets[index].server.id);
+        if (!group?.runs) return;
+        if (result.status === "rejected") {
+          errors.push(`${group.server.name}: ${result.reason.message}`);
+          return;
+        }
+        const existing = new Set(group.runs.runs.map((run) => run.id));
+        group.runs.runs.push(...result.value.runs.filter((run) => !existing.has(run.id)));
+      });
+      if (errors.length) U.toast(errors.join(" · "), "error");
+      this.updatePayload();
+      this.redraw();
+      loadingMore = false;
+      button.disabled = false;
+    });
     root.querySelectorAll("button[data-days]").forEach((btn) =>
       btn.addEventListener("click", () => {
         days = Number(btn.dataset.days);
@@ -247,11 +299,40 @@ export default {
   },
 
   async refresh(ctx) {
-    [runsPayload, accountsPayload] = await Promise.all([
-      cached("runs", () => ctx.api.runs(100), 5000),
-      cached("accounts", ctx.api.accounts, 5000),
-    ]);
+    const previous = groups;
+    const sequence = ++refreshSequence;
+    const nextGroups = await loadServers(ctx.api, ["runs", "accounts"], { historical: true });
+    if (sequence !== refreshSequence) return;
+    groups = nextGroups;
+    for (const group of groups) {
+      const older = previous.find((item) => item.server.id === group.server.id)?.runs?.runs || [];
+      if (!group.runs) continue;
+      const current = new Set(group.runs.runs.map((run) => run.id));
+      group.runs.runs.push(...older.filter((run) => !current.has(run.id)));
+    }
+    const hasRemoved = hasRemovedHistory();
+    U.$("#runsServerField", rootEl).classList.toggle("multi-server-only", !hasRemoved);
+    U.$("#runsServerHeading", rootEl).classList.toggle("multi-server-only", !hasRemoved);
+    const select = U.$("#runsServer", rootEl);
+    if (serverFilter !== "all" && !groups.some((group) => group.server.id === serverFilter)) serverFilter = "all";
+    if (!hasRemoved && !document.documentElement.hasAttribute("data-multi-server")) serverFilter = "all";
+    select.innerHTML = '<option value="all">All servers</option>' + groups.map(({ server }) =>
+      `<option value="${U.escapeAttr(server.id)}">${U.escapeHtml(server.name)}${server.deletedAt ? " (removed)" : !server.enabled ? " (disabled)" : ""}</option>`).join("");
+    select.value = serverFilter;
+    this.updatePayload();
     this.redraw();
+  },
+
+  updatePayload() {
+    const collect = (field) => groups.flatMap((group) => (group.runs?.[field] || []).map((run) => ({
+      ...run, serverId: group.server.id, serverName: `${group.server.name}${group.server.deletedAt ? " (removed)" : ""}`,
+    }))).sort((a, b) =>
+      (Date.parse(b.startTs || b.startedAt || b.endTs || b.endedAt) || 0) -
+      (Date.parse(a.startTs || a.startedAt || a.endTs || a.endedAt) || 0));
+    runsPayload = {
+      runs: collect("runs"), exits: collect("exits"),
+      apiError: groups.flatMap((group) => [...group.errors, group.runs?.apiError, group.accounts?.apiError].filter(Boolean).map((error) => `${group.server.name}: ${error}`)).join(" · "),
+    };
   },
 
   redraw() {

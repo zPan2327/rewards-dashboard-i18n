@@ -1,6 +1,15 @@
 import * as U from "../util.js";
-import { cached } from "../api.js";
-import { hasKey, t, tp } from "../i18n/index.js";
+import { t } from "../i18n/index.js";
+import { combineAccounts, loadServers } from "../serverViews.js";
+import {
+  renderActivity,
+  summaryChips,
+  migrationChip,
+  renderMigration,
+  renderLoading,
+  renderLoadError,
+  pickDay,
+} from "./activityTable.js";
 
 let accountsPayload = null;
 let rootEl = null;
@@ -11,47 +20,27 @@ const launching = new Set();
 const selectedForBatch = new Set();
 const expandedAccounts = new Set();
 const expandedFeatures = new Set();
+const expandedActivity = new Set(); // "email|day|group" rows opened in the points table
+const selectedActivityDay = new Map(); // lower-cased email -> chosen Rewards day
+let groups = [];
+let includeHistory = false;
+let refreshSequence = 0;
 let batchRunning = false;
 
 // Two-step delete: a key must be "armed" by a first click before a second
 // click on the confirm button actually deletes anything, so there's no way
 // to remove an account's dashboard data with a single accidental click.
 const deleteArmed = new Set();
+const deleteArmedAt = new Map(); // key -> when armed; see U.confirmReady
 const deleting = new Set();
 
-const SOURCE_LABELS = {
-  search: "accounts.source.search",
-  bonus: "accounts.source.bonus",
-  read: "accounts.source.read",
-  checkIn: "accounts.source.checkIn",
-  claimReward: "accounts.source.claimReward",
-  claimBonus: "accounts.source.claimBonus",
-  urlReward: "accounts.source.urlReward",
-  visualSearch: "accounts.source.visualSearch",
-  appReward: "accounts.source.appReward",
-  punchcard: "accounts.source.punchcard",
-  searchOnBing: "accounts.source.searchOnBing",
-  "daily-set": "accounts.source.dailySet",
-  "more-promotions": "accounts.source.morePromotions",
-  "punchcard-child": "accounts.source.punchcardChild",
-  "punchcard-data": "accounts.source.punchcardData",
-  "app-data": "accounts.source.appData",
-  "daily-check-in": "accounts.source.dailyCheckIn",
-  "read-to-earn": "accounts.source.readToEarn",
-  "visual-search": "accounts.source.visualSearchDash",
-  "visual search": "accounts.source.visualSearchPlain",
-  "bonus-search": "accounts.source.bonusSearch",
-  "browser-search-api-report": "accounts.source.experimentalApi",
-  "search-on-bing": "accounts.source.exploreOnBing",
-  "url-reward": "accounts.source.websiteReward",
-  "doEnsureStreakProtection": "accounts.source.streakProtection",
-  doActivateSearchPerk: "accounts.source.searchPerk",
-  doClaimBonusPoints: "accounts.source.bonusPointClaim",
-  doVisualSearch: "accounts.source.visualSearchTask",
-};
+function statusFor(serverId) {
+  const group = groups.find((item) => item.server.id === serverId);
+  return group?.archived ? group.summary?.status : context?.statusFor(serverId) || group?.summary?.status;
+}
 
-function controlState() {
-  const status = context?.status;
+function controlState(serverId) {
+  const status = statusFor(serverId);
   const usable = Boolean(status?.reachable && status?.authOk !== false);
   const running = Boolean(status?.botRunning);
   return { usable, running };
@@ -66,15 +55,12 @@ function selectableAccounts() {
 async function runAccount(account) {
   if (!context || !account.configured || !Number.isInteger(account.index)) return;
 
-  launching.add(account.index);
+  launching.add(account.key);
   render(rootEl);
   try {
-    await context.api.control("start", { accountIndex: account.index });
+    await context.api.forServer(account.serverId).control("start", { accountIndex: account.index });
     context.toast(
-      t("accounts.toast.runOnlyStarted", {
-        index: account.index,
-        email: account.email,
-      }),
+      `Started ACCOUNT_${account.index} only (${account.email}).`,
       "success",
     );
     context.invalidate();
@@ -82,7 +68,7 @@ async function runAccount(account) {
   } catch (error) {
     context.toast(error.message, error.status === 409 ? "warn" : "error");
   } finally {
-    launching.delete(account.index);
+    launching.delete(account.key);
     render(rootEl);
   }
 }
@@ -91,11 +77,12 @@ async function deleteAccount(account) {
   if (!context) return;
 
   deleteArmed.delete(account.key);
+  deleteArmedAt.delete(account.key);
   expandedFeatures.delete(account.key);
   deleting.add(account.key);
   render(rootEl);
   try {
-    await context.api.deleteDashboardAccount(account.email);
+    await context.api.forServer(account.serverId).deleteDashboardAccount(account.email);
     context.toast(t("accounts.toast.deleted", { email: account.email }), "success");
     context.invalidate();
     await context.refresh();
@@ -110,29 +97,21 @@ async function deleteAccount(account) {
 async function runSelectedAccounts() {
   if (!context) return;
   const configured = selectableAccounts();
-  const selectedIndexes = configured
-    .filter((a) => selectedForBatch.has(a.index))
-    .map((a) => a.index);
-  if (!selectedIndexes.length) return;
-
-  // The control API only accepts an exclusion list, so a "run these x of y"
-  // request is expressed as "exclude everyone else".
-  const excludedAccountIndexes = configured
-    .filter((a) => !selectedForBatch.has(a.index))
-    .map((a) => a.index);
-  const startBody = excludedAccountIndexes.length ? { excludedAccountIndexes } : {};
+  const targets = groups.filter((group) => configured.some((a) =>
+    a.serverId === group.server.id && selectedForBatch.has(a.key)));
+  if (!targets.length) return;
+  if (targets.length > 1 && !window.confirm(`Start selected accounts on these servers?\n\n${targets.map((g) => g.server.name).join("\n")}`)) return;
 
   batchRunning = true;
   render(rootEl);
   try {
-    await context.api.control("start", startBody);
-    context.toast(
-      t("accounts.toast.batchStarted", {
-        selected: selectedIndexes.length,
-        total: configured.length,
-      }),
-      "success",
-    );
+    const results = await Promise.allSettled(targets.map((group) => {
+      const serverAccounts = configured.filter((a) => a.serverId === group.server.id);
+      const excludedAccountIndexes = serverAccounts.filter((a) => !selectedForBatch.has(a.key)).map((a) => a.index);
+      return context.api.forServer(group.server.id).control("start", excludedAccountIndexes.length ? { excludedAccountIndexes } : {});
+    }));
+    const failures = results.flatMap((result, index) => result.status === "rejected" ? [`${targets[index].server.name}: ${result.reason.message}`] : []);
+    context.toast(failures.length ? `Some runs failed: ${failures.join(" · ")}` : `Started selected accounts on ${targets.length} server(s).`, failures.length ? "error" : "success");
     context.invalidate();
     await context.refresh();
   } catch (error) {
@@ -145,20 +124,16 @@ async function runSelectedAccounts() {
 
 function renderBatchToolbar(root) {
   const configured = selectableAccounts();
-  const configuredIndexes = new Set(configured.map((a) => a.index));
+  const configuredIndexes = new Set(configured.map((a) => a.key));
   // Drop selections for accounts that disappeared (e.g. .env edited).
   for (const index of [...selectedForBatch]) {
     if (!configuredIndexes.has(index)) selectedForBatch.delete(index);
   }
 
-  const { usable, running } = controlState();
   const count = selectedForBatch.size;
   const total = configured.length;
 
-  U.$("#accountsSelectedCount", root).textContent = t(
-    "accounts.batch.selectedCount",
-    { selected: count, total },
-  );
+  U.$("#accountsSelectedCountValue", root).textContent = `${count}/${total}`;
 
   const allBtn = U.$("#accountsSelectAll", root);
   allBtn.checked = total > 0 && count === total;
@@ -166,186 +141,11 @@ function renderBatchToolbar(root) {
   allBtn.disabled = total === 0;
 
   const runBtn = U.$("#accountsRunSelected", root);
-  runBtn.disabled = !usable || running || batchRunning || count === 0;
-  U.$(".accounts-run-selected-label", runBtn).textContent = batchRunning
-    ? t("common.starting")
-    : t("accounts.batch.runSelected");
-}
-
-function featureLabel(activity) {
-  const name = cleanFeatureText(activity.activity || activity.name || "Activity");
-  const legacyPromotion = /^(Daily set|More promotions):\s*["“](.+?)["”]$/i.exec(name);
-  const sourceKey = name.charAt(0).toLowerCase() + name.slice(1);
-  const labelKey =
-    SOURCE_LABELS[name] ||
-    SOURCE_LABELS[sourceKey] ||
-    SOURCE_LABELS[name.toLowerCase()];
-  const category = labelKey
-    ? t(labelKey)
-    : legacyPromotion?.[1] ||
-      name
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .replace(/[-_]/g, " ")
-        .replace(/\b\w/g, (char) => char.toUpperCase());
-  const title = cleanFeatureText(activity.title || legacyPromotion?.[2] || "");
-  return cleanFeatureText(title ? `${category}: ${title}` : category);
-}
-
-function cleanFeatureText(value) {
-  return String(value).trim().replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, "");
-}
-
-function featureState(reason, status) {
-  if (/unavailable|not available|quota unavailable|perk unavailable/i.test(reason)) return "unavailable";
-  if (status === "failed" || /\bfailed\b/i.test(reason)) return "failed";
-  if (status === "skipped" || /\bskipped\b/i.test(reason)) return "skipped";
-  return "unconfirmed";
-}
-
-function partialReasonFeatures(reason) {
-  if (!reason) return [];
-  return reason.split(/;\s*/).map(item => {
-    const promotion = /^More promotions:\s*["“](.+?)["”]:\s*(.*)$/i.exec(item);
-    const match = /^([^:]+):\s*(.*)$/.exec(item);
-    if (!match) return null;
-    const promotionTitle = /^More promotions\s*\((.+)\)$/i.exec(match[1].trim());
-    const label = promotion?.[1] || promotionTitle?.[1] || match[1].trim();
-    const detail = promotion?.[2] || match[2];
-    return { label, state: featureState(detail, "unconfirmed"), reason: detail };
-  }).filter(Boolean);
-}
-
-// last_error holds the list of incomplete features only for an account that
-// finished "partial" (or, for rows recorded before outcomes were stored, one
-// that succeeded with a reason). For failed/cancelled accounts it is a plain
-// error message and must not be split into pseudo-features.
-function partialReason(account) {
-  if (account.lastOutcome === "partial") return account.lastError;
-  if (account.lastOutcome == null && account.status === "success") return account.lastError;
-  return null;
-}
-
-function featureChips(account, afterEarned = "") {
-  const activities = Array.isArray(account.activities) ? account.activities : [];
-  const earned = new Map();
-  const outstanding = new Map();
-  const activityLabels = new Set();
-
-  function addChip(collection, key, label, detail, reason) {
-    let chip = collection.get(key);
-    if (!chip) {
-      chip = { label, detail, count: 0, reasons: new Set() };
-      collection.set(key, chip);
-    }
-    chip.count += 1;
-    if (reason) chip.reasons.add(reason);
-  }
-
-  for (const activity of activities) {
-    const label = featureLabel(activity);
-    const key = label.toLowerCase();
-    const reason = [activity.reason, activity.message].filter(Boolean).join("; ");
-    const alreadyComplete = activity.status === "skipped" && /already[- ]complete|offer-state-confirmed/i.test(reason);
-    if (activity.status === "confirmed" || activity.status === "completed" || alreadyComplete) {
-      const points = alreadyComplete
-        ? t("accounts.activity.alreadyComplete")
-        : activity.pointsKnown === false || activity.pointsGained == null
-        ? t("accounts.activity.pointsUnverified")
-        : t("accounts.activity.points", {
-            points: U.fmtSigned(Number(activity.pointsGained)),
-          });
-      addChip(earned, `${key}|${points.toLowerCase()}`, label, points, reason);
-      activityLabels.add(key);
-    } else if (["unconfirmed", "skipped", "failed", "unavailable"].includes(activity.status)) {
-      const state = featureState(reason, activity.status);
-      addChip(outstanding, `${key}|${state}`, label, state, reason);
-      activityLabels.add(key);
-    }
-  }
-
-  for (const item of partialReasonFeatures(account.lastError)) {
-    const label = cleanFeatureText(item.label);
-    const key = label.toLowerCase();
-    if (activityLabels.has(key)) continue;
-    addChip(outstanding, `${key}|${item.state}`, label, item.state, item.reason);
-  }
-
-  if (!earned.size) {
-    for (const [source, points] of Object.entries(account.live?.bySource || {})) {
-      if (Number(points) <= 0) continue;
-      const label = SOURCE_LABELS[source]
-        ? t(SOURCE_LABELS[source])
-        : source
-            .replace(/[-_]/g, " ")
-            .replace(/\b\w/g, (char) => char.toUpperCase());
-      addChip(
-        earned,
-        `${label.toLowerCase()}|${points}`,
-        label,
-        t("accounts.activity.points", { points: U.fmtSigned(Number(points)) }),
-      );
-    }
-  }
-
-  const renderChips = (chips, className) => [...chips.values()].map((chip) => {
-    const count = chip.count > 1 ? ` x${chip.count}` : "";
-    const title = [...chip.reasons].join("; ") || chip.label;
-    return `<span class="point-source ${className}" title="${U.escapeAttr(title)}"><strong>${U.escapeHtml(chip.label)}</strong> ${U.escapeHtml(chip.detail + count)}</span>`;
+  runBtn.disabled = batchRunning || count === 0 || configured.some((account) => {
+    const { usable, running } = controlState(account.serverId);
+    return selectedForBatch.has(account.key) && (!usable || running);
   });
-
-  return [...renderChips(earned, "point-source--complete"), afterEarned, ...renderChips(outstanding, "point-source--target")].join("");
-}
-
-// Day totals the per-activity chips can't show: script points no activity line
-// accounts for, and balance movement from outside the script (e.g. Xbox).
-function reconciliationChips(account, activities) {
-  const history = (accountsPayload?.histories || {})[account.key] || [];
-  if (!history.length) return "";
-  const todayKey = U.tzDayKey(new Date());
-  const scriptToday = history
-    .filter((h) => U.tzDayKey(h.ts) === todayKey)
-    .reduce((sum, h) => sum + (h.gained ?? 0), 0);
-  const trueToday = U.bucketByDay(history).find((d) => d.dayKey === todayKey)?.gained;
-  if (trueToday == null) return "";
-
-  const chips = [];
-  const list = Array.isArray(activities) ? activities : [];
-  if (list.length) {
-    const attributed = list.reduce(
-      (sum, a) => sum + (a.status === "completed" || a.status === "confirmed" ? Number(a.pointsGained) || 0 : 0),
-      0,
-    );
-    const unattributed = scriptToday - attributed;
-    if (unattributed > 0) {
-      chips.push(`<span class="point-source point-source--complete" title="${U.escapeAttr(t("accounts.activity.otherScriptPointsTitle"))}"><strong>${U.escapeHtml(t("accounts.activity.otherScriptPoints"))}</strong> ${U.escapeHtml(t("accounts.activity.points", { points: U.fmtSigned(unattributed) }))}</span>`);
-    }
-  }
-  const outside = trueToday - scriptToday;
-  if (outside !== 0) {
-    chips.push(`<span class="point-source point-source--complete" title="${U.escapeAttr(t("accounts.activity.outsideScriptTitle"))}"><strong>${U.escapeHtml(t("accounts.activity.outsideScript"))}</strong> ${U.escapeHtml(t("accounts.activity.points", { points: U.fmtSigned(outside) }))}</span>`);
-  }
-  return chips.join("");
-}
-
-function earnableChips(account) {
-  const earnable = account.earnable || account.live?.earnable;
-  if (!earnable) return "";
-  const labels = {
-    mobile: "accounts.earnable.mobile",
-    browser: "accounts.earnable.desktop",
-    app: "accounts.earnable.app",
-  };
-  return Object.entries(labels)
-    .filter(([key]) => Number(earnable[key]) > 0)
-    .map(
-      ([key, labelKey]) =>
-        `<span class="point-source point-source--target"><strong>${U.escapeHtml(
-          t(labelKey),
-        )}</strong> ${U.escapeHtml(U.fmtNumber(earnable[key]))} ${U.escapeHtml(
-          t("accounts.earnable.suffix"),
-        )}</span>`,
-    )
-    .join("");
+  U.$(".accounts-run-selected-label", runBtn).textContent = batchRunning ? t("common.starting") : t("accounts.batch.runSelected");
 }
 
 function protectionPresentation(account) {
@@ -354,29 +154,16 @@ function protectionPresentation(account) {
   const remaining = account.streakProtectionRemainingDays;
   const days =
     remaining == null
-      ? t("accounts.protection.daysUnavailable")
-      : tp("accounts.protection.daysLeft", remaining);
-  // The chip reads "180 days left" while its tooltip reads "180 protection
-  // days left" - two lengths of the same figure, kept apart on purpose so
-  // the English output matches the original dashboard exactly.
-  const daysLong =
-    remaining == null
-      ? t("accounts.protection.daysUnavailable")
-      : tp("accounts.protection.daysLeftLong", remaining);
-  const stateLabel = account.streakProtectionEnabled
-    ? t("common.on")
-    : t("common.off");
+      ? "days unavailable"
+      : `${remaining} protection day${remaining === 1 ? "" : "s"} left`;
+  const state = account.streakProtectionEnabled ? "On" : "Off";
   const streak =
     account.streakCounter == null
-      ? t("accounts.protection.streakUnavailable")
-      : tp("accounts.protection.streakCurrent", account.streakCounter, {
-          count: U.fmtNumber(account.streakCounter),
-        });
+      ? "streak unavailable"
+      : `${U.fmtNumber(account.streakCounter)} day${account.streakCounter === 1 ? "" : "s"} current streak`;
 
   return {
-    daysLong,
-    enabled: Boolean(account.streakProtectionEnabled),
-    state: stateLabel,
+    state,
     days,
     streak,
     pillClass:
@@ -392,7 +179,7 @@ function kv(items) {
   return `<dl class="kv">${items
     .map(
       ([k, v]) =>
-        `<div><dt>${U.escapeHtml(hasKey(k) ? t(k) : k)}</dt><dd>${U.escapeHtml(String(v))}</dd></div>`,
+        `<div><dt>${U.escapeHtml(k)}</dt><dd>${U.escapeHtml(String(v))}</dd></div>`,
     )
     .join("")}</dl>`;
 }
@@ -401,120 +188,54 @@ function detailGroups(a, protection) {
   const groups = [];
 
   groups.push([
-    "accounts.detail.configuration",
+    "Configuration",
     [
-      [
-        "accounts.kv.configuredInEnv",
-        a.configured ? t("common.yes") : t("accounts.kv.seenInLogsOnly"),
-      ],
-      ...(a.geoLocale
-        ? [["accounts.kv.geoLocale", a.geoLocale]]
-        : []),
-      ...(a.langCode ? [["accounts.kv.language", a.langCode]] : []),
-      ...(a.hasTotp != null
-        ? [
-            [
-              "accounts.kv.totpSecret",
-              a.hasTotp ? t("common.set") : t("common.notSet"),
-            ],
-          ]
-        : []),
+      ["Configured in .env", a.configured ? "Yes" : "No \u2014 seen in logs only"],
+      ...(a.geoLocale ? [["Geo locale", a.geoLocale]] : []),
+      ...(a.langCode ? [["Language", a.langCode]] : []),
+      ...(a.hasTotp != null ? [["TOTP secret", a.hasTotp ? "Set" : "Not set"]] : []),
       ...(a.hasRecoveryEmail != null
-        ? [
-            [
-              "accounts.kv.recoveryEmail",
-              a.hasRecoveryEmail ? t("common.set") : t("common.notSet"),
-            ],
-          ]
+        ? [["Recovery email", a.hasRecoveryEmail ? "Set" : "Not set"]]
         : []),
       [
-        "accounts.kv.proxy",
+        "Proxy",
         a.proxy
-          ? `${a.proxy.url}${a.proxy.port ? `:${a.proxy.port}` : ""}${a.proxy.hasCredentials ? t("accounts.kv.proxyAuthenticated") : ""}`
-          : t("common.none"),
+          ? `${a.proxy.url}${a.proxy.port ? `:${a.proxy.port}` : ""}${a.proxy.hasCredentials ? " (authenticated)" : ""}`
+          : "None",
       ],
     ],
   ]);
 
   groups.push([
-    "accounts.detail.streakProtection",
+    "Run history",
     [
-      [
-        "accounts.kv.successStreak",
-        tp("accounts.streak.runs", a.successStreak),
-      ],
-      ...(protection
-        ? [
-          [
-            "accounts.kv.currentStreak",
-            a.streakCounter == null
-              ? t("common.unavailable")
-              : tp("accounts.streak.days", a.streakCounter, {
-                  count: U.fmtNumber(a.streakCounter),
-                }),
-          ],
-          [
-            "accounts.kv.streakProtection",
-            protection.enabled ? t("common.enabled") : t("common.disabled"),
-          ],
-          [
-            "accounts.kv.protectionDaysRemaining",
-            a.streakProtectionRemainingDays == null
-              ? t("common.unavailable")
-              : tp(
-                  "accounts.streak.days",
-                  a.streakProtectionRemainingDays,
-                ),
-          ],
-          ...(a.streakProtectionUpdatedAt
-            ? [
-                [
-                  "accounts.kv.protectionChecked",
-                  U.fmtRelative(a.streakProtectionUpdatedAt),
-                ],
-              ]
-            : []),
-        ]
-        : []),
-    ],
-  ]);
-
-  groups.push([
-    "accounts.detail.runHistory",
-    [
-      ["accounts.kv.runsRecorded", U.fmtNumber(a.apiRuns)],
-      ["accounts.kv.pointsCollected", U.fmtSigned(a.apiTotalCollected)],
-      ["accounts.kv.lastDuration", U.fmtDuration(a.lastDurationSec)],
-      ["accounts.kv.historyPointsLoaded", U.fmtNumber(a.historyCount)],
+      ["Success streak", `${a.successStreak} run${a.successStreak === 1 ? "" : "s"}`],
+      ["Runs recorded by the API", U.fmtNumber(a.apiRuns)],
+      ["Points collected (API history)", U.fmtSigned(a.apiTotalCollected)],
+      ["Last duration", U.fmtDuration(a.lastDurationSec)],
+      ["History points loaded", U.fmtNumber(a.historyCount)],
     ],
   ]);
 
   return `<div class="acc-detail-groups">${groups
     .map(
-      ([titleKey, items]) => `
+      ([title, items]) => `
         <div class="acc-detail-group">
-            <h3 class="acc-detail-group-title">${t(titleKey)}</h3>
+            <h3 class="acc-detail-group-title">${title}</h3>
             ${kv(items)}
         </div>`,
     )
     .join("")}</div>`;
 }
 
-// Mirrors overview.js's statCard icon convention (stat-icon-check /
-// -running / -alert icon-alert-active / -idle with \u2713 / \u25CF / ! / \u2013)
-// so an account's live status reads the same way here as it does there.
 function renderAccountPanel(a, live) {
   const protection = protectionPresentation(a);
-  // The API's live activity list is memory-only; the log-derived one survives restarts.
-  const usingLoggedActivities =
-    !(Array.isArray(live?.activities) && live.activities.length) &&
-    Array.isArray(a.activities) &&
-    a.activities.length > 0;
-  const { usable, running } = controlState();
+  const status = statusFor(a.serverId);
+  const { usable, running } = controlState(a.serverId);
   const displayStatus = U.accountDisplayStatus(
     a,
     live,
-    Boolean(context?.status?.botRunning),
+    Boolean(status?.botRunning),
   );
 
   // Accounts now start one at a time (accountDelay), so mid-run there can be
@@ -526,10 +247,10 @@ function renderAccountPanel(a, live) {
   // Mirrors overview.js: while waiting between accounts, the one named by
   // pendingDelay.nextEmail is up next, so it reads as "pending" rather than
   // whatever its last-observed status happened to be.
-  const nextAccountEmail = context?.status?.pendingDelay?.nextEmail || null;
-  const statusKey = launching.has(a.index)
+  const nextAccountEmail = status?.pendingDelay?.nextEmail || null;
+  const statusKey = launching.has(a.key)
     ? "starting"
-    : U.sleepRemainingSec(context?.status) != null && a.configured
+    : U.sleepRemainingSec(status) != null && a.configured
       ? "sleeping"
       : displayStatus !== "running" && nextAccountEmail && a.email === nextAccountEmail
       ? "pending"
@@ -537,22 +258,14 @@ function renderAccountPanel(a, live) {
 
   const runButton =
     a.configured && Number.isInteger(a.index)
-      ? `<button type="button" class="btn btn-primary btn-small acc-run-button" data-run-account="${a.index}" aria-label="${U.escapeAttr(
-        t("common.runOnlyTitle", { index: a.index }),
-      )}" ${!usable || running || launching.has(a.index) ? "disabled" : ""
-      } title="${U.escapeAttr(
-        t("common.runOnlyTitle", { index: a.index }),
-      )}"><i class="ph ph-play acc-run-icon" aria-hidden="true"></i><span class="acc-run-label">${launching.has(a.index) ? U.escapeHtml(t("common.starting")) : U.escapeHtml(t("common.runOnly"))}</span></button>`
+      ? `<button type="button" class="btn btn-primary btn-small acc-run-button" data-run-account="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("common.runOnlyTitle", { index: a.index }))}" ${!usable || running || launching.has(a.key) ? "disabled" : ""
+      } title="${U.escapeAttr(t("common.runOnlyTitle", { index: a.index }))}"><i class="ph ph-play acc-run-icon" aria-hidden="true"></i><span class="acc-run-label">${launching.has(a.key) ? U.escapeHtml(t("common.starting")) : U.escapeHtml(t("common.runOnly"))}</span></button>`
       : "";
 
   const selectCheckbox =
     a.configured && Number.isInteger(a.index)
-      ? `<label class="check acc-batch-select" title="${U.escapeAttr(
-          t("accounts.batch.selectTitle", { index: a.index }),
-        )}">
-          <input type="checkbox" data-select-account="${a.index}" aria-label="${U.escapeAttr(
-            t("accounts.batch.selectTitle", { index: a.index }),
-          )}" ${selectedForBatch.has(a.index) ? "checked" : ""}>
+      ? `<label class="check acc-batch-select" title="${U.escapeAttr(t("accounts.batch.selectTitle", { index: a.index }))}">
+          <input type="checkbox" data-select-account="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.batch.selectTitle", { index: a.index }))}" ${selectedForBatch.has(a.key) ? "checked" : ""}>
           <span>${U.escapeHtml(t("common.select"))}</span>
         </label>`
       : "";
@@ -561,20 +274,20 @@ function renderAccountPanel(a, live) {
   const detailsId = `acc-details-${U.escapeAttr(a.key)}`;
 
   const isDeleting = deleting.has(a.key);
-  const deleteBlocked = displayStatus === "running" || launching.has(a.index);
-  const deleteButton = deleteArmed.has(a.key)
+  const deleteBlocked = displayStatus === "running" || launching.has(a.key);
+  const deleteButton = a.archived ? "" : deleteArmed.has(a.key)
     ? `<span class="acc-delete-confirm">
-        <button type="button" class="btn btn-icon btn-small" data-cancel-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.cancel"))}" ${isDeleting ? "disabled" : ""} title="${U.escapeAttr(t("accounts.delete.cancel"))}"><i class="ph ph-x" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn-danger btn-icon btn-small" data-confirm-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.confirm"))}" ${isDeleting ? "disabled" : ""} title="${U.escapeAttr(t("accounts.delete.confirmTitle"))}">
+        <button type="button" class="btn btn-icon btn-small" data-cancel-delete="${U.escapeAttr(a.key)}" aria-label="Cancel remove" ${isDeleting ? "disabled" : ""} title="Cancel remove"><i class="ph ph-x" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-danger btn-icon btn-small" data-confirm-delete="${U.escapeAttr(a.key)}" aria-label="Confirm remove account" ${isDeleting ? "disabled" : ""} title="Permanently remove this account and its history from the dashboard">
           <i class="ph ph-trash" aria-hidden="true"></i>
         </button>
       </span>`
-    : `<button type="button" class="btn btn-danger btn-icon btn-small" data-arm-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.arm"))}" ${deleteBlocked ? "disabled" : ""} title="${U.escapeAttr(deleteBlocked ? t("accounts.delete.blocked") : t("accounts.delete.armTitle"))}"><i class="ph ph-trash" aria-hidden="true"></i></button>`;
+    : `<button type="button" class="btn btn-danger btn-small btn-collapse" data-arm-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.arm"))}" ${deleteBlocked ? "disabled" : ""} title="${U.escapeAttr(deleteBlocked ? t("accounts.delete.blocked") : t("accounts.delete.armTitle"))}"><i class="ph ph-trash btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">${U.escapeHtml(t("accounts.delete.arm"))}</span></button>`;
 
   const protectionChip = protection
-    ? `<span class="account-rail-icon ${protection.pillClass}" role="img" aria-label="${U.escapeAttr(t("accounts.protection.chip", { state: protection.state, days: protection.days }))}" title="${U.escapeAttr(t(protection.enabled ? "accounts.protection.chipTitleOn" : "accounts.protection.chipTitleOff", { streak: protection.streak, days: protection.daysLong }))}"><i class="ph ${a.streakProtectionEnabled ? "ph-shield-check" : "ph-shield"}" aria-hidden="true"></i></span>`
+    ? `<span class="account-rail-icon ${protection.pillClass}" role="img" aria-label="Streak protection ${protection.state.toLowerCase()}" title="Streak protection is ${protection.state.toLowerCase()}; ${U.escapeAttr(protection.days)}"><i class="ph ${a.streakProtectionEnabled ? "ph-shield-check" : "ph-shield"}" aria-hidden="true"></i></span>`
     : "";
-  const status = U.pillParts(statusKey);
+  const statusPill = U.pillParts(statusKey);
   const statusIcons = {
     full: "ph-check-circle",
     success: "ph-check-circle",
@@ -594,54 +307,53 @@ function renderAccountPanel(a, live) {
     idle: "ph-minus-circle",
   };
   const statusRail = `
-    <aside class="account-status-rail" aria-label="${U.escapeAttr(t("accounts.statusRail"))}">
-      <span class="account-rail-icon ${status.cls}" role="img" aria-label="${U.escapeAttr(status.label)}" title="${U.escapeAttr(status.label)}"><i class="ph ${statusIcons[statusKey] || statusIcons.idle}" aria-hidden="true"></i></span>
+    <aside class="account-status-rail" aria-label="Account status">
+      <span class="account-rail-icon ${statusPill.cls}" role="img" aria-label="${U.escapeAttr(statusPill.label)}" title="${U.escapeAttr(statusPill.label)}"><i class="ph ${statusIcons[statusKey] || statusIcons.idle}" aria-hidden="true"></i></span>
     </aside>`;
-  const featureChipsHtml = [
-    featureChips({
-      ...(live || {}),
-      ...(usingLoggedActivities ? { activities: a.activities } : {}),
-      lastError: usingLoggedActivities
-        ? null
-        : displayStatus !== a.status
-          ? live?.error || null
-          : partialReason(a) || live?.error,
-    }, reconciliationChips(a, usingLoggedActivities ? a.activities : live?.activities)),
-    earnableChips({ ...(live || {}), earnable: live?.earnable || a.earnable }),
-  ].filter(Boolean).join("");
-  const counts = a.activityCounts;
-  const countsParts = counts
-    ? [
-        ["accounts.activity.completed", counts.completed],
-        ["accounts.activity.incomplete", counts.incomplete],
-        ["accounts.activity.unavailable", counts.unavailable],
-        ["accounts.activity.notApplicable", counts.notApplicable],
-      ]
-        .filter(([, n]) => n != null)
-        .map(([key, n]) => t(key, { count: n }))
-        .join(", ")
-    : "";
-  const countsTitle = countsParts
-    ? t("accounts.activity.countsTitle", { counts: countsParts })
-    : "";
   const featuresOpen = expandedFeatures.has(a.key);
+  // Per-activity accounting from the stored run history. An account with no
+  // data yet (a script upgraded from before v5) shows a migration notice until
+  // its first full v5 run; an account the script skipped (for example for a
+  // high bot score) shows that instead of an empty table.
+  const emailKey = a.email.trim().toLowerCase();
+  const group = groups.find((item) => item.server.id === a.serverId);
+  const activityPayload = group?.activityDays;
+  const activityError = group?.errors.find((error) => error.startsWith("activityDays:"));
+  const actDays = activityPayload?.accounts?.[emailKey] || null;
+  let activityBody;
+  let activitySummary = "";
+  if (actDays?.length) {
+    activityBody = renderActivity(actDays, {
+      email: a.key,
+      selectedDay: selectedActivityDay.get(a.key),
+      expanded: expandedActivity,
+    });
+    activitySummary = summaryChips(pickDay(actDays, selectedActivityDay.get(a.key)));
+  } else if (activityPayload?.synced) {
+    activityBody = renderMigration(activityPayload.scriptMajor);
+    activitySummary = migrationChip(activityPayload.scriptMajor);
+  } else if (activityPayload?.syncError || activityError) {
+    activityBody = renderLoadError(activityPayload?.syncError || activityError);
+  } else {
+    activityBody = renderLoading(activityPayload ? "Syncing run history\u2026" : undefined);
+  }
   const featureDetails = `<details class="account-feature-details" data-feature-details="${U.escapeAttr(a.key)}" ${featuresOpen ? "open" : ""}>
-      <summary${countsTitle ? ` title="${U.escapeAttr(countsTitle)}"` : ""}><span class="acc-detail-toggle account-feature-caret" aria-hidden="true"><i class="ph ph-caret-right"></i></span><span>${U.escapeHtml(t("accounts.activity.heading"))}</span></summary>
-      <div class="account-feature-chips">${featureChipsHtml || `<span class="point-source">${U.escapeHtml(t("accounts.activity.empty"))}</span>`}</div>
+      <summary><span class="acc-detail-toggle account-feature-caret" aria-hidden="true"><i class="ph ph-caret-right"></i></span><span>${U.escapeHtml(t("accounts.activity.heading"))}</span>${activitySummary ? `<span class="act-summary-verdict">${activitySummary}</span>` : ""}</summary>
+      ${activityBody}
     </details>`;
 
   return `
-    <div class="panel account-detail-panel">
+    <div class="panel account-detail-panel" data-server-id="${U.escapeAttr(a.serverId)}">
       <div class="account-primary-row">
         ${statusRail}
         <div class="account-card-main">
           <div class="panel-head">
             <h2>
-                <button type="button" class="acc-detail-toggle" data-toggle-details="${U.escapeAttr(a.key)}" aria-expanded="${isExpanded}" aria-controls="${detailsId}" title="${U.escapeAttr(isExpanded ? t("accounts.collapseDetails") : t("accounts.expandDetails"))}"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+                <button type="button" class="acc-detail-toggle" data-toggle-details="${U.escapeAttr(a.key)}" aria-expanded="${isExpanded}" aria-controls="${detailsId}" title="${isExpanded ? "Collapse details" : "Expand details"}"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
               ${U.escapeHtml(a.email)}
             </h2>
             ${a.index != null ? `<span class="tag-mini acc-tag-account-id">ACCOUNT_${a.index}</span>` : ""}
-            ${a.configured ? "" : `<span class="tag-mini">${U.escapeHtml(t("common.unconfigured"))}</span>`}
+            ${a.configured ? "" : '<span class="tag-mini">unconfigured</span>'}
           </div>
         </div>
         <span class="acc-detail-actions">${selectCheckbox}${runButton}</span>
@@ -650,7 +362,7 @@ function renderAccountPanel(a, live) {
         ${detailGroups(a, protection)}
       </div>
       <div class="account-secondary-row">
-        <aside class="account-protection-rail" aria-label="${U.escapeAttr(t("accounts.protection.railLabel"))}">${protectionChip}</aside>
+        <aside class="account-protection-rail" aria-label="Streak protection">${protectionChip}</aside>
         ${featureDetails}
         <div class="acc-feature-actions">${deleteButton}</div>
       </div>
@@ -661,7 +373,6 @@ function render(root) {
   const container = U.$("#accountsContainer", root);
   const accounts = accountsPayload?.accounts || [];
 
-  const liveByEmail = U.runAccountMap(context?.status);
   const errEl = U.$("#accountsError", root);
   if (errEl) {
     errEl.hidden = !accountsPayload?.apiError;
@@ -669,29 +380,32 @@ function render(root) {
   }
 
   if (!accounts.length) {
-    container.innerHTML = `<p class="empty-note" style="padding:1.25rem">${U.escapeHtml(t("common.noAccountsConfigured"))}</p>`;
+    container.innerHTML = `<p class="empty-note" style="padding:1.25rem">${U.escapeHtml(t("overview.accountsEmpty"))}</p>`;
     renderBatchToolbar(root);
     return;
   }
 
-  container.innerHTML = accounts.map(a => {
-    const live = liveByEmail.get(a.email.trim().toLowerCase()) || null;
-    return renderAccountPanel(a, live);
+  const hasRemovedHistory = accounts.some((account) =>
+    groups.some((group) => group.server.id === account.serverId && group.server.deletedAt));
+  container.innerHTML = accounts.map((a, index) => {
+    const live = U.runAccountMap(statusFor(a.serverId)).get(a.email.trim().toLowerCase()) || null;
+    const header = index === 0 || accounts[index - 1].serverId !== a.serverId
+      ? `<h2 class="account-server-heading${hasRemovedHistory ? "" : " multi-server-only"}">${U.escapeHtml(a.serverName)}</h2>` : "";
+    return header + renderAccountPanel(a, live);
   }).join("");
 
   container.querySelectorAll("button[data-run-account]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      const index = Number(btn.dataset.runAccount);
-      const account = accounts.find((a) => a.index === index);
+      const account = accounts.find((a) => a.key === btn.dataset.runAccount);
       if (account) runAccount(account);
     }),
   );
 
   container.querySelectorAll("input[data-select-account]").forEach((input) =>
     input.addEventListener("change", () => {
-      const index = Number(input.dataset.selectAccount);
-      if (input.checked) selectedForBatch.add(index);
-      else selectedForBatch.delete(index);
+      const key = input.dataset.selectAccount;
+      if (input.checked) selectedForBatch.add(key);
+      else selectedForBatch.delete(key);
       renderBatchToolbar(root);
     }),
   );
@@ -701,6 +415,29 @@ function render(root) {
       const key = details.dataset.featureDetails;
       if (details.open) expandedFeatures.add(key);
       else expandedFeatures.delete(key);
+    }),
+  );
+
+  container.querySelectorAll("select[data-act-day-select]").forEach((sel) =>
+    sel.addEventListener("change", () => {
+      const email = sel.dataset.actDaySelect;
+      selectedActivityDay.set(email, sel.value);
+      render(root);
+      container
+        .querySelector(`select[data-act-day-select="${CSS.escape(email)}"]`)
+        ?.focus();
+    }),
+  );
+
+  container.querySelectorAll("button[data-act-toggle]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.actToggle;
+      if (expandedActivity.has(key)) expandedActivity.delete(key);
+      else expandedActivity.add(key);
+      render(root);
+      container
+        .querySelector(`button[data-act-toggle="${CSS.escape(key)}"]`)
+        ?.focus();
     }),
   );
 
@@ -716,6 +453,7 @@ function render(root) {
   container.querySelectorAll("button[data-arm-delete]").forEach((btn) =>
     btn.addEventListener("click", () => {
       deleteArmed.add(btn.dataset.armDelete);
+      deleteArmedAt.set(btn.dataset.armDelete, performance.now());
       render(root);
     }),
   );
@@ -723,6 +461,7 @@ function render(root) {
   container.querySelectorAll("button[data-cancel-delete]").forEach((btn) =>
     btn.addEventListener("click", () => {
       deleteArmed.delete(btn.dataset.cancelDelete);
+      deleteArmedAt.delete(btn.dataset.cancelDelete);
       render(root);
     }),
   );
@@ -730,6 +469,7 @@ function render(root) {
   container.querySelectorAll("button[data-confirm-delete]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const key = btn.dataset.confirmDelete;
+      if (!U.confirmReady(deleteArmedAt.get(key))) return;
       const account = accounts.find((a) => a.key === key);
       if (account) deleteAccount(account);
     }),
@@ -740,7 +480,7 @@ function render(root) {
 
 export default {
   id: "accounts",
-  labelKey: "tab.accounts",
+  label: "Accounts",
   interval: 10000,
 
   mount(root, ctx) {
@@ -750,30 +490,41 @@ export default {
       <p class="notice notice--warn" id="accountsError" hidden></p>
       <div class="panel batch-select-box" id="accountsBatchToolbar">
           <div class="batch-select-header">
-              <h2 class="batch-select-title" data-i18n="accounts.batch.title">Batch run</h2>
+              <h2 class="batch-select-title">${U.escapeHtml(t("accounts.batch.title"))}</h2>
               <div class="batch-select-controls">
                   <label class="check">
                       <input type="checkbox" id="accountsSelectAll">
-                      <span data-i18n="accounts.batch.selectAll">Select all</span>
+                      <span>${U.escapeHtml(t("accounts.batch.selectAll"))}</span>
                   </label>
-                  <span class="hint" id="accountsSelectedCount">${U.escapeHtml(
-                    t("accounts.batch.selectedCount", { selected: 0, total: 0 }),
-                  )}</span>
-                  <button type="button" class="btn btn-primary btn-small accounts-run-selected" id="accountsRunSelected" aria-label="Run selected accounts" title="Run selected accounts" data-i18n-aria-label="accounts.batch.runSelected" data-i18n-title="accounts.batch.runSelected" disabled><i class="ph ph-play accounts-run-selected-icon" aria-hidden="true"></i><span class="accounts-run-selected-label" data-i18n="accounts.batch.runSelected">Run selected</span></button>
+                  <span class="hint" id="accountsSelectedCount"><span id="accountsSelectedCountValue">0/0</span><span class="accounts-selected-label"> ${U.escapeHtml(t("accounts.batch.selected"))}</span></span>
+                  <button type="button" class="btn btn-primary btn-small accounts-run-selected" id="accountsRunSelected" aria-label="${U.escapeAttr(t("accounts.batch.runSelectedTitle"))}" title="${U.escapeAttr(t("accounts.batch.runSelectedTitle"))}" disabled><i class="ph ph-play accounts-run-selected-icon" aria-hidden="true"></i><span class="accounts-run-selected-label">${U.escapeHtml(t("accounts.batch.runSelected"))}</span></button>
               </div>
           </div>
       </div>
       <div id="accountsContainer">
-          <p class="empty-note" style="padding:1.25rem" data-i18n="accounts.loadingDetails">Loading accounts configuration details…</p>
+          <p class="empty-note" style="padding:1.25rem">${U.escapeHtml(t("accounts.loadingDetails"))}</p>
       </div>
-      <p class="hint" style="margin-top: 1.5rem;" data-i18n-html="accounts.footnote">Accounts are configured in the bot&rsquo;s <code>.env</code> (<code>ACCOUNT_N_*</code>).
-      The control API exposes full local email addresses but never sends passwords, recovery addresses, TOTP secrets, or proxy credentials.</p>
+      <section class="panel toggle-banner" aria-labelledby="accounts-history-heading">
+        <div class="toggle-banner-copy">
+          <h2 class="toggle-banner-title" id="accounts-history-heading">${U.escapeHtml(t("accounts.includeHistory"))}</h2>
+          <p class="toggle-banner-help">${U.escapeHtml(t("accounts.includeHistoryHelp"))}</p>
+        </div>
+        <label class="toggle-banner-toggle">
+          <input type="checkbox" id="accountsIncludeHistory" role="switch" aria-label="${U.escapeAttr(t("accounts.includeHistory"))}" ${includeHistory ? "checked" : ""}>
+          <span class="toggle-banner-track" aria-hidden="true"></span>
+        </label>
+      </section>
+      <p class="hint" style="margin-top: 1.5rem;">${t("accounts.configuredInEnv")}</p>
     `;
     mounted = true;
 
+    U.$("#accountsIncludeHistory", root).addEventListener("change", (event) => {
+      includeHistory = event.target.checked;
+      void this.refresh(context).catch((error) => context.toast(error.message, "error"));
+    });
     U.$("#accountsSelectAll", root).addEventListener("change", (e) => {
       const configured = selectableAccounts();
-      if (e.target.checked) configured.forEach((a) => selectedForBatch.add(a.index));
+      if (e.target.checked) configured.forEach((a) => selectedForBatch.add(a.key));
       else selectedForBatch.clear();
       render(root);
     });
@@ -785,10 +536,23 @@ export default {
 
   async refresh(ctx) {
     context = ctx;
-    accountsPayload = await cached("accounts", ctx.api.accounts, 5000);
+    // Don't rebuild the DOM underneath an open day picker.
+    if (document.activeElement?.matches?.("select[data-act-day-select]")) return;
+    const sequence = ++refreshSequence;
+    const nextGroups = await loadServers(ctx.api, ["summary", "accounts", "activityDays"], { historical: includeHistory });
+    if (sequence !== refreshSequence) return;
+    groups = nextGroups;
+    accountsPayload = {
+      ...combineAccounts(groups),
+      apiError: groups.flatMap((group) => [...group.errors, group.accounts?.apiError].filter(Boolean).map((error) => `${group.server.name}: ${error}`)).join(" · "),
+    };
     this.redraw(ctx);
   },
 
+  onState(status, ctx) {
+    if (rootEl?.contains(document.activeElement)) return;
+    this.redraw(ctx);
+  },
   redraw(ctx) {
     context = ctx || context;
     if (!mounted || !accountsPayload) return;

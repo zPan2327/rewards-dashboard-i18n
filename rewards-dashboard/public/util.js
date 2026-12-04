@@ -27,7 +27,7 @@ export function el(tag, attrs = {}, html = "") {
   return node;
 }
 
-// fomrat
+// format
 
 const DASH = "\u2013";
 
@@ -86,6 +86,24 @@ export function fmtRelative(iso) {
   const hours = Math.round(mins / 60);
   if (hours < 24) return t("time.hoursAgo", { hours });
   return t("time.daysAgo", { days: Math.round(hours / 24) });
+}
+
+// Like fmtRelative, but keeps the smaller unit so long-running items read
+// "2h 15m ago" instead of rounding to "2h ago". Floors (never rounds up) so
+// 1h 40m can't show as "2h". Used only where the extra precision matters.
+export function fmtRelativeDetailed(iso) {
+  if (!iso) return DASH;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return DASH;
+  const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours < 24) return remMins ? `${hours}h ${remMins}m ago` : `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours ? `${days}d ${remHours}h ago` : `${days}d ago`;
 }
 
 export function fmtDuration(sec) {
@@ -306,6 +324,17 @@ export function renderTicker(
   }
   // Otherwise the overflow status is unchanged - leave the animation
   // running uninterrupted even though the text may have just been updated.
+}
+
+// two-step confirm
+
+// A confirm button renders where the button that armed it just was, so the
+// second click of a double-click would land on it. Ignore confirm clicks for a
+// moment after arming; a deliberate second click comes well after this.
+const CONFIRM_GUARD_MS = 600;
+
+export function confirmReady(armedAt) {
+  return armedAt == null || performance.now() - armedAt >= CONFIRM_GUARD_MS;
 }
 
 // other

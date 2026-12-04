@@ -22,9 +22,12 @@ import {
   setStoredMode,
   systemPrefersDark,
 } from "./themeManager.js";
+import { createThemeSelector } from "./themeSelector.js";
 
-import { api, invalidate } from "./api.js";
+import { api, invalidate, selectedServer, selectServer } from "./api.js";
+import { setServerPresentation } from "./serverViews.js";
 import * as U from "./util.js";
+import { initEmailMask } from "./emailMask.js";
 
 import overview from "./views/overview.js";
 import accounts from "./views/accounts.js";
@@ -33,6 +36,7 @@ import runs from "./views/runs.js";
 import schedule from "./views/schedule.js";
 import configView from "./views/config.js";
 import diagnostics from "./views/diagnostics.js";
+import connections from "./views/connections.js";
 
 function initVersion() {
   const version = window.APP_VERSION || "Development";
@@ -50,7 +54,9 @@ const VIEWS = [
   schedule,
   configView,
   diagnostics,
+  connections,
 ];
+const TARGETED_VIEWS = new Set(["schedule", "config", "diagnostics"]);
 
 const els = {
   statusBadge: U.$("#statusBadge"),
@@ -59,9 +65,12 @@ const els = {
   modeIcon: U.$("#modeIcon"),
   themeSelect: U.$("#themeSelect"),
   langSelect: U.$("#langSelect"),
+  themeMenu: U.$("#themeMenu"),
+  themeSelectLabel: U.$("#themeSelectLabel"),
   tabBar: U.$("#tabBar"),
   tabPanels: U.$("#tabPanels"),
   ctlPill: U.$("#ctlPill"),
+  serverSelect: U.$("#serverSelect"),
   ctlDetail: U.$("#ctlDetail"),
   btnStart: U.$("#btnStart"),
   btnStop: U.$("#btnStop"),
@@ -80,6 +89,11 @@ const els = {
 
 const state = {
   status: null,
+  statuses: new Map(),
+  serverCodes: new Map(),
+  serverNames: new Map(),
+  servers: [],
+  configuredCount: 0,
   codes: [],
   activeTab: null,
   streamOpen: false,
@@ -97,13 +111,13 @@ const ctx = {
   get status() {
     return state.status;
   },
+  statusFor: (id) => state.statuses.get(id),
   refresh: () => refreshActive(true),
 };
 
-// theme
-
 let currentThemeId = null;
 let currentMode = "light";
+let themeSelector = null;
 
 const findTheme = (id) => themes.find((t) => t.id === id) || themes[0] || null;
 
@@ -130,7 +144,8 @@ function renderThemeOptions() {
 
 function setMode(mode, persist) {
   currentMode = mode;
-  els.modeIcon.textContent = mode === "dark" ? "\u2600" : "\u263D";
+  els.modeIcon.classList.toggle("ph-sun", mode === "dark");
+  els.modeIcon.classList.toggle("ph-moon", mode !== "dark");
   const label =
     mode === "dark"
       ? t("app.themeSwitchToLight")
@@ -139,7 +154,10 @@ function setMode(mode, persist) {
   els.modeToggle.title = label;
   if (persist) setStoredMode(mode);
   const theme = findTheme(currentThemeId);
-  if (theme) applyTheme(theme, currentMode);
+  if (theme) {
+    applyTheme(theme, currentMode);
+    themeSelector.update(theme, currentMode);
+  }
   redrawActive();
 }
 
@@ -147,14 +165,21 @@ function setTheme(id, persist) {
   const theme = findTheme(id);
   if (!theme) return;
   currentThemeId = theme.id;
-  els.themeSelect.value = theme.id;
   if (persist) setStoredThemeId(theme.id);
   applyTheme(theme, currentMode);
+  themeSelector.update(theme, currentMode);
 }
 
 function initTheme() {
   if (!themes.length) return;
-  renderThemeOptions();
+  // 主题名走 i18n（theme.<id>），菜单项在创建时取本地化后的名字
+  themeSelector = createThemeSelector(
+    els.themeSelect,
+    els.themeSelectLabel,
+    els.themeMenu,
+    themes.map((theme) => ({ ...theme, name: themeLabel(theme) })),
+    (id) => setTheme(id, true),
+  );
 
   const storedThemeId = getStoredThemeId();
   currentMode = getStoredMode() || (systemPrefersDark() ? "dark" : "light");
@@ -164,9 +189,7 @@ function initTheme() {
   );
   setMode(currentMode, false);
 
-  els.themeSelect.addEventListener("change", () =>
-    setTheme(els.themeSelect.value, true),
-  );
+  initEmailMask(selectedServer);
   els.modeToggle.addEventListener("click", () =>
     setMode(currentMode === "dark" ? "light" : "dark", true),
   );
@@ -176,6 +199,9 @@ function initTheme() {
 
 // The picker is built from the locale registry, so adding a locale file plus
 // one LOCALES entry is all it takes for it to show up here.
+//
+// 切换语言后整页重载：上游 v2.2.0 的界面由主题菜单、服务器选择器、各视图
+// 的 mount() 等多处生成，重载是唯一能保证所有文案都跟着切换的方式。
 function initLanguage() {
   if (!els.langSelect) return;
 
@@ -184,42 +210,10 @@ function initLanguage() {
       `<option value="${U.escapeAttr(l.id)}">${U.escapeHtml(l.label)}</option>`,
   ).join("");
   els.langSelect.value = getLocale();
-  els.langSelect.addEventListener("change", () =>
-    setLocale(els.langSelect.value),
-  );
-
-  onLocaleChange((id) => {
-    els.langSelect.value = id;
-    applyI18n(document); // static markup from index.html
-    relabelTabs(); // tab buttons
-    renderStatusBadge(); // status badge
-    renderControlStrip(); // run controls + ticker
-    renderFooter(); // footer
-    renderCodes(); // login codes
-    renderThemeOptions(); // theme picker labels
-    setMode(currentMode, false); // theme button label + redraw
-    remountActive(); // the active view, whose markup is built by JS
+  els.langSelect.addEventListener("change", () => {
+    setLocale(els.langSelect.value);
+    location.reload();
   });
-}
-
-// A view builds its markup in mount(), so switching language re-runs it. No
-// view registers global listeners or timers, so this cannot double up.
-function remountActive() {
-  const view = currentView();
-  if (!view) return;
-  const panel = U.$(`#tab-panel-${view.id}`);
-  if (!panel) return;
-  view.mount(panel, ctx);
-  applyI18n(panel);
-  mounted.add(view.id);
-  refreshActive(true);
-}
-
-function relabelTabs() {
-  for (const v of VIEWS) {
-    const btn = U.$(`#tab-btn-${v.id}`);
-    if (btn) btn.textContent = v.labelKey ? t(v.labelKey) : v.label;
-  }
 }
 
 // tabs
@@ -273,12 +267,14 @@ function activate(id) {
   const panel = U.$(`#tab-panel-${view.id}`);
   if (!mounted.has(view.id)) {
     view.mount(panel, ctx);
+    if (TARGETED_VIEWS.has(view.id)) mountTargetContent(panel);
     // A view builds its own markup, so its data-i18n attributes have to be
     // resolved *after* mount; the initial applyI18n() only saw index.html.
     applyI18n(panel);
     mounted.add(view.id);
   }
 
+  renderServerTarget();
   refreshActive(true);
 
   clearInterval(refreshTimer);
@@ -293,6 +289,7 @@ function currentView() {
 async function refreshActive(force) {
   const view = currentView();
   if (!view || !view.refresh) return;
+  if (TARGETED_VIEWS.has(view.id) && !selectedServer()) return;
   if (force) invalidate();
   try {
     await view.refresh(ctx);
@@ -310,18 +307,23 @@ function redrawActive() {
   if (view?.redraw) view.redraw(ctx);
 }
 
-// live
-
 function connectStream() {
-  const es = new EventSource("/api/events");
+  const es = new EventSource(`/api/events?serverId=${encodeURIComponent(selectedServer())}`);
 
   es.addEventListener("open", () => {
     state.streamOpen = true;
+    renderStatusBadge();
   });
 
   es.addEventListener("state", (e) => {
     state.streamOpen = true;
-    applyState(JSON.parse(e.data));
+    const next = JSON.parse(e.data);
+    if (next.serverId) {
+      state.statuses.set(next.serverId, next);
+      setCodes(next.serverId, next.codes || []);
+    }
+    if (!next.serverId || next.serverId === selectedServer()) applyState(next);
+    else currentView()?.onState?.(next, ctx);
   });
 
   es.addEventListener("log", (e) => {
@@ -330,12 +332,32 @@ function connectStream() {
   });
 
   es.addEventListener("codes", (e) => {
-    setCodes(JSON.parse(e.data).codes || []);
+    const payload = JSON.parse(e.data);
+    if (payload.serverId) setCodes(payload.serverId, payload.codes || []);
   });
 
-  es.addEventListener("reset", () => {
-    for (const v of VIEWS) v.onReset?.(ctx);
-    U.toast(t("toast.controlRestarted"), "warn");
+  es.addEventListener("reset", (e) => {
+    const { serverId } = JSON.parse(e.data);
+    for (const v of VIEWS) v.onReset?.(serverId, ctx);
+    if (serverId === selectedServer()) U.toast(t("toast.controlRestarted"), "warn");
+  });
+
+  es.addEventListener("connections", (e) => {
+    const list = JSON.parse(e.data).connections || [];
+    if (selectedServer() && !list.some((item) => item.id === selectedServer() && item.enabled)) {
+      selectServer("");
+      location.reload();
+      return;
+    }
+    if (!selectedServer() && list.length === 1 && list[0].enabled) {
+      selectServer(list[0].id);
+      location.reload();
+      return;
+    }
+    renderServerSelect(list);
+    if (state.activeTab === "connections") refreshActive(true);
+    currentView()?.onConnections?.(list, ctx);
+    if (["overview", "accounts", "runs"].includes(state.activeTab)) refreshActive(true);
   });
 
   es.onerror = () => {
@@ -347,7 +369,6 @@ function connectStream() {
 function applyState(next) {
   state.status = next;
   U.setTimeZone(next.timezone);
-  setCodes(next.codes || []);
   renderStatusBadge();
   renderControlStrip();
   renderFooter();
@@ -365,7 +386,14 @@ function renderStatusBadge() {
     "status-unknown",
   );
 
-  if (!state.streamOpen && !s) {
+  if (!selectedServer() && state.streamOpen) {
+    badge.classList.add("status-unknown");
+    els.statusText.textContent = state.configuredCount === 0
+      ? "Add a server in Connections"
+      : state.configuredCount === 1 && state.servers.length === 0
+        ? "Enable the server in Connections"
+        : "Select a server for controls";
+  } else if (!state.streamOpen && !s) {
     badge.classList.add("status-down");
     els.statusText.textContent = t("status.dashboardUnreachable");
   } else if (!s) {
@@ -384,46 +412,44 @@ function renderStatusBadge() {
     badge.classList.add("status-live");
     els.statusText.textContent = t("status.connected");
   }
-  badge.title = s?.lastError || "";
+  badge.title = s?.lastError || els.statusText.textContent;
 }
 
 function renderFooter() {
-    // Use the els object instead of querying the DOM every time
-    const { footerStatus, footerScriptVersion } = els;
+  const { footerStatus, footerScriptVersion } = els;
+  if (!footerStatus) return;
 
-    if (!footerStatus) return;
+  const s = state.status;
+  const outcome = s?.botOutcome;
 
-    const s = state.status;
-    const outcome = s?.botOutcome;
-
-    footerStatus.textContent = !s
-        ? t("status.connecting")
-        : !s.reachable
-          ? t("status.disconnected")
-          : outcome === "error"
-            ? t("status.error")
-            : outcome === "interrupted"
-              ? t("status.interrupted")
-            : outcome === "stopped"
-              ? t("status.stopped")
+  footerStatus.textContent = !s
+    ? t("status.connecting")
+    : !s.reachable
+      ? t("status.disconnected")
+      : outcome === "error"
+        ? t("status.error")
+        : outcome === "interrupted"
+          ? t("status.interrupted")
+          : outcome === "stopped"
+            ? t("status.stopped")
             : outcome === "success"
               ? t("status.success")
               : s.botRunning
                 ? t("status.running")
                 : t("status.connected");
 
-    // The dashboard version is a translated string too, so it has to be
-    // rewritten here rather than once at boot - otherwise it keeps whatever
-    // language was active on first paint after the user switches.
-    if (els.footerVersion) {
-        els.footerVersion.textContent = t("app.footerDashboard", {
-            version: window.APP_VERSION || "Development",
-        });
-    }
-
-    footerScriptVersion.textContent = t("app.footerScript", {
-        version: s?.version || "\u2013",
+  // The dashboard version is a translated string too, so it has to be
+  // rewritten here rather than once at boot - otherwise it keeps whatever
+  // language was active on first paint after the user switches.
+  if (els.footerVersion) {
+    els.footerVersion.textContent = t("app.footerDashboard", {
+      version: window.APP_VERSION || "Development",
     });
+  }
+
+  footerScriptVersion.textContent = t("app.footerScript", {
+    version: s?.version || "\u2013",
+  });
 }
 
 function renderControlStrip() {
@@ -452,7 +478,7 @@ function renderControlStrip() {
     bits.push(t("ctl.runStartsIn", { duration: U.fmtDuration(sleepSec) }));
   } else if (running) {
     if (bot?.pid) bits.push(t("ctl.pid", { pid: bot.pid }));
-    if (bot?.startedAt) bits.push(t("ctl.startedAt", { time: U.fmtRelative(bot.startedAt) }));
+    if (bot?.startedAt) bits.push(t("ctl.startedAt", { time: U.fmtRelativeDetailed(bot.startedAt) }));
     if (run?.accountsTotal)
       bits.push(t("ctl.accounts", { seen: run.accountsSeen || 0, total: run.accountsTotal }));
     if (run?.collected != null) bits.push(t("ctl.points", { points: U.fmtSigned(run.collected) }));
@@ -487,7 +513,12 @@ function renderControlStrip() {
 }
 
 async function control(action, body, { confirm: confirmMsg, success } = {}) {
-  if (confirmMsg && !window.confirm(confirmMsg)) return;
+  const name = els.serverSelect.selectedOptions[0]?.textContent || "";
+  if (!selectedServer()) {
+    U.toast(t("ctl.selectServerFirst"), "warn");
+    return;
+  }
+  if (confirmMsg && !window.confirm(`${confirmMsg}\n\nServer: ${name}`)) return;
   try {
     await api.control(action, body || {});
     U.toast(success || t("toast.actionSent", { action }), "success");
@@ -555,20 +586,26 @@ function closeMenu() {
 
 // login code
 
-const codeKey = (c) => `${c.userName}:${c.number}:${c.issuedAt}`;
+const codeKey = (c) => `${c.serverId}:${c.userName}:${c.number}:${c.issuedAt}`;
 
-function setCodes(codes) {
-  state.codes = codes;
-  const fresh = codes.filter((c) => !knownCodeKeys.has(codeKey(c)));
+function setCodes(serverId, codes) {
+  state.serverCodes.set(serverId, codes);
+  state.codes = [...state.serverCodes].flatMap(([id, list]) =>
+    list.map((code) => ({ ...code, serverId: id, serverName: state.serverNames.get(id) || id })));
+  const fresh = state.codes.filter((c) => !knownCodeKeys.has(codeKey(c)));
   if (fresh.length) {
     els.loginCodesAnnounce.textContent = fresh
       .map(
         (c) =>
-          t("loginCodes.announce", { user: c.userName, number: c.number }),
+          t("loginCodes.announceServer", {
+            server: c.serverName,
+            user: c.userName,
+            number: c.number,
+          }),
       )
       .join(" ");
   }
-  knownCodeKeys = new Set(codes.map(codeKey));
+  knownCodeKeys = new Set(state.codes.map(codeKey));
   renderCodes();
 }
 
@@ -584,10 +621,11 @@ function renderCodes() {
         Math.round((Date.parse(c.expiresAt) - Date.now()) / 1000),
       );
       return `
-                <div class="login-code-card">
+                <div class="login-code-card" data-server-id="${U.escapeAttr(c.serverId || "")}">
                     <div class="login-code-number">${U.escapeHtml(c.number)}</div>
                     <div class="login-code-info">
                         <span class="login-code-name">${U.escapeHtml(c.userName)}</span>
+                        <span class="login-code-name multi-server-only">${U.escapeHtml(c.serverName)}</span>
                         <span class="login-code-countdown ${secsLeft <= 15 ? "urgent" : ""}">${U.escapeHtml(
                             t("loginCodes.expiresIn", { seconds: secsLeft }),
                         )}</span>
@@ -599,14 +637,79 @@ function renderCodes() {
 
 // init
 
-initI18n(); // mirrors the restored locale onto <html lang> and resolves the
-// data-i18n attributes in index.html
-initVersion();
-initTheme();
-initLanguage();
-initControls();
-initTabs();
-connectStream();
+function renderServerSelect(list) {
+  setServerPresentation(list, document.documentElement);
+  state.configuredCount = list.length;
+  const enabled = list.filter((item) => item.enabled);
+  state.servers = enabled;
+  state.serverNames = new Map(enabled.map((item) => [item.id, item.name]));
+  for (const id of state.serverCodes.keys()) {
+    if (!state.serverNames.has(id)) state.serverCodes.delete(id);
+  }
+  for (const id of state.statuses.keys()) {
+    if (!state.serverNames.has(id)) state.statuses.delete(id);
+  }
+  state.codes = [...state.serverCodes].flatMap(([id, codes]) =>
+    codes.map((code) => ({ ...code, serverId: id, serverName: state.serverNames.get(id) || id })));
+  renderCodes();
+  renderServerTarget();
+  renderStatusBadge();
+}
+
+function renderServerTarget() {
+  const options = `<option value="">${U.escapeHtml(t("server.selectPlaceholder"))}</option>` +
+    state.servers.map((item) => `<option value="${U.escapeAttr(item.id)}">${U.escapeHtml(item.name)}</option>`).join("");
+  els.serverSelect.innerHTML = options;
+  els.serverSelect.value = selectedServer();
+  els.serverSelect.disabled = state.servers.length === 0;
+  for (const panel of els.tabPanels.querySelectorAll("[data-target-content]")) {
+    panel.hidden = !selectedServer();
+    panel.previousElementSibling.hidden = Boolean(selectedServer());
+  }
+}
+
+function changeTarget(select) {
+  const previous = selectedServer();
+  if (select.value === previous) return;
+  if (currentView()?.canChangeServer?.() === false) {
+    select.value = previous;
+    return;
+  }
+  selectServer(select.value);
+  location.reload();
+}
+
+function mountTargetContent(panel) {
+  const content = document.createElement("div");
+  content.dataset.targetContent = "";
+  while (panel.firstChild) content.appendChild(panel.firstChild);
+  panel.innerHTML = `<p class="empty-note">${U.escapeHtml(t("server.selectForTab"))}</p>`;
+  panel.appendChild(content);
+}
+
+async function init() {
+  // i18n 必须最先跑：把恢复的语言映射到 <html lang> 并解析 index.html 里的 data-i18n
+  initI18n();
+  initVersion();
+  initTheme();
+  initLanguage();
+  try {
+    const list = (await api.connections()).connections || [];
+    const enabled = list.filter((item) => item.enabled);
+    if (!enabled.some((item) => item.id === selectedServer())) selectServer("");
+    if (!selectedServer() && enabled.length === 1) selectServer(enabled[0].id);
+    renderServerSelect(list);
+  } catch (error) {
+    renderServerSelect([]);
+    U.toast(error.message, "error");
+  }
+  els.serverSelect.addEventListener("change", () => changeTarget(els.serverSelect));
+  initControls();
+  initTabs();
+  connectStream();
+}
+
+void init();
 
 setInterval(renderCodes, 1000);
 setInterval(() => {
@@ -615,6 +718,11 @@ setInterval(() => {
     currentView()?.onTick?.(ctx);
   }
 }, 1000);
+// While a run is active, the "started Xh Ym ago" text in the control strip
+// only changes with the clock, not with SSE pushes, so repaint it on a timer.
+setInterval(() => {
+  if (state.status?.botRunning) renderControlStrip();
+}, 15000);
 window.addEventListener("focus", () => refreshActive(true));
 window.addEventListener(
   "resize",

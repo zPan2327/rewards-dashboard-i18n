@@ -271,6 +271,11 @@ function parseLine(rawLine) {
           activityCounts: parseActivityCounts(am[8]),
         };
       }
+      // v4: "Skipped account: <email> | reason=Fraud_UserWarning_BotScore_UX | ..."
+      // (its Control API never parses this line, so the dashboard keeps it).
+      const sk = /^Skipped account: (\S+) \| reason=(\S+)/.exec(message);
+      if (sk)
+        return { ...base, kind: "account-skip-v4", email: sk[1].trim().toLowerCase(), reason: sk[2] };
       break;
     }
     case "ACTIVITY-RESULT": {
@@ -443,6 +448,26 @@ function parseLine(rawLine) {
           code,
           signal,
           activeWorkers: Number(wm[4]),
+        };
+      }
+      break;
+    }
+    // "No further available steps | offerId=... | progress=6/8 | lockedOrDisabled=2"
+    // Logged once per flow (desktop and mobile) when a run has no steps left to
+    // try. It is the only place the script reports a card's overall progress.
+    case "PUNCHCARD-BROWSER": {
+      const offer = /\bofferId=([^\s|]+)/.exec(message);
+      const prog = /\bprogress=(\d+)\/(\d+)/.exec(message);
+      if (offer && prog && userName.includes("@")) {
+        const locked = /\blockedOrDisabled=(\d+)/.exec(message);
+        return {
+          ...base,
+          kind: "punchcard-progress",
+          email: userName.trim().toLowerCase(),
+          offerId: offer[1],
+          done: Number(prog[1]),
+          total: Number(prog[2]),
+          locked: locked ? Number(locked[1]) : null,
         };
       }
       break;

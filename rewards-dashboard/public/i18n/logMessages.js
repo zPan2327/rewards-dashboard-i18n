@@ -1125,6 +1125,74 @@ Object.assign(SEGMENTS, {
   "app-api-exceptions": "应用接口异常",
 });
 
+// ── 补：用户实际遇到的报错 + 上游 v2.2.0 新增消息 ─────────────────
+// 这一批此前完全没有译文（实际日志里原样冒英文），逐条补齐。
+[
+  // 登录 / 账号流程
+  ["Fatal error: {rest}", "致命错误：{rest}"],
+  ["Login timeout: exceeded maximum iterations", "登录超时：超过最大重试次数"],
+  ["Account flow failed for {s}: {rest}", "账号流程失败（{s}）：{rest}"],
+  ["Account flow failed for {s}", "账号流程失败（{s}）"],
+  ["Account flow failed", "账号流程失败"],
+  ["exceeded maximum iterations", "超过最大重试次数"],
+
+  // 运行中断 / 崩溃
+  ["Run interrupted (code {s} / signal {s}).", "运行被中断（退出码 {s} / 信号 {s}）"],
+  ["Run interrupted (code {s} / signal {s})", "运行被中断（退出码 {s} / 信号 {s}）"],
+  ["Run interrupted", "运行被中断"],
+  ["chromewebdata error detected, attempting recovery", "检测到 chromewebdata 页面错误，正在尝试恢复"],
+
+  // 配置文件写入失败（Docker 共享目录故障时的典型报错）
+  ["EINVAL: invalid argument, lstat '{s}'", "EINVAL：参数无效，lstat '{s}'"],
+  ["EINVAL: invalid argument, open '{s}'", "EINVAL：参数无效，打开 '{s}'"],
+  ["EINVAL: invalid argument", "EINVAL：参数无效"],
+  ["No streak protection days remain", "没有剩余的连续保护天数"],
+
+  // 图片搜索 / 视觉搜索
+  ["No rendered visual-search activation control matched", "未找到可用的图片搜索激活控件"],
+  ["Visual Search", "图片搜索"],
+  [
+    "Offer activation could not be started because its rendered control was not found",
+    "未找到渲染控件，无法开始任务激活",
+  ],
+
+  // 上游 v2.2.0：连接 / 多服务器 / 数据迁移相关消息
+  ["Control API restarted - resetting the log cursor.", "控制接口已重启，正在重置日志游标"],
+  ["Closed a run stuck 'running' - the backend restarted mid-run.", "已关闭卡在「运行中」的任务：后端在运行中途重启"],
+  ["Control API requires a token. Update the connection token.", "控制接口需要令牌，请更新连接令牌"],
+  ["Control API authentication was rejected. Check the connection token.", "控制接口鉴权被拒绝，请检查连接令牌"],
+  ["Control API authentication was rejected.", "控制接口鉴权被拒绝"],
+  ["Control API is unreachable or timed out.", "控制接口不可达或已超时"],
+  ["Control API event stream timed out", "控制接口事件流超时"],
+  ["Control API unreachable", "无法连接控制接口"],
+  ["Connected and authenticated.", "已连接并通过鉴权"],
+  ["Could not start connection.", "无法建立连接"],
+  ["Connection not found.", "未找到该连接"],
+  ["A valid server ID is required.", "需要有效的服务器 ID"],
+  ["Cannot migrate historical data without a server identity.", "缺少服务器标识，无法迁移历史数据"],
+  [
+    "Could not create the pre-migration database backup; migration was not started.",
+    "无法创建迁移前的数据库备份，迁移未开始",
+  ],
+  ["Database integrity check failed.", "数据库完整性检查失败"],
+  [
+    "Could not export the single-server database. Check the data directory and database.",
+    "无法导出单服务器数据库，请检查数据目录与数据库",
+  ],
+  ["Could not sanitize an upstream event.", "无法清理上游事件数据"],
+  [
+    "Diagnostic screenshot contains a credential and cannot be displayed.",
+    "诊断截图包含凭据，无法显示",
+  ],
+].forEach(([pattern, zh]) => PHRASES.push([pattern, zh]));
+
+Object.assign(SEGMENTS, {
+  "exceeded maximum iterations": "超过最大重试次数",
+  "Login timeout: exceeded maximum iterations": "登录超时：超过最大重试次数",
+  "No streak protection days remain": "没有剩余的连续保护天数",
+  "rendered control was not found": "未找到渲染控件",
+});
+
 // PID 统一叫「进程号」，与其它日志一致
 PHRASES.forEach((pair) => {
   if (typeof pair[1] === "string" && pair[1].includes("PID")) pair[1] = pair[1].replace(/PID：/g, "进程号：").replace(/PID \{n\}/g, "进程 {n}");
