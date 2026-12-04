@@ -995,4 +995,6 @@ export default {
   "diagnostics.platform.desktop": "电脑端",
   "diagnostics.platform.mobile": "移动端",
   "diagnostics.platform.app": "App",
+
+  "logs.jumpToLatest": "跳到最新",
 };

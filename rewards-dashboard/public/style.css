@@ -3939,3 +3939,49 @@ tbody tr:hover {
 .act-notice--info > .ph {
   color: var(--accent);
 }
+
+/* 日志窗口：包一层以定位「回到最新」按钮 */
+.log-wrap {
+  position: relative;
+}
+
+.log-jump {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0.96;
+  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.log-jump[hidden] {
+  display: none;
+}
+
+.log-jump:hover {
+  background: var(--surface);
+  opacity: 1;
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.log-jump:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-theme-mode="dark"] .log-jump {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.55);
+}

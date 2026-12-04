@@ -14,6 +14,10 @@ let filterServer = "all";
 let servers = [];
 let loaded = new Set();
 let autoscroll = true;
+// 是否「跟随到底」：只有用户本来就停在最新一行时才自动滚动
+let follow = true;
+// 上一次渲染的 HTML，内容没变就不重建 DOM（否则 10s 轮询会把滚动位置冲掉）
+let lastHtml = "";
 let hasRemovedHistory = false;
 
 const matches = (e) => {
@@ -67,11 +71,35 @@ function atBottom(box) {
 function renderAll() {
   const box = U.$("#logBox", rootEl);
   const visible = entries.filter(matches);
-  box.innerHTML = visible.length
+  const html = visible.length
     ? visible.slice(-MAX_LINES).map(lineHtml).join("")
     : `<p class="empty-note">${U.escapeHtml(t("logs.noMatch"))}</p>`;
-  if (autoscroll) box.scrollTop = box.scrollHeight;
+  // 内容没变就不动 DOM：轮询兜底每 10s 跑一次，重建会把阅读位置冲掉
+  if (html !== lastHtml) {
+    const gap = box.scrollHeight - box.scrollTop - box.clientHeight;
+    box.innerHTML = html;
+    lastHtml = html;
+    if (autoscroll && follow) box.scrollTop = box.scrollHeight;
+    else box.scrollTop = Math.max(0, box.scrollHeight - box.clientHeight - gap);
+  }
   updateMeta();
+  updateJump();
+}
+
+// 回到最新：滚动到底并恢复跟随
+function jumpToLatest() {
+  const box = U.$("#logBox", rootEl);
+  if (!box) return;
+  follow = true;
+  box.scrollTop = box.scrollHeight;
+  updateJump();
+}
+
+function updateJump() {
+  const btn = U.$("#logJump", rootEl);
+  if (!btn) return;
+  // 自动滚动关闭 或 已经在底部时，不需要这个按钮
+  btn.hidden = !(autoscroll && !follow);
 }
 
 function updateMeta() {
@@ -124,10 +152,14 @@ function addEntry(entry, live) {
   if (matches(entry)) {
     const box = U.$("#logBox", rootEl);
     const wasAtBottom = atBottom(box);
-    if (box.querySelector(".empty-note")) box.innerHTML = "";
+    if (box.querySelector(".empty-note")) { box.innerHTML = ""; lastHtml = ""; }
     box.insertAdjacentHTML("beforeend", lineHtml(entry));
     while (box.childElementCount > MAX_LINES) box.firstElementChild.remove();
-    if (autoscroll && wasAtBottom) box.scrollTop = box.scrollHeight;
+    // 用户翻看旧日志时不要拽回底部；只有原本就在底部才跟随
+    follow = wasAtBottom;
+    if (autoscroll && follow) box.scrollTop = box.scrollHeight;
+    lastHtml = ""; // 增量插入后与快照不一致，等下次整渲染重新同步
+    updateJump();
   }
   updateMeta();
   return true;
@@ -186,8 +218,19 @@ export default {
                 <p class="notice notice--warn" id="logErrors" hidden></p>
                 <p class="hint multi-server-only" id="logHistoryHint" data-i18n="logs.historyHint">Removed and disabled servers show retained dashboard activity, not full upstream logs.</p>
 
-                <div class="log-box" id="logBox" tabindex="0" aria-live="off">
-                    <p class="empty-note" data-i18n="logs.waiting">Waiting for log lines…</p>
+                <div class="log-wrap">
+                    <div class="log-box" id="logBox" tabindex="0" aria-live="off">
+                        <p class="empty-note" data-i18n="logs.waiting">Waiting for log lines…</p>
+                    </div>
+                    <button type="button" class="log-jump" id="logJump" hidden
+                            title="Jump to latest" data-i18n-title="logs.jumpToLatest"
+                            aria-label="Jump to latest" data-i18n-aria-label="logs.jumpToLatest">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14"></path>
+                            <path d="m6 13 6 6 6-6"></path>
+                        </svg>
+                    </button>
                 </div>
             </section>`;
 
@@ -209,10 +252,25 @@ export default {
     U.$("#logAutoscroll", root).addEventListener("change", (e) => {
       autoscroll = e.target.checked;
       if (autoscroll) {
+        follow = true;
         const box = U.$("#logBox", rootEl);
         box.scrollTop = box.scrollHeight;
       }
+      updateJump();
     });
+    // 用户往上翻就停止跟随；翻回底部自动恢复（并隐藏跳转按钮）
+    U.$("#logBox", root).addEventListener(
+      "scroll",
+      U.debounce(() => {
+        const box = U.$("#logBox", rootEl);
+        const bottom = atBottom(box);
+        if (bottom !== follow) {
+          follow = bottom;
+          updateJump();
+        }
+      }, 80),
+    );
+    U.$("#logJump", root).addEventListener("click", jumpToLatest);
     U.$("#logPause", root).addEventListener("click", () => {
       paused = !paused;
       if (!paused) {

@@ -994,4 +994,6 @@ export default {
   "diagnostics.platform.desktop": "Desktop",
   "diagnostics.platform.mobile": "Mobile",
   "diagnostics.platform.app": "App",
+
+  "logs.jumpToLatest": "Jump to latest",
 };
