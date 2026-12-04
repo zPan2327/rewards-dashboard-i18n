@@ -288,7 +288,7 @@ function currentView() {
 
 async function refreshActive(force) {
   const view = currentView();
-  if (!view || !view.refresh) return;
+    if (!view || !view.refresh) return;
   if (TARGETED_VIEWS.has(view.id) && !selectedServer()) return;
   if (force) invalidate();
   try {
@@ -298,7 +298,7 @@ async function refreshActive(force) {
     applyI18n(U.$(`#tab-panel-${view.id}`));
     renderFooter();
   } catch (e) {
-    console.error(`[${view.id}] refresh failed`, e);
+        console.error(`[${view.id}] refresh failed`, e);
   }
 }
 

@@ -1,4 +1,5 @@
 import * as U from "../util.js";
+import { hasKey, t } from "../i18n/index.js";
 
 let rootEl;
 let context;
@@ -16,41 +17,41 @@ function formTemplate(edited) {
   const hasToken = Boolean(edited?.hasToken);
   return `
     <form id="connection-form" class="connection-form form" aria-labelledby="connection-form-heading">
-      <h3 id="connection-form-heading" class="connection-form-title">${edited ? `Edit ${U.escapeHtml(edited.name)}` : "Add server"}</h3>
+      <h3 id="connection-form-heading" class="connection-form-title">${edited ? U.escapeHtml(t("connections.editTitle", { name: edited.name })) : U.escapeHtml(t("connections.addServer"))}</h3>
       <div class="field-grid">
         <label class="field field-item">
-          <span>Name</span>
+          <span>${U.escapeHtml(t("connections.form.name"))}</span>
           <input class="input" name="name" ${nameHidden ? "" : "required"} maxlength="120" autocomplete="off"
-            placeholder="${nameHidden ? "Hidden; leave blank to keep" : "alpha"}"
+            placeholder="${nameHidden ? U.escapeAttr(t("connections.hiddenKeep")) : "alpha"}"
             value="${U.escapeAttr(nameHidden ? "" : edited?.name || "")}">
         </label>
         <label class="field field-item">
-          <span>Control API URL</span>
+          <span>${U.escapeHtml(t("connections.form.apiUrl"))}</span>
           <input class="input" name="apiUrl" type="url" inputmode="url" ${urlHidden ? "" : "required"} maxlength="2048"
             autocomplete="off" autocapitalize="off" spellcheck="false"
-            placeholder="${urlHidden ? "Hidden; leave blank to keep" : "http://server:3010"}"
+            placeholder="${urlHidden ? U.escapeAttr(t("connections.hiddenKeep")) : "http://server:3010"}"
             value="${U.escapeAttr(urlHidden ? "" : edited?.apiUrl || "")}">
         </label>
         <div class="field field-item field-wide">
-          <label for="connection-token">Control API token <span class="field-hint">(optional)</span></label>
+          <label for="connection-token">${U.escapeHtml(t("connections.form.token"))} <span class="field-hint">${U.escapeHtml(t("connections.form.optional"))}</span></label>
           <div class="input-group">
             <input class="input input--mono" id="connection-token" name="apiToken" type="password" maxlength="4096"
               autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-describedby="connection-token-hint"
-              placeholder="${hasToken ? "Stored token (leave blank to keep)" : "Paste token"}">
-            <button type="button" class="btn" data-action="toggle-token" aria-controls="connection-token" aria-pressed="false">Show</button>
+              placeholder="${hasToken ? U.escapeAttr(t("connections.tokenPlaceholderStored")) : U.escapeAttr(t("connections.tokenPlaceholderNew"))}">
+            <button type="button" class="btn" data-action="toggle-token" aria-controls="connection-token" aria-pressed="false">${U.escapeHtml(t("connections.show"))}</button>
           </div>
           <span id="connection-token-hint" class="field-hint">${hasToken
-            ? "A token is stored. If you change the URL, enter the token again or clear it."
-            : "Stored on the dashboard and never displayed again."}</span>
+            ? U.escapeHtml(t("connections.tokenStoredHint"))
+            : U.escapeHtml(t("connections.tokenNewHint"))}</span>
         </div>
       </div>
-      ${nameHidden || urlHidden ? '<p class="hint">Fields containing the stored token are hidden. Leave them blank to keep their existing values.</p>' : ""}
-      ${hasToken ? '<label class="check check--row"><input type="checkbox" name="clearToken"><span>Clear the stored token</span></label>' : ""}
+      ${nameHidden || urlHidden ? `<p class="hint">${U.escapeHtml(t("connections.fieldsHiddenHint"))}</p>` : ""}
+      ${hasToken ? `<label class="check check--row"><input type="checkbox" name="clearToken"><span>${U.escapeHtml(t("connections.clearToken"))}</span></label>` : ""}
       <div id="connection-message" class="notice" role="status" hidden></div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">${edited ? "Save changes" : "Add server"}</button>
-        <button type="button" class="btn" data-action="test-form">Test connection</button>
-        <button type="button" class="btn" data-action="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">${edited ? U.escapeHtml(t("connections.saveChanges")) : U.escapeHtml(t("connections.addServer"))}</button>
+        <button type="button" class="btn" data-action="test-form">${U.escapeHtml(t("connections.testConnection"))}</button>
+        <button type="button" class="btn" data-action="cancel">${U.escapeHtml(t("connections.cancel"))}</button>
       </div>
     </form>`;
 }
@@ -61,42 +62,42 @@ function render() {
   rootEl.innerHTML = `
     <section class="panel" aria-labelledby="connections-heading">
       <div class="panel-head">
-        <h2 id="connections-heading">Connections</h2>
-        <button type="button" class="btn btn-primary" data-action="add" ${formOpen ? "disabled" : ""}>Add server</button>
+        <h2 id="connections-heading">${U.escapeHtml(t("connections.heading"))}</h2>
+        <button type="button" class="btn btn-primary" data-action="add" ${formOpen ? "disabled" : ""}>${U.escapeHtml(t("connections.addServer"))}</button>
       </div>
       <div class="connections-intro">
-        <p class="hint">Each server has its own accounts, history, schedule and controls.</p>
-        ${connections.length > 1 ? '<p class="hint" id="connection-reorder-help">Drag the handle to reorder servers, or focus it and use the arrow keys.</p>' : ""}
+        <p class="hint">${U.escapeHtml(t("connections.intro"))}</p>
+        ${connections.length > 1 ? `<p class="hint" id="connection-reorder-help">${U.escapeHtml(t("connections.reorderHelp"))}</p>` : ""}
       </div>
       ${formOpen ? formTemplate(edited) : '<div id="connection-message" class="notice" role="status" hidden></div>'}
       <div class="connection-list">
         ${connections.length ? connections.map((connection) => `
           <article class="connection-row" data-connection-id="${U.escapeAttr(connection.id)}">
             <button type="button" class="connection-grab" data-grab="${U.escapeAttr(connection.id)}"
-              aria-label="Reorder ${U.escapeAttr(connection.name)}" ${connections.length > 1 ? 'aria-describedby="connection-reorder-help"' : ""}
-              title="Drag or use arrow keys to reorder" ${connections.length < 2 || formOpen ? "disabled" : ""}>
+              aria-label="${U.escapeAttr(t("connections.reorderAria", { name: connection.name }))}" ${connections.length > 1 ? 'aria-describedby="connection-reorder-help"' : ""}
+              title="${U.escapeAttr(t("connections.reorderTitle"))}" ${connections.length < 2 || formOpen ? "disabled" : ""}>
               <i class="ph ph-dots-nine" aria-hidden="true"></i>
             </button>
             <div class="connection-info">
               <div class="connection-title">
                 <h3>${U.escapeHtml(connection.name)}</h3>
-                <span class="pill ${connection.status === "connected" ? "pill-success" : connection.status === "disabled" ? "pill-idle" : "pill-warn"}">${U.escapeHtml(connection.status)}</span>
+                <span class="pill ${connection.status === "connected" ? "pill-success" : connection.status === "disabled" ? "pill-idle" : "pill-warn"}">${U.escapeHtml(hasKey(`connections.status.${connection.status}`) ? t(`connections.status.${connection.status}`) : connection.status)}</span>
               </div>
-              <span class="connection-meta">${U.escapeHtml(connection.apiUrl)} · ${connection.checkedAt ? `Checked ${U.escapeHtml(U.fmtDateTime(connection.checkedAt))}` : "Not checked yet"}${connection.lastError ? ` · ${U.escapeHtml(connection.lastError)}` : ""}</span>
+              <span class="connection-meta">${U.escapeHtml(connection.apiUrl)} · ${connection.checkedAt ? U.escapeHtml(t("connections.checkedAt", { time: U.fmtDateTime(connection.checkedAt) })) : U.escapeHtml(t("connections.notChecked"))}${connection.lastError ? ` · ${U.escapeHtml(connection.lastError)}` : ""}</span>
             </div>
             <div class="connection-actions">
-              <button type="button" class="btn btn-small" data-action="edit" data-id="${U.escapeAttr(connection.id)}">Edit</button>
-              <button type="button" class="btn btn-small" data-action="test" data-id="${U.escapeAttr(connection.id)}">Test</button>
-              <button type="button" class="btn btn-small" data-action="toggle" data-id="${U.escapeAttr(connection.id)}">${connection.enabled ? "Disable" : "Enable"}</button>
-              <button type="button" class="btn btn-small btn-collapse" data-action="export" data-id="${U.escapeAttr(connection.id)}" aria-label="Export ${U.escapeAttr(connection.name)}" ${formOpen ? "disabled" : ""} title="Export this server's data for an older dashboard"><i class="ph ph-export btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">Export</span></button>
+              <button type="button" class="btn btn-small" data-action="edit" data-id="${U.escapeAttr(connection.id)}">${U.escapeHtml(t("connections.edit"))}</button>
+              <button type="button" class="btn btn-small" data-action="test" data-id="${U.escapeAttr(connection.id)}">${U.escapeHtml(t("connections.test"))}</button>
+              <button type="button" class="btn btn-small" data-action="toggle" data-id="${U.escapeAttr(connection.id)}">${U.escapeHtml(connection.enabled ? t("connections.disable") : t("connections.enable"))}</button>
+              <button type="button" class="btn btn-small btn-collapse" data-action="export" data-id="${U.escapeAttr(connection.id)}" aria-label="${U.escapeAttr(t("connections.exportAria", { name: connection.name }))}" ${formOpen ? "disabled" : ""} title="${U.escapeAttr(t("connections.exportTitle"))}"><i class="ph ph-export btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">${U.escapeHtml(t("connections.export"))}</span></button>
               ${armedRemove === connection.id
                 ? `<span class="acc-delete-confirm">
-                    <button type="button" class="btn btn-icon btn-small" data-action="cancel-remove" data-id="${U.escapeAttr(connection.id)}" aria-label="Cancel remove" title="Cancel remove"><i class="ph ph-x" aria-hidden="true"></i></button>
-                    <button type="button" class="btn btn-danger btn-icon btn-small" data-action="remove" data-id="${U.escapeAttr(connection.id)}" aria-label="Confirm remove ${U.escapeAttr(connection.name)}" title="Remove this server. Its historical data will be retained."><i class="ph ph-trash" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-icon btn-small" data-action="cancel-remove" data-id="${U.escapeAttr(connection.id)}" aria-label="${U.escapeAttr(t("connections.cancelRemove"))}" title="${U.escapeAttr(t("connections.cancelRemove"))}"><i class="ph ph-x" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-danger btn-icon btn-small" data-action="remove" data-id="${U.escapeAttr(connection.id)}" aria-label="${U.escapeAttr(t("connections.confirmRemoveAria", { name: connection.name }))}" title="${U.escapeAttr(t("connections.removeConfirmTitle"))}"><i class="ph ph-trash" aria-hidden="true"></i></button>
                   </span>`
-                : `<button type="button" class="btn btn-danger btn-small btn-collapse" data-action="arm-remove" data-id="${U.escapeAttr(connection.id)}" aria-label="Remove ${U.escapeAttr(connection.name)}" title="${formOpen ? "Finish editing before removing a server" : "Remove this server"}" ${formOpen ? "disabled" : ""}><i class="ph ph-trash btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">Remove</span></button>`}
+                : `<button type="button" class="btn btn-danger btn-small btn-collapse" data-action="arm-remove" data-id="${U.escapeAttr(connection.id)}" aria-label="${U.escapeAttr(t("connections.removeAria", { name: connection.name }))}" title="${U.escapeAttr(formOpen ? t("connections.removeBlockedTitle") : t("connections.removeTitle"))}" ${formOpen ? "disabled" : ""}><i class="ph ph-trash btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">${U.escapeHtml(t("connections.remove"))}</span></button>`}
             </div>
-          </article>`).join("") : '<p class="empty-note">No servers configured. Add a connection to get started.</p>'}
+          </article>`).join("") : `<p class="empty-note">${U.escapeHtml(t("connections.empty"))}</p>`}
       </div>
     </section>`;
 }
@@ -158,7 +159,7 @@ export default {
       void run(async () => {
         await context.api.reorderConnections(ids);
         await this.refresh(context, { force: true });
-        message("Server order updated.", true);
+        message(t("connections.orderUpdated"), true);
         if (focusId) {
           [...root.querySelectorAll("[data-grab]")].find((handle) => handle.dataset.grab === focusId)?.focus();
         }
@@ -234,7 +235,7 @@ export default {
         const input = U.$("#connection-token", rootEl);
         const show = input.type === "password";
         input.type = show ? "text" : "password";
-        button.textContent = show ? "Hide" : "Show";
+        button.textContent = show ? t("connections.hide") : t("connections.show");
         button.setAttribute("aria-pressed", String(show));
         return;
       }
@@ -272,7 +273,7 @@ export default {
           location.reload();
         } else if (action === "export" && connection) {
           const result = await context.api.exportConnection(id);
-          message(`Export saved in the data directory as ${result.filename}. Automatic run settings are preserved.`, true);
+          message(t("connections.exportSaved", { filename: result.filename }), true);
         } else if (action === "remove" && connection) {
           armedRemove = null;
           armedAt = null;

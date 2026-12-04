@@ -1,4 +1,17 @@
 import * as U from "../util.js";
+import { hasKey, t, tp } from "../i18n/index.js";
+
+// 活动/连续记录名称来自机器人日志（英文），已知名称查字典，未知原样显示。
+const nameKey = (name) =>
+  "activity.name." +
+  String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .map((w, i) => (i ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join("");
+const localizeName = (name) => (hasKey(nameKey(name)) ? t(nameKey(name)) : name);
 
 /**
  * Renders one account's activity accounting for one Rewards day:
@@ -12,39 +25,39 @@ import * as U from "../util.js";
  */
 
 const STATES = {
-  done: { label: "Done", icon: "ph-check-circle", cls: "done" },
+  done: { labelKey: "activity.state.done", icon: "ph-check-circle", cls: "done" },
   // v4 reports points per source but never says an activity was completed.
-  reported: { label: "Reported", icon: "ph-receipt", cls: "reported" },
-  partial: { label: "Partial", icon: "ph-circle-half", cls: "partial" },
-  unverified: { label: "Unverified", icon: "ph-question", cls: "unverified" },
-  unavailable: { label: "Not offered", icon: "ph-prohibit", cls: "unavailable" },
-  attention: { label: "Attention", icon: "ph-warning-circle", cls: "attention" },
-  pending: { label: "Pending", icon: "ph-clock", cls: "pending" },
-  "n/a": { label: "N/A", icon: "ph-minus-circle", cls: "na" },
+  reported: { labelKey: "activity.state.reported", icon: "ph-receipt", cls: "reported" },
+  partial: { labelKey: "activity.state.partial", icon: "ph-circle-half", cls: "partial" },
+  unverified: { labelKey: "activity.state.unverified", icon: "ph-question", cls: "unverified" },
+  unavailable: { labelKey: "activity.state.unavailable", icon: "ph-prohibit", cls: "unavailable" },
+  attention: { labelKey: "activity.state.attention", icon: "ph-warning-circle", cls: "attention" },
+  pending: { labelKey: "activity.state.pending", icon: "ph-clock", cls: "pending" },
+  "n/a": { labelKey: "activity.state.na", icon: "ph-minus-circle", cls: "na" },
 };
 
 // Plain-language text for the cause codes produced by classifyDetail() and the
 // script's own reason codes. Unknown codes fall back to the script's message.
 const CAUSE_TEXT = {
-  confirmed: "Confirmed",
-  "not-offered": "Not offered on this account",
-  "likely-not-offered": "Probably not offered (no streak for this account)",
-  "listed-without-card": "Listed by Microsoft, but there is no card for it on the page",
-  "not-applicable": "Not applicable",
-  "quota-unavailable": "Quota couldn\u2019t be read",
-  "activation-data-unavailable": "Offer data couldn\u2019t be read",
-  "offer-not-confirmed": "Completion not confirmed",
-  "claim-not-confirmed": "Claim not confirmed",
-  "claimable-bonus-unknown": "Claimable bonus unknown",
-  "offer-progress-unchanged": "No progress detected",
-  "switch-unavailable": "Couldn\u2019t confirm",
-  "desktop-token-unavailable": "Couldn\u2019t confirm",
-  "ambiguous-target": "Script couldn\u2019t pick the right button",
-  "activation-control-missing": "Control not found on the page",
-  "search-attempt-limit-reached": "Search attempt limit reached",
-  "earn-pass-incomplete": "Earn page pass didn\u2019t finish",
-  "step-incomplete": "Step not completed yet",
-  failed: "Failed",
+  confirmed: "activity.cause.confirmed",
+  "not-offered": "activity.cause.notOffered",
+  "likely-not-offered": "activity.cause.likelyNotOffered",
+  "listed-without-card": "activity.cause.listedWithoutCard",
+  "not-applicable": "activity.cause.notApplicable",
+  "quota-unavailable": "activity.cause.quotaUnavailable",
+  "activation-data-unavailable": "activity.cause.activationDataUnavailable",
+  "offer-not-confirmed": "activity.cause.offerNotConfirmed",
+  "claim-not-confirmed": "activity.cause.claimNotConfirmed",
+  "claimable-bonus-unknown": "activity.cause.claimableBonusUnknown",
+  "offer-progress-unchanged": "activity.cause.offerProgressUnchanged",
+  "switch-unavailable": "activity.cause.switchUnavailable",
+  "desktop-token-unavailable": "activity.cause.desktopTokenUnavailable",
+  "ambiguous-target": "activity.cause.ambiguousTarget",
+  "activation-control-missing": "activity.cause.activationControlMissing",
+  "search-attempt-limit-reached": "activity.cause.searchAttemptLimitReached",
+  "earn-pass-incomplete": "activity.cause.earnPassIncomplete",
+  "step-incomplete": "activity.cause.stepIncomplete",
+  failed: "activity.cause.failed",
 };
 
 const humanize = (code) =>
@@ -58,8 +71,10 @@ const shorten = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}\u2026` 
 // so show it instead of a bare "Failed".
 const causeText = (item) =>
   item.cause === "failed" && item.message
-    ? `Failed: ${shorten(item.message, 140)}`
-    : CAUSE_TEXT[item.cause] || item.message || humanize(item.cause || item.reason);
+    ? t("activity.failedWith", { message: shorten(item.message, 140) })
+    : CAUSE_TEXT[item.cause]
+      ? t(CAUSE_TEXT[item.cause])
+      : item.message || humanize(item.cause || item.reason);
 
 /**
  * A chip that collapses to icons on mobile (see the Accounts mobile block in
@@ -74,22 +89,22 @@ function compactChip(cls, label, icon, short, iconAlways) {
 
 export function stateChip(state, labelOverride, iconOverride, short) {
   const s = STATES[state] || STATES["n/a"];
-  const label = labelOverride || s.label;
+  const label = labelOverride || t(s.labelKey);
   const icon = iconOverride || s.icon;
   if (short !== undefined) return compactChip(s.cls, label, icon, short, true);
   return `<span class="act-state act-state--${s.cls}"><i class="ph ${icon}" aria-hidden="true"></i>${U.escapeHtml(label)}</span>`;
 }
 
-const ESTIMATE_HINT =
-  "Estimated from the balance change around this activity. Not verified by the script and not counted in any total.";
+const ESTIMATE_HINT = () =>
+  t("activity.estimateHint");
 
 function pointsCell(points, known, estimated = 0) {
   if (points > 0)
-    return `<span class="act-pts">${U.fmtSigned(points)}${known ? "" : `<sup class="act-pts-unknown" title="${U.escapeAttr(estimated > 0 ? `Some points were not reported (about ${estimated} more estimated from balance changes)` : "Some points in this group were not reported by the script")}">?</sup>`}</span>`;
+    return `<span class="act-pts">${U.fmtSigned(points)}${known ? "" : `<sup class="act-pts-unknown" title="${U.escapeAttr(estimated > 0 ? t("activity.pointsEstimated", { points: estimated }) : t("activity.pointsNotReported"))}">?</sup>`}</span>`;
   if (!known && estimated > 0)
-    return `<span class="act-pts act-pts--est" title="${U.escapeAttr(ESTIMATE_HINT)}">~${U.fmtSigned(estimated)}</span>`;
+    return `<span class="act-pts act-pts--est" title="${U.escapeAttr(ESTIMATE_HINT())}">~${U.fmtSigned(estimated)}</span>`;
   if (!known)
-    return '<span class="act-pts act-pts--unknown" title="The script did not report points for this activity">?</span>';
+    return `<span class="act-pts act-pts--unknown" title="${U.escapeAttr(t("activity.pointsUnknown"))}">?</span>`;
   return '<span class="act-pts act-pts--zero">\u2013</span>';
 }
 
@@ -98,12 +113,12 @@ export function punchcardText(cards) {
   return (cards || [])
     .map((c) => {
       const bits = [`${c.done}/${c.total}`];
-      if (c.done >= c.total) bits[0] += " complete";
+      if (c.done >= c.total) bits[0] += " " + t("activity.completeSuffix");
       if (c.locked) bits.push(`${c.locked} locked`);
       if (c.points != null)
-        bits.push(`${U.fmtSigned(c.points)}${c.pointsAvailable != null ? ` of ${U.fmtNumber(c.pointsAvailable)}` : ""} pts`);
+        bits.push(`${U.fmtSigned(c.points)}${c.pointsAvailable != null ? ` ${U.escapeHtml(t("activity.ofTotal", { total: U.fmtNumber(c.pointsAvailable) }))}` : ""} ${U.escapeHtml(t("activity.pts"))}`);
       let text = `${c.title ? `${c.title}: ` : ""}${bits.join(" \u00b7 ")}`;
-      if (c.asOf) text += ` (as of ${U.localDateLabel(c.asOf, { month: "short", day: "numeric" })})`;
+      if (c.asOf) text += ` ${t("activity.asOf", { date: U.localDateLabel(c.asOf, { month: "short", day: "numeric" }) })}`;
       return text;
     })
     .join("; ");
@@ -111,7 +126,7 @@ export function punchcardText(cards) {
 
 function groupDetail(g, day) {
   const parts = [];
-  if (g.id === "promotions" && day.schema === "v4") parts.push("Daily Set and More Promos are reported together");
+  if (g.id === "promotions" && day.schema === "v4") parts.push(t("activity.splitNote"));
   let sameCause = false;
   const active = g.items.length - g.counts.unavailable - g.counts["n/a"];
 
@@ -125,7 +140,7 @@ function groupDetail(g, day) {
     // Desktop and mobile flows often report the same problem twice; say it once.
     const live = g.items.filter((it) => it.state !== "unavailable" && it.state !== "n/a");
     sameCause = !g.counts.done && live.every((it) => it.cause === live[0].cause);
-    parts.push(sameCause ? causeText(live[0]) : `${g.counts.done} of ${active} done`);
+    parts.push(sameCause ? causeText(live[0]) : t("activity.doneOfTotal", { done: g.counts.done, total: active }));
   } else if (g.id === "edge-browsing" && day.schema === "v4" && g.items.length === 1 && g.items[0].message) {
     parts.push(g.items[0].message); // e.g. "6/6 reports"
   } else if (g.items.length === 1 && g.state !== "done" && g.state !== "reported") {
@@ -138,7 +153,7 @@ function groupDetail(g, day) {
   if (!g.pointsKnown && g.counts.done && !(g.id === "edge-browsing" && day.schema === "v4"))
     parts.push(
       g.estimatedPoints > 0
-        ? `~${U.fmtNumber(g.estimatedPoints)} pts estimated from balance`
+        ? t("activity.estimatedFromBalance", { points: U.fmtNumber(g.estimatedPoints) })
         : "points not reported",
     );
   return parts.join(" \u00b7 ");
@@ -171,7 +186,7 @@ function groupRow(g, day, email, expanded) {
   const detail = groupDetail(g, day);
   const count = g.items.length > 1 ? `<span class="act-count">${g.items.length}</span>` : "";
   return `<tr class="act-row act-row--${(STATES[g.state] || STATES["n/a"]).cls}">
-      <td class="act-name"><button type="button" class="act-toggle" data-act-toggle="${U.escapeAttr(key)}" aria-expanded="${open}" title="${open ? "Hide" : "Show"} items"><i class="ph ph-caret-right" aria-hidden="true"></i><span>${U.escapeHtml(g.label)}</span>${count}</button>${inlineDetail(detail)}</td>
+      <td class="act-name"><button type="button" class="act-toggle" data-act-toggle="${U.escapeAttr(key)}" aria-expanded="${open}" title="${U.escapeAttr(t(open ? "activity.hideItems" : "activity.showItems"))}"><i class="ph ph-caret-right" aria-hidden="true"></i><span>${U.escapeHtml(localizeName(g.label))}</span>${count}</button>${inlineDetail(detail)}</td>
       <td>${stateChip(g.state)}</td>
       <td class="act-num">${pointsCell(g.points, g.pointsKnown, g.estimatedPoints)}</td>
       <td class="act-detail">${U.escapeHtml(detail)}</td>
@@ -184,15 +199,15 @@ const QUIET_STATES = new Set(["unavailable", "n/a"]);
 function v5OnlyRow() {
   return `<tr class="act-row act-row--quiet">
       <td colspan="4"><span class="cfg-version-tag">v5 only</span>
-        <span class="act-quiet-list">Daily Set / More Promos split \u00b7 per-activity status \u00b7 mobile search quota \u00b7 search perk \u00b7 balance estimates</span></td>
+        <span class="act-quiet-list">${U.escapeHtml(t("activity.quietFeatures"))}</span></td>
     </tr>`;
 }
 
 function quietRow(groups) {
   if (!groups.length) return "";
   return `<tr class="act-row act-row--quiet">
-      <td colspan="4"><span class="act-state act-state--unavailable">Not offered / N/A</span>
-        <span class="act-quiet-list">${U.escapeHtml(groups.map((g) => g.label).join(" \u00b7 "))}</span></td>
+      <td colspan="4"><span class="act-state act-state--unavailable">${U.escapeHtml(t("activity.offeredNa"))}</span>
+        <span class="act-quiet-list">${U.escapeHtml(groups.map((g) => localizeName(g.label)).join(" \u00b7 "))}</span></td>
     </tr>`;
 }
 
@@ -203,21 +218,21 @@ function syntheticRows(day) {
     const text = punchcardText(day.punchcards);
     const pts = day.punchcards.reduce((s, c) => s + (c.points || 0), 0);
     rows.push(`<tr class="act-row act-row--${complete ? "done" : "pending"}">
-      <td class="act-name"><span class="act-static">Punch Cards</span>${inlineDetail(text)}</td>
-      <td>${stateChip(complete ? "done" : "pending", complete ? "Complete" : "In progress")}</td>
+      <td class="act-name"><span class="act-static">${U.escapeHtml(t("activity.punchCards"))}</span>${inlineDetail(text)}</td>
+      <td>${stateChip(complete ? "done" : "pending", complete ? t("activity.complete") : t("activity.inProgress"))}</td>
       <td class="act-num">${pts > 0 ? pointsCell(pts, true) : '<span class="act-pts act-pts--zero">\u2013</span>'}</td>
       <td class="act-detail">${U.escapeHtml(text)}</td>
     </tr>`);
   }
   if (day.schema === "v4" && day.earnable) {
     const e = day.earnable;
-    const bits = [["PC searches", e.browser], ["Mobile searches", e.mobile], ["App", e.app]]
+    const bits = [[t("activity.pcSearches"), e.browser], [t("activity.mobileSearches"), e.mobile], [t("activity.app"), e.app]]
       .filter(([, v]) => Number.isFinite(v))
       .map(([k, v]) => `${k} ${U.fmtNumber(v)}`);
     if (bits.length) {
       const text = bits.join(" \u00b7 ");
       rows.push(`<tr class="act-row">
-      <td class="act-name"><span class="act-static">Available at start of run</span>${inlineDetail(text)}</td>
+      <td class="act-name"><span class="act-static">${U.escapeHtml(t("activity.availableAtStart"))}</span>${inlineDetail(text)}</td>
       <td><span class="act-state act-state--na">\u2014</span></td>
       <td class="act-num"><span class="act-pts act-pts--zero">\u2013</span></td>
       <td class="act-detail">${U.escapeHtml(text)}</td>
@@ -227,17 +242,17 @@ function syntheticRows(day) {
   const app = day.schema === "v4" ? 0 : Number(day.earnable && day.earnable.app);
   if (app > 0) {
     rows.push(`<tr class="act-row act-row--pending">
-      <td class="act-name"><span class="act-static">App Promotions</span>${inlineDetail(`${U.fmtNumber(app)} pts available in the mobile app`)}</td>
-      <td>${stateChip("pending", "Not collected")}</td>
+      <td class="act-name"><span class="act-static">${U.escapeHtml(t("activity.appPromotions"))}</span>${inlineDetail(t("activity.appPointsAvailable", { points: U.fmtNumber(app) }))}</td>
+      <td>${stateChip("pending", t("activity.notCollected"))}</td>
       <td class="act-num"><span class="act-pts act-pts--zero">\u2013</span></td>
-      <td class="act-detail">${U.fmtNumber(app)} pts available in the mobile app</td>
+      <td class="act-detail">${U.escapeHtml(t("activity.appPointsAvailable", { points: U.fmtNumber(app) }))}</td>
     </tr>`);
   }
   if (day.points.unattributed) {
     const est = day.points.estimatedUnattributed || 0;
-    const why = `Gained, but the script did not tie these to an activity${est > 0 ? `; about ${U.fmtNumber(est)} lines up with the unreported activities above (balance change)` : " (for example punch card steps)"}`;
+    const why = est > 0 ? t("activity.unattributedWhyEstimate", { points: U.fmtNumber(est) }) : t("activity.unattributedWhy");
     rows.push(`<tr class="act-row act-row--unattributed">
-      <td class="act-name"><span class="act-static">Unattributed</span>${inlineDetail(why)}</td>
+      <td class="act-name"><span class="act-static">${U.escapeHtml(t("activity.unattributed"))}</span>${inlineDetail(why)}</td>
       <td><span class="act-state act-state--na">\u2014</span></td>
       <td class="act-num"><span class="act-pts">${U.fmtSigned(day.points.unattributed)}</span></td>
       <td class="act-detail">${U.escapeHtml(why)}</td>
@@ -254,25 +269,25 @@ function totals(day) {
   const cell = (label, value, cls = "") =>
     `<div class="act-total ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   return `<dl class="act-totals">
-      ${cell("Bot collected", U.fmtSigned(p.gained))}
-      ${cell("Attributed", U.fmtSigned(p.attributed))}
-      ${cell("Unattributed", U.fmtSigned(p.unattributed))}
-      ${cell("Balance", p.balanceEnd != null ? `${U.fmtNumber(p.balanceEnd)}${delta != null ? ` <span class="act-total-sub">(${U.fmtSigned(delta)})</span>` : ""}` : "\u2013")}
-    </dl>${p.reconciled ? "" : `<p class="act-warn"><i class="ph ph-warning" aria-hidden="true"></i> Collected differs from attributed + unattributed by ${U.fmtSigned(diff)}.</p>`}`;
+      ${cell(t("activity.botCollected"), U.fmtSigned(p.gained))}
+      ${cell(t("activity.attributed"), U.fmtSigned(p.attributed))}
+      ${cell(t("activity.unattributed"), U.fmtSigned(p.unattributed))}
+      ${cell(t("activity.balance"), p.balanceEnd != null ? `${U.fmtNumber(p.balanceEnd)}${delta != null ? ` <span class="act-total-sub">(${U.fmtSigned(delta)})</span>` : ""}` : "\u2013")}
+    </dl>${p.reconciled ? "" : `<p class="act-warn"><i class="ph ph-warning" aria-hidden="true"></i> ${U.escapeHtml(t("activity.reconcileWarn", { diff: U.fmtSigned(diff) }))}</p>`}`;
 }
 
 function streakBoard(day, now, isLatest) {
   if (day.schema === "v4")
-    return '<p class="act-empty">Streak board <span class="cfg-version-tag">v5 only</span></p>';
+    return `<p class="act-empty">${U.escapeHtml(t("activity.streakBoard"))} <span class="cfg-version-tag">${U.escapeHtml(t("activity.v5Only"))}</span></p>`;
   if (!day.streaks.length)
-    return '<p class="act-empty">No streak data was captured for this day.</p>';
+    return `<p class="act-empty">${U.escapeHtml(t("activity.noStreakData"))}</p>`;
   const own = Date.parse(day.resetAt);
   const resetAt = Number.isFinite(own)
     ? own
     : day.streaks.map((s) => Date.parse(s.resetAt)).find(Number.isFinite);
   const resetLine =
     isLatest && resetAt && resetAt > now
-      ? `<p class="act-reset">Resets in ${U.fmtDuration((resetAt - now) / 1000)}${day.resetAtSource === "estimated" ? " (estimated)" : ""}</p>`
+      ? `<p class="act-reset">${U.escapeHtml(t("activity.resetsIn", { duration: U.fmtDuration((resetAt - now) / 1000) }))}${day.resetAtSource === "estimated" ? U.escapeHtml(t("activity.estimatedSuffix")) : ""}</p>`
       : "";
   return `<div class="act-streaks">${day.streaks
     .map((s) => {
@@ -287,11 +302,11 @@ function streakBoard(day, now, isLatest) {
           !done && !s.completedToday && s.isEnabled !== false &&
           Number.isInteger(s.currentDay) && n === s.currentDay + 1;
         const reward = Array.isArray(s.dailyPoints) ? s.dailyPoints[i] : null;
-        return `<li class="act-dot${done ? " act-dot--done" : ""}${today ? " act-dot--today" : ""}${next ? " act-dot--next" : ""}" title="Day ${n}${reward != null ? ` \u00b7 ${reward} pts` : ""}${next ? " \u00b7 today\u2019s step" : ""}">${reward != null ? U.escapeHtml(String(reward)) : ""}</li>`;
+        return `<li class="act-dot${done ? " act-dot--done" : ""}${today ? " act-dot--today" : ""}${next ? " act-dot--next" : ""}" title="${U.escapeAttr(t("activity.dayDotTitle", { day: n }))}${reward != null ? ` \u00b7 ${U.escapeHtml(t("activity.ptsValue", { points: reward }))}` : ""}${next ? ` \u00b7 ${U.escapeHtml(t("activity.todayStep"))}` : ""}">${reward != null ? U.escapeHtml(String(reward)) : ""}</li>`;
       }).join("");
       return `<div class="act-streak">
-        <div class="act-streak-head"><span>${U.escapeHtml(String(s.label || s.partner).replace(/ Streak$/, ""))}</span><span class="act-streak-count">${s.isEnabled === false ? "Not active" : `${s.completedDays}/${total}`}</span></div>
-        <ol class="act-dots" aria-label="${U.escapeAttr(`${s.label}: day ${s.completedDays} of ${total}`)}">${dots}</ol>
+        <div class="act-streak-head"><span>${U.escapeHtml(localizeName(String(s.label || s.partner).replace(/ Streak$/, "")))}</span><span class="act-streak-count">${s.isEnabled === false ? U.escapeHtml(t("activity.notActive")) : `${s.completedDays}/${total}`}</span></div>
+        <ol class="act-dots" aria-label="${U.escapeAttr(t("activity.streakAria", { label: s.label, done: s.completedDays, total }))}">${dots}</ol>
       </div>`;
     })
     .join("")}</div>${resetLine}`;
@@ -301,14 +316,14 @@ function facts(day) {
   const p = day.streakProtection;
   const items = [];
   if (p && p.streakCounter != null)
-    items.push(["Daily streak", `${U.fmtNumber(p.streakCounter)} day${p.streakCounter === 1 ? "" : "s"}`]);
+    items.push([t("activity.dailyStreak"), tp("activity.days", p.streakCounter)]);
   if (p)
     items.push([
-      "Streak protection",
-      p.enabled ? `On \u00b7 ${p.remainingDays ?? "?"} day${p.remainingDays === 1 ? "" : "s"} left` : "Off",
+      t("activity.streakProtection"),
+      p.enabled ? tp("activity.daysLeft", p.remainingDays ?? 0) : t("activity.off"),
     ]);
-  if (p && p.updatedAt) items.push(["Protection checked", U.fmtRelative(p.updatedAt)]);
-  if (day.level != null) items.push(["Level", `Level ${day.level}`]);
+  if (p && p.updatedAt) items.push([t("activity.protectionChecked"), U.fmtRelative(p.updatedAt)]);
+  if (day.level != null) items.push([t("activity.level"), t("activity.levelValue", { level: day.level })]);
   if (!items.length) return "";
   return `<dl class="act-facts">${items
     .map(([k, v]) => `<div><dt>${U.escapeHtml(k)}</dt><dd>${U.escapeHtml(v)}</dd></div>`)
@@ -318,12 +333,12 @@ function facts(day) {
 export function verdictText(day) {
   const v = day.verdict;
   switch (v.state) {
-    case "complete": return "Complete";
-    case "complete-unverified": return `Complete \u00b7 ${v.unverified} unverifiable`;
-    case "attention": return `Needs attention \u00b7 ${v.attention}`;
-    case "pending": return `${v.pending} pending`;
-    case "not-run": return `Not run \u00b7 ${day.deferral ? day.deferral.label : "skipped"}`;
-    case "basic": return "Basic view \u00b7 v4";
+    case "complete": return t("activity.complete");
+    case "complete-unverified": return t("activity.completeUnverified", { count: v.unverified });
+    case "attention": return t("activity.needsAttention", { count: v.attention });
+    case "pending": return t("activity.pendingCount", { count: v.pending });
+    case "not-run": return `${t("activity.notRun")} \u00b7 ${day.deferral ? day.deferral.label : t("activity.skipped")}`;
+    case "basic": return t("activity.basicView");
     default: return "";
   }
 }
@@ -369,7 +384,7 @@ export function migrationChip(major) {
 function deferralChip(day) {
   const d = day.deferral;
   if (!d) return "";
-  return stateChip("attention", `${d.cutShort ? "Run stopped early" : "Latest run skipped"} \u00b7 ${d.label}`, "ph-prohibit", "");
+  return stateChip("attention", `${U.escapeHtml(d.cutShort ? t("activity.runStoppedEarly") : t("activity.latestRunSkipped"))} \u00b7 ${U.escapeHtml(d.label)}`, "ph-prohibit", "");
 }
 
 /** What the collapsed "Activity Status" line shows: the verdict, plus any deferral. */
@@ -385,7 +400,7 @@ export function renderMigration(major) {
     return notice(
       "info",
       "ph-info",
-      "The basic view appears after this account\u2019s next run.",
+      t("activity.basicViewNote"),
       "On v4 it shows points per source, the search split and points available. v5 adds per-activity status, streaks and more.",
     );
   return notice(
@@ -408,7 +423,7 @@ function notRunNotice(day) {
   if (d.kind === "bot-score")
     return notice("error", "ph-prohibit", "Account not run: high bot score",
       `Microsoft showed a bot-score warning on this account, so the script skipped it and attempted no activities.${when}`);
-  return notice("error", "ph-prohibit", `Account not run: ${d.label}`, `The script reported: ${d.reason}.${when}`);
+  return notice("error", "ph-prohibit", `${U.escapeHtml(t("activity.accountNotRun"))}: ${U.escapeHtml(d.label)}`, `${U.escapeHtml(t("activity.scriptSaid"))}: ${U.escapeHtml(d.reason)}.${when}`);
 }
 
 export function pickDay(days, selected) {
@@ -417,7 +432,7 @@ export function pickDay(days, selected) {
 
 function dayLabel(d, index) {
   const label = U.localDateLabel(d.day, { weekday: "short", month: "short", day: "numeric" });
-  return `${label}${index === 0 ? " (latest)" : ""} \u00b7 ${U.fmtSigned(d.points.gained)}`;
+  return `${label}${index === 0 ? " " + t("activity.latestSuffix") : ""} \u00b7 ${U.fmtSigned(d.points.gained)}`;
 }
 
 /**
@@ -443,18 +458,18 @@ export function renderActivity(days, { email, selectedDay, expanded, now = Date.
     (day.schema === "v4" ? v5OnlyRow() : "");
 
   const grid = `<div class="act-grid">
-      <section class="act-card" aria-label="Points breakdown">
-        <h3 class="act-card-title">Points breakdown</h3>
+      <section class="act-card" aria-label="${U.escapeAttr(t("activity.pointsBreakdown"))}">
+        <h3 class="act-card-title">${U.escapeHtml(t("activity.pointsBreakdown"))}</h3>
         <div class="act-table-wrap">
           <table class="act-table">
-            <thead><tr><th scope="col">Activity</th><th scope="col">Status</th><th scope="col" class="act-num">Points</th><th scope="col">Detail</th></tr></thead>
+            <thead><tr><th scope="col">${U.escapeHtml(t("activity.th.activity"))}</th><th scope="col">${U.escapeHtml(t("activity.th.status"))}</th><th scope="col" class="act-num">${U.escapeHtml(t("activity.th.points"))}</th><th scope="col">${U.escapeHtml(t("activity.th.detail"))}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
         ${totals(day)}
       </section>
-      <section class="act-card" aria-label="Streaks and progress">
-        <h3 class="act-card-title">Streaks &amp; progress</h3>
+      <section class="act-card" aria-label="${U.escapeAttr(t("activity.streaksProgress"))}">
+        <h3 class="act-card-title">${U.escapeHtml(t("activity.streaksProgress"))}</h3>
         ${streakBoard(day, now, isLatest)}
         ${facts(day)}
       </section>
@@ -463,8 +478,8 @@ export function renderActivity(days, { email, selectedDay, expanded, now = Date.
   return `<div class="act-panel">
     <div class="act-head">
       <span class="act-head-chips">${day.verdict.state === "not-run" ? "" : deferralChip(day)}</span>
-      <label class="act-day"><span class="act-day-label">Day</span>
-        <select class="act-day-select" data-act-day-select="${U.escapeAttr(email)}" aria-label="Rewards day">${options}</select>
+      <label class="act-day"><span class="act-day-label">${U.escapeHtml(t("activity.day"))}</span>
+        <select class="act-day-select" data-act-day-select="${U.escapeAttr(email)}" aria-label="${U.escapeAttr(t("activity.rewardsDay"))}">${options}</select>
       </label>
     </div>
     ${day.verdict.state === "not-run" ? notRunNotice(day) : grid}

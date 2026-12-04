@@ -1,5 +1,5 @@
 import * as U from "../util.js";
-import { t } from "../i18n/index.js";
+import { t, tp } from "../i18n/index.js";
 import { combineAccounts, loadServers } from "../serverViews.js";
 import {
   renderActivity,
@@ -188,32 +188,32 @@ function detailGroups(a, protection) {
   const groups = [];
 
   groups.push([
-    "Configuration",
+    t("accounts.field.configuration"),
     [
-      ["Configured in .env", a.configured ? "Yes" : "No \u2014 seen in logs only"],
-      ...(a.geoLocale ? [["Geo locale", a.geoLocale]] : []),
-      ...(a.langCode ? [["Language", a.langCode]] : []),
-      ...(a.hasTotp != null ? [["TOTP secret", a.hasTotp ? "Set" : "Not set"]] : []),
+      [t("accounts.field.configuredInEnv"), a.configured ? t("accounts.value.yes") : t("accounts.value.logsOnly")],
+      ...(a.geoLocale ? [[t("accounts.field.geoLocale"), a.geoLocale]] : []),
+      ...(a.langCode ? [[t("accounts.field.language"), a.langCode]] : []),
+      ...(a.hasTotp != null ? [[t("accounts.field.totp"), a.hasTotp ? t("accounts.value.set") : t("accounts.value.notSet")]] : []),
       ...(a.hasRecoveryEmail != null
-        ? [["Recovery email", a.hasRecoveryEmail ? "Set" : "Not set"]]
+        ? [[t("accounts.field.recoveryEmail"), a.hasRecoveryEmail ? t("accounts.value.set") : t("accounts.value.notSet")]]
         : []),
       [
-        "Proxy",
+        t("accounts.field.proxy"),
         a.proxy
-          ? `${a.proxy.url}${a.proxy.port ? `:${a.proxy.port}` : ""}${a.proxy.hasCredentials ? " (authenticated)" : ""}`
-          : "None",
+          ? `${a.proxy.url}${a.proxy.port ? `:${a.proxy.port}` : ""}${a.proxy.hasCredentials ? ` (${t("accounts.value.authenticated")})` : ""}`
+          : t("accounts.value.none"),
       ],
     ],
   ]);
 
   groups.push([
-    "Run history",
+    t("accounts.field.runHistory"),
     [
-      ["Success streak", `${a.successStreak} run${a.successStreak === 1 ? "" : "s"}`],
-      ["Runs recorded by the API", U.fmtNumber(a.apiRuns)],
-      ["Points collected (API history)", U.fmtSigned(a.apiTotalCollected)],
-      ["Last duration", U.fmtDuration(a.lastDurationSec)],
-      ["History points loaded", U.fmtNumber(a.historyCount)],
+      [t("accounts.field.successStreak"), tp("accounts.value.runCount", a.successStreak)],
+      [t("accounts.field.apiRuns"), U.fmtNumber(a.apiRuns)],
+      [t("accounts.field.apiPoints"), U.fmtSigned(a.apiTotalCollected)],
+      [t("accounts.field.lastDuration"), U.fmtDuration(a.lastDurationSec)],
+      [t("accounts.field.historyPoints"), U.fmtNumber(a.historyCount)],
     ],
   ]);
 
@@ -277,15 +277,15 @@ function renderAccountPanel(a, live) {
   const deleteBlocked = displayStatus === "running" || launching.has(a.key);
   const deleteButton = a.archived ? "" : deleteArmed.has(a.key)
     ? `<span class="acc-delete-confirm">
-        <button type="button" class="btn btn-icon btn-small" data-cancel-delete="${U.escapeAttr(a.key)}" aria-label="Cancel remove" ${isDeleting ? "disabled" : ""} title="Cancel remove"><i class="ph ph-x" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn-danger btn-icon btn-small" data-confirm-delete="${U.escapeAttr(a.key)}" aria-label="Confirm remove account" ${isDeleting ? "disabled" : ""} title="Permanently remove this account and its history from the dashboard">
+        <button type="button" class="btn btn-icon btn-small" data-cancel-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.cancel"))}" ${isDeleting ? "disabled" : ""} title="${U.escapeAttr(t("accounts.delete.cancel"))}"><i class="ph ph-x" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-danger btn-icon btn-small" data-confirm-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.confirm"))}" ${isDeleting ? "disabled" : ""} title="${U.escapeAttr(t("accounts.delete.confirmTitle"))}">
           <i class="ph ph-trash" aria-hidden="true"></i>
         </button>
       </span>`
     : `<button type="button" class="btn btn-danger btn-small btn-collapse" data-arm-delete="${U.escapeAttr(a.key)}" aria-label="${U.escapeAttr(t("accounts.delete.arm"))}" ${deleteBlocked ? "disabled" : ""} title="${U.escapeAttr(deleteBlocked ? t("accounts.delete.blocked") : t("accounts.delete.armTitle"))}"><i class="ph ph-trash btn-collapse-icon" aria-hidden="true"></i><span class="btn-collapse-label">${U.escapeHtml(t("accounts.delete.arm"))}</span></button>`;
 
   const protectionChip = protection
-    ? `<span class="account-rail-icon ${protection.pillClass}" role="img" aria-label="Streak protection ${protection.state.toLowerCase()}" title="Streak protection is ${protection.state.toLowerCase()}; ${U.escapeAttr(protection.days)}"><i class="ph ${a.streakProtectionEnabled ? "ph-shield-check" : "ph-shield"}" aria-hidden="true"></i></span>`
+    ? `<span class="account-rail-icon ${protection.pillClass}" role="img" aria-label="${U.escapeAttr(t("accounts.streakProtectionLabel", { state: protection.state.toLowerCase() }))}" title="${U.escapeAttr(t("accounts.streakProtectionTitle", { state: protection.state.toLowerCase(), days: protection.days }))}"><i class="ph ${a.streakProtectionEnabled ? "ph-shield-check" : "ph-shield"}" aria-hidden="true"></i></span>`
     : "";
   const statusPill = U.pillParts(statusKey);
   const statusIcons = {
@@ -307,7 +307,7 @@ function renderAccountPanel(a, live) {
     idle: "ph-minus-circle",
   };
   const statusRail = `
-    <aside class="account-status-rail" aria-label="Account status">
+    <aside class="account-status-rail" aria-label="${U.escapeAttr(t("accounts.statusRail"))}">
       <span class="account-rail-icon ${statusPill.cls}" role="img" aria-label="${U.escapeAttr(statusPill.label)}" title="${U.escapeAttr(statusPill.label)}"><i class="ph ${statusIcons[statusKey] || statusIcons.idle}" aria-hidden="true"></i></span>
     </aside>`;
   const featuresOpen = expandedFeatures.has(a.key);
@@ -335,7 +335,7 @@ function renderAccountPanel(a, live) {
   } else if (activityPayload?.syncError || activityError) {
     activityBody = renderLoadError(activityPayload?.syncError || activityError);
   } else {
-    activityBody = renderLoading(activityPayload ? "Syncing run history\u2026" : undefined);
+    activityBody = renderLoading(activityPayload ? t("accounts.syncingHistory") : undefined);
   }
   const featureDetails = `<details class="account-feature-details" data-feature-details="${U.escapeAttr(a.key)}" ${featuresOpen ? "open" : ""}>
       <summary><span class="acc-detail-toggle account-feature-caret" aria-hidden="true"><i class="ph ph-caret-right"></i></span><span>${U.escapeHtml(t("accounts.activity.heading"))}</span>${activitySummary ? `<span class="act-summary-verdict">${activitySummary}</span>` : ""}</summary>
@@ -349,7 +349,7 @@ function renderAccountPanel(a, live) {
         <div class="account-card-main">
           <div class="panel-head">
             <h2>
-                <button type="button" class="acc-detail-toggle" data-toggle-details="${U.escapeAttr(a.key)}" aria-expanded="${isExpanded}" aria-controls="${detailsId}" title="${isExpanded ? "Collapse details" : "Expand details"}"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+                <button type="button" class="acc-detail-toggle" data-toggle-details="${U.escapeAttr(a.key)}" aria-expanded="${isExpanded}" aria-controls="${detailsId}" title="${U.escapeAttr(isExpanded ? t("accounts.collapse") : t("accounts.expand"))}"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
               ${U.escapeHtml(a.email)}
             </h2>
             ${a.index != null ? `<span class="tag-mini acc-tag-account-id">ACCOUNT_${a.index}</span>` : ""}
@@ -362,7 +362,7 @@ function renderAccountPanel(a, live) {
         ${detailGroups(a, protection)}
       </div>
       <div class="account-secondary-row">
-        <aside class="account-protection-rail" aria-label="Streak protection">${protectionChip}</aside>
+        <aside class="account-protection-rail" aria-label="${U.escapeAttr(t("accounts.streakProtection"))}">${protectionChip}</aside>
         ${featureDetails}
         <div class="acc-feature-actions">${deleteButton}</div>
       </div>
