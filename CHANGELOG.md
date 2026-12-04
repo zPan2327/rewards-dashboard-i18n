@@ -1,0 +1,71 @@
+# 更新日志
+
+本仓库是 [mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard) 的简体中文分支，跟随上游版本合并，并维护中文界面与中文日志。
+
+---
+
+## v2.2.0-i18n.1 — 2026-12-04
+
+合并上游 **v2.2.0**，并把新增界面与日志全部中文化。这是本分支跨度最大的一次更新。
+
+### 合并上游 v2.2.0
+
+- 分叉点 `bec7528` → 上游 `4a5a8db`（tag `v2.2.0`，**25 个提交**）
+- 上游新增能力：
+  - **多服务器**：新增「连接」页，可管理多台 Control API，独立账号、历史、定时任务与控制
+  - **SQLite 服务器隔离**：单服务器数据库自动迁移，迁移前自动备份（`dashboard-before-multiserver-*.sqlite`）
+  - **账号活动表格**：逐日活动明细、状态与原因码、对账行（实收 / 已归属 / 未归属 / 余额）
+  - **邮箱掩码开关**、**主题预览选择器**、移动端布局重做
+- 冲突处理：**12 个文件、58 个冲突块**。原则是「逻辑与结构取上游，中文注入逐处补回」；`README.md` 与截图保留本仓库中文版本
+- 语言切换改为整页重载：上游界面由主题菜单、服务器选择器、各视图 `mount()` 多处生成，逐块重绘不可靠
+
+### 界面中文化
+
+| 范围 | 说明 |
+|---|---|
+| i18n 键 | **612 → 822**，`zh-CN` 全覆盖，占位符全部匹配 |
+| 页签 | 「账号」「连接」补 `labelKey`，全部页签中文 |
+| 连接视图（新增） | 表单、令牌提示、列表操作（编辑/测试/停用/导出/移除/两步确认）、排序、状态药丸、空态（约 40 处） |
+| 活动表格（新增） | 8 个状态标签、18 个原因码、表头、日期选择、对账行、连续看板、活动名称本地化（约 60 处） |
+| 账号页深层字段 | 地区 / 语言 / TOTP 密钥 / 恢复邮箱 / 代理 / 运行历史等（约 25 处） |
+
+顺带修复上游缺陷：`activityTable.js` 有 3 处单引号字符串写了 `${...}`，插值不会求值（界面会直接显示表达式），已改为模板字符串。
+
+### 日志译文
+
+新增 **55 条**，此前这些日志在面板中原样显示英文：
+
+- **登录与流程**：`Login timeout: exceeded maximum iterations` → 登录超时：超过最大重试次数；`Account flow failed for …` → 账号流程失败（…）
+- **运行中断**：`Run interrupted (code n/a / signal SIGBUS)` → 运行被中断（退出码 n/a / 信号 SIGBUS）
+- **配置写入失败**：`EINVAL: invalid argument, lstat/open '…'` → EINVAL：参数无效，lstat/打开 '…'
+- **图片搜索**：未找到可用的图片搜索激活控件 / 完成状态未确认 / 未找到渲染控件，无法开始任务激活
+- **上游新增（连接与迁移）**：`Control API restarted - resetting the log cursor.`、`Closed a run stuck 'running'…`、`Could not create the pre-migration database backup…`、`Database integrity check failed.` 等 18 条
+
+### 验证
+
+- `npm test`：22/22 通过（日志译文回归）
+- `tools/i18n-check.mjs`：822/822 已翻译，0 unknown key、0 占位符错配
+- 无头浏览器实测：页签 / 账号页 / 活动表格 / 连接页均中文，**0 个 JS 报错**；数据完好（4 账号 / 45,502 积分）
+
+### 升级方式
+
+```bash
+docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:v2.2.0-i18n.1
+# compose.yaml 中把 image 标签换成该版本后
+docker compose up -d rewards-dashboard
+```
+
+> 数据库会在首次启动时自动迁移，并生成 `dashboard-before-multiserver-<时间戳>.sqlite` 备份。
+
+---
+
+## v2.0.1-i18n.7 — 2026-12-03
+
+- 新增界面预览与实机截图
+- 补充 i18n.7 文案说明
+- 日志中文化与 `logTitle` / `logMessage` 渲染层
+
+## v2.0.1-i18n.6 — 2026-12-03
+
+- 基础中文化：总览 / 账号 / 日志 / 运行 / 定时任务 / 配置 / 诊断
+- 定时任务描述按中文语序重排（`i18n/cronText.js`）
