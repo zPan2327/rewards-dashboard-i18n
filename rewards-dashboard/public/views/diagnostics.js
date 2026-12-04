@@ -1,6 +1,8 @@
 import * as U from "../util.js";
 import { cached } from "../api.js";
 import { t, tp } from "../i18n/index.js";
+import { translateDiagnosticText } from "../i18n/diagText.js";
+import { hasKey } from "../i18n/index.js";
 
 let rootEl = null;
 let context = null;
@@ -43,13 +45,13 @@ function render() {
       ].join("");
 
       const firstLine =
-        (entry.error || "").split("\n").find((l) => l.trim()) ||
+        translateDiagnosticText((entry.error || "").split("\n").find((l) => l.trim()) || "") ||
         t("diagnostics.noErrorText");
 
       const body = isOpen
         ? `<div class="diag-body">
                     ${entry.hasError
-          ? `<pre class="diag-pre">${U.escapeHtml(entry.error || "")}</pre>`
+          ? `<pre class="diag-pre">${U.escapeHtml(translateDiagnosticText(entry.error || ""))}</pre>`
           : `<p class="empty-note">${U.escapeHtml(
               t("diagnostics.noErrorFile"),
             )}</p>`
@@ -163,7 +165,7 @@ function renderSessions() {
       const meta = hasSessions
         ? t("diagnostics.sessionsUpdated", {
             platforms: sessions
-              .map((s) => U.escapeHtml(s.platform))
+              .map((s) => U.escapeHtml(hasKey(`diagnostics.platform.${s.platform}`) ? t(`diagnostics.platform.${s.platform}`) : s.platform))
               .join(" \u00b7 "),
             time: U.fmtRelative(latest),
           })

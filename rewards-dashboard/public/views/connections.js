@@ -11,6 +11,26 @@ let armedRemove = null; // two-step remove, same pattern as the accounts page
 let armedAt = null;
 let refreshSequence = 0;
 
+// 连接测试结果由服务端按 kind 返回英文消息，这里按 kind 换成中文。
+const testStatus = (result) => {
+  const key = `connections.test.${result.kind}`;
+  if (!hasKey(key)) return result.message;
+  const status = /HTTP (\d+)/.exec(result.message || "")?.[1];
+  return t(key, { status: status || "?" });
+};
+
+// 少量固定的接口错误串
+const SERVER_ERRORS = {
+  "Connection not found.": "connections.err.notFound",
+  "Enter the token again to test a different URL.": "connections.err.tokenAgain",
+  "A valid server ID is required.": "connections.err.serverId",
+  "Control API requires a token. Update the connection token.": "connections.err.needToken",
+};
+const localizeError = (msg) => {
+  const key = SERVER_ERRORS[msg];
+  return key && hasKey(key) ? t(key) : msg;
+};
+
 function formTemplate(edited) {
   const nameHidden = Boolean(edited?.nameRedacted);
   const urlHidden = Boolean(edited?.apiUrlRedacted);
@@ -126,7 +146,7 @@ async function run(action) {
   if (busy) return;
   busy = true;
   try { await action(); }
-  catch (error) { message(error.message, false); }
+  catch (error) { message(localizeError(error.message), false); }
   finally { busy = false; }
 }
 
@@ -264,10 +284,10 @@ export default {
           if (!body) return;
           if (editing !== "new") body.id = editing;
           const result = await context.api.testConnection(body);
-          message(result.message, result.ok);
+          message(testStatus(result), result.ok);
         } else if (action === "test" && connection) {
           const result = await context.api.testConnection({ id });
-          message(`${connection.name}: ${result.message}`, result.ok);
+          message(`${connection.name}: ${testStatus(result)}`, result.ok);
         } else if (action === "toggle" && connection) {
           await context.api.updateConnection(id, { enabled: !connection.enabled });
           location.reload();

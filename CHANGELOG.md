@@ -4,6 +4,48 @@
 
 ---
 
+## v2.2.0-i18n.3 — 2026-12-04
+
+修复日志页「有时不实时」的问题，并补齐连接页、诊断页的剩余英文。
+
+### 日志页：推送为主，轮询兜底
+
+现象与原因：日志走 SSE 推送（机器人有新日志才推），但有两个断点会造成"看起来不刷新"：
+
+1. 浏览器端 `log` 事件只发给**当前激活的视图**，切到别的页签后日志页收不到；
+2. 日志页 `interval: 0` 没有轮询，一旦 SSE 抖动或切页签，缺的行只能手动点「加载 5000」补。
+
+修复：
+
+- `log` 事件改为广播给所有视图，日志页在后台也继续入缓冲
+- 日志页未挂载时也缓存条目（此前直接丢弃）
+- 新增 **10 秒轮询兜底**：强制拉取最近 500 行，按 `id` 去重合并，SSE 漏掉的会自动补回
+
+> 设计仍是"机器人写日志 → 推送 → 面板显示"，空闲时没有新行属正常；现在即使推送断一会儿，10 秒内也会补齐。
+
+### 连接页
+
+- 测试结果按 `kind` 翻译：`Connected and authenticated.` → **已连接并通过鉴权。**
+  （另有 鉴权被拒 / 响应异常 / HTTP 状态码 / 不可达 四种）
+- 常见接口错误串也本地化：重新输入令牌、未找到连接、需要服务器 ID、需要令牌
+
+### 诊断页
+
+- **error.txt 按行翻译**（不改文件）：首行 `Error: …` 查字典，`at … (file:line)` 堆栈保持原样
+  - `Error: Unknown login page` → **错误：未知的登录页面**
+  - `Error: Fatal error: Login timeout: exceeded maximum iterations` → **错误：严重错误：登录超时，超过最大重试次数**
+  - `Error: Fatal error: Login failed or aborted at state: SIGN_IN_METHOD_PICKER` → **错误：严重错误：在状态 SIGN_IN_METHOD_PICKER 登录失败或中止**
+  - `Error: Search session error | page.goto: net::ERR_CONNECTION_CLOSED at …` → **错误：搜索会话出错 | 网络错误（ERR_CONNECTION_CLOSED）：…**
+- 会话列表平台标签：`desktop · mobile` → **电脑端 · 移动端**
+- 日志字典新增片段 `desktop · mobile` → `电脑端 · 移动端`
+
+### 其它
+
+- 字典 867 → **885** 键，`zh-CN` 全覆盖；`npm test` 22/22；`i18n-check` 零缺口
+- 英文模式回归验证：上述文案在 `en` 下仍为 `Error: Unknown login page` / `Connected and authenticated.` / `Desktop · Mobile`
+
+---
+
 ## v2.2.0-i18n.2 — 2026-12-04
 
 补齐账号页（活动表格）剩余英文，并修正「写死中文导致英文模式串字」的问题。

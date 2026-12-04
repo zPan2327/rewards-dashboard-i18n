@@ -328,7 +328,8 @@ function connectStream() {
 
   es.addEventListener("log", (e) => {
     const entry = JSON.parse(e.data);
-    currentView()?.onLog?.(entry, ctx);
+    // 广播给所有视图：日志页在后台时也要继续收，否则切回来会缺行
+    for (const v of VIEWS) v.onLog?.(entry, ctx);
   });
 
   es.addEventListener("codes", (e) => {

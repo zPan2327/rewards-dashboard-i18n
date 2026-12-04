@@ -970,4 +970,28 @@ export default {
   "activity.notRunWithReason": "Account not run: {reason}",
   "activity.scriptSaidWithReason": "The script reported: {reason}",
   "activity.netErrorDetail": "{message} ({code})",
+
+
+  // ── 诊断错误 / 连接测试结果 ─────────────────────
+  "diag.errorPrefix": "Error: ",
+  "diag.err.unknownLoginPage": "Unknown login page",
+  "diag.err.loginTimeout": "Fatal error: Login timeout: exceeded maximum iterations",
+  "diag.err.loginAborted": "Fatal error: Login failed or aborted at state: {state}",
+  "diag.err.searchSession": "Search session error | page.goto: net::{code} at {url}",
+  "diag.err.browserLaunch": "Browser launch failed: {message}",
+  "connections.test.connected": "Connected and authenticated.",
+  "connections.test.unexpected": "Unexpected Control API response.",
+  "connections.test.authentication": "Control API authentication was rejected.",
+  "connections.test.api": "Control API returned HTTP {status}.",
+  "connections.test.unreachable": "Control API is unreachable or timed out.",
+  "connections.err.notFound": "Connection not found.",
+  "connections.err.tokenAgain": "Enter the token again to test a different URL.",
+  "connections.err.serverId": "A valid server ID is required.",
+  "connections.err.needToken": "Control API requires a token. Update the connection token.",
+
+
+  // ── 诊断页会话平台 ─────────────────────────────
+  "diagnostics.platform.desktop": "Desktop",
+  "diagnostics.platform.mobile": "Mobile",
+  "diagnostics.platform.app": "App",
 };

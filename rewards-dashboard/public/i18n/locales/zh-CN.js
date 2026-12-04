@@ -971,4 +971,28 @@ export default {
   "activity.notRunWithReason": "账号未运行：{reason}",
   "activity.scriptSaidWithReason": "脚本报告：{reason}",
   "activity.netErrorDetail": "{message}（{code}）",
+
+
+  // ── 诊断错误 / 连接测试结果 ─────────────────────
+  "diag.errorPrefix": "错误：",
+  "diag.err.unknownLoginPage": "未知的登录页面",
+  "diag.err.loginTimeout": "严重错误：登录超时，超过最大重试次数",
+  "diag.err.loginAborted": "严重错误：在状态 {state} 登录失败或中止",
+  "diag.err.searchSession": "搜索会话出错 | 网络错误（{code}）：{url}",
+  "diag.err.browserLaunch": "浏览器启动失败：{message}",
+  "connections.test.connected": "已连接并通过鉴权。",
+  "connections.test.unexpected": "控制接口返回了意外的响应。",
+  "connections.test.authentication": "控制接口鉴权被拒绝。",
+  "connections.test.api": "控制接口返回 HTTP {status}。",
+  "connections.test.unreachable": "控制接口不可达或已超时。",
+  "connections.err.notFound": "未找到该连接。",
+  "connections.err.tokenAgain": "测试其他地址前，请重新输入令牌。",
+  "connections.err.serverId": "需要有效的服务器 ID。",
+  "connections.err.needToken": "控制接口需要令牌，请更新连接令牌。",
+
+
+  // ── 诊断页会话平台 ─────────────────────────────
+  "diagnostics.platform.desktop": "电脑端",
+  "diagnostics.platform.mobile": "移动端",
+  "diagnostics.platform.app": "App",
 };

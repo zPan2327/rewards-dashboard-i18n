@@ -146,7 +146,7 @@ function download() {
 export default {
   id: "logs",
   labelKey: "tab.logs",
-  interval: 0, // live — nothing to poll
+  interval: 10000, // 推送为主 + 10s 轮询兜底
 
   mount(root, ctx) {
     rootEl = root;
@@ -245,14 +245,16 @@ export default {
   },
 
   async refresh(ctx) {
-    await load(ctx, 500, false);
+    // 推送是主通道；这里每 10s 强制拉一次兜底，SSE 断线或切页签期间漏掉的行按 id 去重补回
+    if (!rootEl) return;
+    await load(ctx, 500, true);
     renderAll();
   },
 
   onLog(entry) {
-    if (!rootEl) return;
     const server = servers.find((item) => item.id === entry.serverId);
-    addEntry({ ...entry, serverName: server?.name || entry.serverId }, true);
+    // 页面未挂载时也先缓存，挂载后一次渲染（以前会直接丢弃）
+    addEntry({ ...entry, serverName: server?.name || entry.serverId }, Boolean(rootEl));
   },
 
   onConnections(list, ctx) {
