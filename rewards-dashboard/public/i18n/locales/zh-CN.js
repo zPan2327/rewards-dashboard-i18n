@@ -997,4 +997,15 @@ export default {
   "diagnostics.platform.app": "App",
 
   "logs.jumpToLatest": "跳到最新",
+
+  // ── 相对时间/区间按钮 ─────────────────────────
+  "time.detailed.justNow": "刚刚",
+  "time.detailed.minutes": "{minutes} 分钟前",
+  "time.detailed.hours": "{hours} 小时前",
+  "time.detailed.hoursMinutes": "{hours} 小时 {minutes} 分钟前",
+  "time.detailed.days": "{days} 天前",
+  "time.detailed.daysHours": "{days} 天 {hours} 小时前",
+  "runs.range.days14": "14 天内",
+  "runs.range.days30": "30 天内",
+  "runs.range.days90": "90 天内",
 };

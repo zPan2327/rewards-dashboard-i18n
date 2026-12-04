@@ -1,5 +1,6 @@
 import * as U from "../util.js";
 import { hasKey, t, tp } from "../i18n/index.js";
+import { localizeRuntimeError } from "../i18n/runtimeErrors.js";
 
 // 活动/连续记录名称来自机器人日志（英文），已知名称查字典，未知原样显示。
 const slug = (text) =>
@@ -32,7 +33,7 @@ const localizePlatform = (platform) => {
 const tidyMessage = (message) => {
   const first = String(message || "").split("\n")[0].trim();
   const hit = first.match(/net::(ERR_[A-Z0-9_]+)/);
-  if (!hit) return first;
+  if (!hit) return localizeRuntimeError(first);
   const key =
     "activity.net." +
     hit[1].replace(/^ERR_/, "").toLowerCase().replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());

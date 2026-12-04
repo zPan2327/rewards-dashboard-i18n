@@ -96,14 +96,19 @@ export function fmtRelativeDetailed(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return DASH;
   const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t("time.detailed.justNow");
+  if (mins < 60) return t("time.detailed.minutes", { minutes: mins });
   const hours = Math.floor(mins / 60);
   const remMins = mins % 60;
-  if (hours < 24) return remMins ? `${hours}h ${remMins}m ago` : `${hours}h ago`;
+  if (hours < 24)
+    return remMins
+      ? t("time.detailed.hoursMinutes", { hours, minutes: remMins })
+      : t("time.detailed.hours", { hours });
   const days = Math.floor(hours / 24);
   const remHours = hours % 24;
-  return remHours ? `${days}d ${remHours}h ago` : `${days}d ago`;
+  return remHours
+    ? t("time.detailed.daysHours", { days, hours: remHours })
+    : t("time.detailed.days", { days });
 }
 
 export function fmtDuration(sec) {

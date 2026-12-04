@@ -2,6 +2,7 @@ import * as U from "../util.js";
 import { loadServers } from "../serverViews.js";
 import { barChart } from "../charts.js";
 import { t, tp } from "../i18n/index.js";
+import { localizeRuntimeError } from "../i18n/runtimeErrors.js";
 
 let rootEl = null;
 let runsPayload = null;
@@ -157,7 +158,7 @@ function renderExits() {
                             <span class="runacc-email">${U.escapeHtml(a.email)}</span>
                             <span class="runacc-detail">${U.escapeHtml(
                               a.error
-                                ? a.error
+                                ? localizeRuntimeError(a.error)
                                 : t("common.pointsSuffix", {
                                     points: U.fmtSigned(a.collected),
                                   }),
@@ -216,9 +217,9 @@ export default {
                     <h2 id="runs-chart-heading" data-i18n="runs.pointsPerDay">Points per day</h2>
                     <span class="panel-sub" id="runsChartMeta"></span>
                     <div class="seg" role="group" aria-label="Date range" data-i18n-aria-label="runs.dateRangeLabel">
-                        <button type="button" class="seg-btn" data-days="14">14d</button>
-                        <button type="button" class="seg-btn seg-btn--active" data-days="30">30d</button>
-                        <button type="button" class="seg-btn" data-days="90">90d</button>
+                        <button type="button" class="seg-btn" data-days="14" data-i18n="runs.range.days14">14d</button>
+                        <button type="button" class="seg-btn seg-btn--active" data-days="30" data-i18n="runs.range.days30">30d</button>
+                        <button type="button" class="seg-btn" data-days="90" data-i18n="runs.range.days90">90d</button>
                     </div>
                 </div>
                 <div id="runsChart" class="chart-wrap"></div>

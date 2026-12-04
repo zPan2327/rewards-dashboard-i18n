@@ -4,6 +4,46 @@
 
 ---
 
+## v2.2.0-i18n.5 — 2026-12-04
+
+运行页与控件条的剩余英文：相对时间、区间按钮、进程退出原因。
+
+### 相对时间
+
+控件条「开始于 4h 30m ago」里的 `h` / `m` / `d` 是写死的英文缩写，`fmtRelativeDetailed` 已改为走字典：
+
+| 中文 | English |
+|---|---|
+| 刚刚 | just now |
+| {minutes} 分钟前 | {minutes}m ago |
+| {hours} 小时前 | {hours}h ago |
+| {hours} 小时 {minutes} 分钟前 | {hours}h {minutes}m ago |
+| {days} 天前 | {days}d ago |
+| {days} 天 {hours} 小时前 | {days}d {hours}h ago |
+
+### 区间按钮
+
+运行页每日积分模块右上角 `14d / 30d / 90d` → **14 天内 / 30 天内 / 90 天内**（英文模式仍是 `14d`）。
+
+### 进程退出原因
+
+新增 `public/i18n/runtimeErrors.js`：按机器人源码里实际会抛出的字符串整理，**含当前还没出现过的**，未命中原样保留。可翻译：
+
+- 单条：`Login timeout: exceeded maximum iterations` → 登录超时：超过最大重试次数；`Worker exited before reporting account results` → 子进程在返回账号结果前退出；`Microsoft bot-score warning detected` → 检测到微软机器人评分警告；`Login failed or aborted at state: X` → 在状态 X 登录失败或中止
+- 复合：`A: x; B: y` 按 `;` 拆段逐段翻译再拼回
+  - `Bonus point claim: claimable bonus unknown; Read to Earn: …; skipping further reads`
+    → **奖励积分领取：可领取奖励未知；阅读赚取：最近一次阅读在 3 次校验后仍未获得积分；跳过后续阅读**
+- 覆盖范围：登录类 12 条、运行/进程 4 条、浏览器与页面 13 条、控制接口与配置 14 条，以及 `app data unavailable` / `step incomplete` / `quota unavailable` 等 9 条片段
+- 三处生效：运行页进程退出详情、账号页活动失败原因、诊断错误首行
+
+### 验证
+
+- 中文模式：11 条历史退出记录全部中文，`unavailable / skipping / claimable …` 残留为 0
+- 英文模式：区间按钮 `14d|30d|90d`，退出详情仍为原文
+- 字典 886 → **895** 键，`npm test` 22/22，`i18n-check` 零缺口
+
+---
+
 ## v2.2.0-i18n.4 — 2026-12-04
 
 日志页滚动体验：翻看旧日志时不再被拽回底部，新增「回到最新」按钮。
