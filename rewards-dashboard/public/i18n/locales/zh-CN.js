@@ -143,6 +143,7 @@ export default {
   "tab.schedule": "定时任务",
   "tab.config": "配置",
   "tab.diagnostics": "诊断",
+  "tab.connections": "连接",
 
   // ── 相对时间与时长（util.js） ───────────────────────────────────────────
   "time.justNow": "刚刚",

@@ -480,7 +480,7 @@ function render(root) {
 
 export default {
   id: "accounts",
-  label: "Accounts",
+  labelKey: "tab.accounts",
   interval: 10000,
 
   mount(root, ctx) {

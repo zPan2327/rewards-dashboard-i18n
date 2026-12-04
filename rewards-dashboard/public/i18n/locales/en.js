@@ -146,6 +146,7 @@ export default {
   "tab.schedule": "Schedule",
   "tab.config": "Config",
   "tab.diagnostics": "Diagnostics",
+  "tab.connections": "Connections",
 
   // ── Relative time and durations (util.js) ───────────────────────────────
   "time.justNow": "just now",

@@ -147,7 +147,7 @@ function clearDrag() {
 
 export default {
   id: "connections",
-  label: "Connections",
+  labelKey: "tab.connections",
   interval: 10000,
   mount(root, ctx) {
     rootEl = root;
