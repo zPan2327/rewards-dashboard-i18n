@@ -79,6 +79,20 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists. Skipping creation."
+            exit 0
+          fi
+          # 发布说明取自 CHANGELOG.md 中与标签同名的小节；
+          # 找不到该小节时退回自动生成的 compare 链接。
+          if [ -f CHANGELOG.md ] && grep -q "^## ${TAG}" CHANGELOG.md; then
+            awk -v tag="$TAG" '
+              $0 ~ "^## " tag { found=1; next }
+              found && /^## / { exit }
+              found && /^---$/ { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
+            printf '\n**镜像**：`ghcr.io/%s:%s`\n' "${GITHUB_REPOSITORY,,}" "$TAG" >> release-notes.md
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
           else
+            echo "CHANGELOG.md 中没有 $TAG 小节，使用自动生成的说明。"
             gh release create "$TAG" --title "$TAG" --generate-notes
           fi
