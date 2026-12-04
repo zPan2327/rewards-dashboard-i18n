@@ -929,4 +929,46 @@ export default {
   "activity.reason.botScoreWarning": "检测到微软机器人评分警告",
   "activity.reason.serviceRateLimit": "服务限流",
   "activity.reason.accessRejected": "服务拒绝了该账号的访问",
+
+
+  // ── 平台/计数/网络错误/更多活动名 ─────────────────
+  "activity.pcShort": "电脑",
+  "activity.mobileShort": "移动",
+  "activity.bonusShort": "额外",
+  "activity.lockedCount": "{count} 项未解锁",
+  "activity.platform.desktop": "电脑端",
+  "activity.platform.mobile": "移动端",
+  "activity.platform.app": "App",
+  "activity.netError": "网络错误（{code}）",
+  "activity.net.connectionClosed": "连接被意外关闭",
+  "activity.net.connectionReset": "连接被重置",
+  "activity.net.connectionTimedOut": "连接超时",
+  "activity.net.nameNotResolved": "域名解析失败",
+  "activity.net.internetDisconnected": "网络已断开",
+  "activity.net.http2ProtocolError": "HTTP/2 协议错误",
+  "activity.net.emptyResponse": "服务器未返回内容",
+  "activity.net.aborted": "请求被中止",
+  "activity.net.failed": "请求失败",
+  "activity.net.certAuthorityInvalid": "证书不受信任",
+  "activity.net.proxyConnectionFailed": "代理连接失败",
+  "activity.net.tunnelConnectionFailed": "隧道连接失败",
+  "activity.name.search": "搜索",
+  "activity.name.edgeBrowsing": "Edge 浏览",
+  "activity.name.appReward": "应用奖励",
+  "activity.name.checkIn": "签到",
+
+
+  // ── 分组告警 / 更多活动名 ───────────────────────
+  "activity.needAttention": {"one":"{count} 项需关注","other":"{count} 项需关注"},
+  "activity.unverifiedCount": {"one":"{count} 项未验证","other":"{count} 项未验证"},
+  "activity.pointsNotReportedShort": "积分未上报",
+  "activity.name.punchcardChild": "打卡子项",
+  "activity.name.punchcardData": "打卡数据",
+  "activity.name.appData": "应用数据",
+
+
+  // ── 中英标点差异 ───────────────────────────────
+  "activity.notRunWithReason": "账号未运行：{reason}",
+  "activity.scriptSaidWithReason": "脚本报告：{reason}",
+  "activity.netErrorDetail": "{message}（{code}）",
 };

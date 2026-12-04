@@ -2,15 +2,15 @@ import * as U from "../util.js";
 import { hasKey, t, tp } from "../i18n/index.js";
 
 // 活动/连续记录名称来自机器人日志（英文），已知名称查字典，未知原样显示。
-const nameKey = (name) =>
-  "activity.name." +
-  String(name || "")
+const slug = (text) =>
+  String(text || "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .split(" ")
     .map((w, i) => (i ? w.charAt(0).toUpperCase() + w.slice(1) : w))
     .join("");
+const nameKey = (name) => "activity.name." + slug(name);
 const localizeName = (name) => (hasKey(nameKey(name)) ? t(nameKey(name)) : name);
 
 // 跳过原因（deferral）由服务端按 kind 生成英文标签，这里按 kind 查字典。
@@ -22,10 +22,29 @@ const deferralKey = (kind) =>
 const localizeDeferral = (d) =>
   d && hasKey(deferralKey(d.kind)) ? t(deferralKey(d.kind)) : d?.label || "";
 
+// 平台名（Desktop/Mobile/App）本地化
+const localizePlatform = (platform) => {
+  const key = "activity.platform." + slug(platform).replace(/^./, (c) => c.toLowerCase());
+  return hasKey(key) ? t(key) : humanize(platform);
+};
+
+// 浏览器网络错误：取首行并换成中文说明（保留错误码便于排查）
+const tidyMessage = (message) => {
+  const first = String(message || "").split("\n")[0].trim();
+  const hit = first.match(/net::(ERR_[A-Z0-9_]+)/);
+  if (!hit) return first;
+  const key =
+    "activity.net." +
+    hit[1].replace(/^ERR_/, "").toLowerCase().replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+  const text = hasKey(key) ? t(key) : null;
+  return text
+    ? t("activity.netErrorDetail", { message: text, code: hit[1] })
+    : t("activity.netError", { code: hit[1] });
+};
+
 // 已知的固定原因短语（如 v4 的 bot-score 提示）查字典，动态错误保持原文。
 const localizeReason = (reason) => {
-  const key = nameKey(reason).replace(/^./, (c) => c.toLowerCase());
-  const full = "activity.reason." + key;
+  const full = "activity.reason." + slug(reason).replace(/^./, (c) => c.toLowerCase());
   return hasKey(full) ? t(full) : reason;
 };
 
@@ -87,7 +106,7 @@ const shorten = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}\u2026` 
 // so show it instead of a bare "Failed".
 const causeText = (item) =>
   item.cause === "failed" && item.message
-    ? t("activity.failedWith", { message: shorten(item.message, 140) })
+    ? t("activity.failedWith", { message: shorten(tidyMessage(item.message), 140) })
     : CAUSE_TEXT[item.cause]
       ? t(CAUSE_TEXT[item.cause])
       : item.message || humanize(item.cause || item.reason);
@@ -130,7 +149,7 @@ export function punchcardText(cards) {
     .map((c) => {
       const bits = [`${c.done}/${c.total}`];
       if (c.done >= c.total) bits[0] += " " + t("activity.completeSuffix");
-      if (c.locked) bits.push(`${c.locked} locked`);
+      if (c.locked) bits.push(t("activity.lockedCount", { count: c.locked }));
       if (c.points != null)
         bits.push(`${U.fmtSigned(c.points)}${c.pointsAvailable != null ? ` ${U.escapeHtml(t("activity.ofTotal", { total: U.fmtNumber(c.pointsAvailable) }))}` : ""} ${U.escapeHtml(t("activity.pts"))}`);
       let text = `${c.title ? `${c.title}: ` : ""}${bits.join(" \u00b7 ")}`;
@@ -151,7 +170,9 @@ function groupDetail(g, day) {
   }
   if (g.id === "search" && day.searchSummary) {
     const s = day.searchSummary;
-    parts.push(`PC ${U.fmtNumber(s.desktop)} \u00b7 Mobile ${U.fmtNumber(s.mobile)}${s.bonus ? ` \u00b7 Bonus ${U.fmtNumber(s.bonus)}` : ""}`);
+    parts.push(
+      `${t("activity.pcShort")} ${U.fmtNumber(s.desktop)} \u00b7 ${t("activity.mobileShort")} ${U.fmtNumber(s.mobile)}${s.bonus ? ` \u00b7 ${t("activity.bonusShort")} ${U.fmtNumber(s.bonus)}` : ""}`,
+    );
   } else if (g.items.length > 1 && active > 0) {
     // Desktop and mobile flows often report the same problem twice; say it once.
     const live = g.items.filter((it) => it.state !== "unavailable" && it.state !== "n/a");
@@ -163,14 +184,14 @@ function groupDetail(g, day) {
     parts.push(causeText(g.items[0]));
   }
   if (g.items.length > 1 && !sameCause) {
-    if (g.counts.attention) parts.push(`${g.counts.attention} need${g.counts.attention === 1 ? "s" : ""} attention`);
-    if (g.counts.unverified) parts.push(`${g.counts.unverified} unverified`);
+    if (g.counts.attention) parts.push(tp("activity.needAttention", g.counts.attention));
+    if (g.counts.unverified) parts.push(tp("activity.unverifiedCount", g.counts.unverified));
   }
   if (!g.pointsKnown && g.counts.done && !(g.id === "edge-browsing" && day.schema === "v4"))
     parts.push(
       g.estimatedPoints > 0
         ? t("activity.estimatedFromBalance", { points: U.fmtNumber(g.estimatedPoints) })
-        : "points not reported",
+        : t("activity.pointsNotReportedShort"),
     );
   return parts.join(" \u00b7 ");
 }
@@ -182,8 +203,8 @@ const inlineDetail = (text) =>
 function itemRows(g, keyBase, hidden) {
   return g.items
     .map((it) => {
-      const name = it.title || it.label || it.activity;
-      const detail = [it.platform ? humanize(it.platform) : "", causeText(it)]
+      const name = localizeName(it.title || it.label || it.activity);
+      const detail = [it.platform ? localizePlatform(it.platform) : "", causeText(it)]
         .filter(Boolean)
         .join(" \u00b7 ");
       return `<tr class="act-item-row" data-act-items="${U.escapeAttr(keyBase)}" ${hidden ? "hidden" : ""}>
@@ -214,7 +235,7 @@ const QUIET_STATES = new Set(["unavailable", "n/a"]);
 /** What a v4 day cannot show, tagged the way the config view tags v5-only options. */
 function v5OnlyRow() {
   return `<tr class="act-row act-row--quiet">
-      <td colspan="4"><span class="cfg-version-tag">v5 only</span>
+      <td colspan="4"><span class="cfg-version-tag">${U.escapeHtml(t("activity.v5Only"))}</span>
         <span class="act-quiet-list">${U.escapeHtml(t("activity.quietFeatures"))}</span></td>
     </tr>`;
 }
@@ -447,14 +468,14 @@ function notRunNotice(day) {
     return notice(
       "error",
       "ph-prohibit",
-      `${U.escapeHtml(t("activity.accountNotRun"))}：${U.escapeHtml(localizeDeferral(d))}`,
+      U.escapeHtml(t("activity.notRunWithReason", { reason: localizeDeferral(d) })),
       `${U.escapeHtml(t("activity.botScoreExplain"))}${U.escapeHtml(when)}`,
     );
   return notice(
     "error",
     "ph-prohibit",
-    `${U.escapeHtml(t("activity.accountNotRun"))}：${U.escapeHtml(localizeDeferral(d))}`,
-    `${U.escapeHtml(t("activity.scriptSaid"))}：${U.escapeHtml(localizeReason(d.reason))}${U.escapeHtml(when)}`,
+    U.escapeHtml(t("activity.notRunWithReason", { reason: localizeDeferral(d) })),
+    `${U.escapeHtml(t("activity.scriptSaidWithReason", { reason: localizeReason(d.reason) }))}${U.escapeHtml(when)}`,
   );
 }
 

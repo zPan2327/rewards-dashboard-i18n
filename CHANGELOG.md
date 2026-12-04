@@ -6,7 +6,7 @@
 
 ## v2.2.0-i18n.2 — 2026-12-04
 
-修复活动表格中「账号未运行」提示未翻译的问题。
+补齐账号页（活动表格）剩余英文，并修正「写死中文导致英文模式串字」的问题。
 
 ### 修复
 
@@ -15,14 +15,31 @@
   - `Microsoft showed a bot-score warning on this account, so the script skipped it and attempted no activities.` → **微软对该账号提示了机器人评分警告，脚本因此跳过，未执行任何活动。**
   - `Last attempt 1 小时前.` → **最近一次尝试：1 小时前。**
 - **账号列表摘要**：`未运行 · high bot score` → `未运行 · 机器人评分过高`
-- **跳过原因标签**按 kind 本地化（bot-score / rate-limit / access-rejected / skipped）
-- **已知固定原因短语**本地化（如 `Microsoft bot-score warning detected`），动态错误原文照旧保留
-- 顺带补齐：活动面板加载中（`正在加载活动…`）、运行历史读取失败与重试提示
+- **跳过原因**按 kind 本地化（bot-score / rate-limit / access-rejected / skipped）
+- **平台前缀**：`Desktop · …` → `电脑端 · …`（子项明细）
+- **搜索计数**：`PC 0 · Mobile 0 · Bonus 0` → `电脑 0 · 移动 0 · 额外 0`
+- **打卡**：`2 locked` → `2 项未解锁`；`complete` / `pts` / `as of` 全部按语言渲染
+- **分组告警**：`3 need attention` / `2 unverified` / `points not reported` 已本地化
+- **网络错误**：`Failed: page.goto: net::ERR_CONNECTION_CLOSED at … Call log: …` →
+  `失败：连接被意外关闭（ERR_CONNECTION_CLOSED）`（只取首行，保留错误码便于排查，覆盖 12 个常见 `net::ERR_*`）
+- **活动/连续记录名称**：补齐 `Search`、`Punchcard child`、`Edge browsing` 等映射
 
-### 其它
+### 双语修正（重要）
 
-- 新增 12 个键，字典 822 → 834，`zh-CN` 全覆盖
-- `npm test` 22/22、`i18n-check` 零缺口
+此前有 4 处在模板里写死中文标点（`：`、`（）`），切到英文会串成 `Account not run：…`。已全部改为带占位符的键：
+
+| 键 | 中文 | English |
+|---|---|---|
+| `activity.notRunWithReason` | 账号未运行：{reason} | Account not run: {reason} |
+| `activity.scriptSaidWithReason` | 脚本报告：{reason} | The script reported: {reason} |
+| `activity.netErrorDetail` | {message}（{code}） | {message} ({code}) |
+
+### 验证
+
+- 字典 822 → **867** 键，`zh-CN` 全覆盖；`npm test` 22/22；`i18n-check` 零缺口
+- **中文模式**：账号页扫描无残留英文（`Desktop/Mobile/Search/Failed/…` 为 0）
+- **英文模式**：页签 `Overview|Accounts|Logs|…`、表头 `POINTS BREAKDOWN / ACTIVITY / STATUS / POINTS / DETAIL`、按钮与提示全部英文，0 个 JS 报错
+- 说明：活动明细里的活动名（如「桌面奖励应用每周专属任务」）来自微软页面，随账号语言抓取，属数据而非界面文案
 
 ---
 

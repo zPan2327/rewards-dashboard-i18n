@@ -928,4 +928,46 @@ export default {
   "activity.reason.botScoreWarning": "Microsoft bot-score warning detected",
   "activity.reason.serviceRateLimit": "service rate limit",
   "activity.reason.accessRejected": "service rejected account access",
+
+
+  // ── 平台/计数/网络错误/更多活动名 ─────────────────
+  "activity.pcShort": "PC",
+  "activity.mobileShort": "Mobile",
+  "activity.bonusShort": "Bonus",
+  "activity.lockedCount": "{count} locked",
+  "activity.platform.desktop": "Desktop",
+  "activity.platform.mobile": "Mobile",
+  "activity.platform.app": "App",
+  "activity.netError": "Network error ({code})",
+  "activity.net.connectionClosed": "Connection closed unexpectedly",
+  "activity.net.connectionReset": "Connection reset",
+  "activity.net.connectionTimedOut": "Connection timed out",
+  "activity.net.nameNotResolved": "Domain name could not be resolved",
+  "activity.net.internetDisconnected": "Network is disconnected",
+  "activity.net.http2ProtocolError": "HTTP/2 protocol error",
+  "activity.net.emptyResponse": "Server returned nothing",
+  "activity.net.aborted": "Request aborted",
+  "activity.net.failed": "Request failed",
+  "activity.net.certAuthorityInvalid": "Certificate is not trusted",
+  "activity.net.proxyConnectionFailed": "Proxy connection failed",
+  "activity.net.tunnelConnectionFailed": "Tunnel connection failed",
+  "activity.name.search": "Search",
+  "activity.name.edgeBrowsing": "Edge browsing",
+  "activity.name.appReward": "App reward",
+  "activity.name.checkIn": "Check in",
+
+
+  // ── 分组告警 / 更多活动名 ───────────────────────
+  "activity.needAttention": {"one":"{count} needs attention","other":"{count} need attention"},
+  "activity.unverifiedCount": {"one":"{count} unverified","other":"{count} unverified"},
+  "activity.pointsNotReportedShort": "points not reported",
+  "activity.name.punchcardChild": "Punchcard child",
+  "activity.name.punchcardData": "Punch card data",
+  "activity.name.appData": "App data",
+
+
+  // ── 中英标点差异 ───────────────────────────────
+  "activity.notRunWithReason": "Account not run: {reason}",
+  "activity.scriptSaidWithReason": "The script reported: {reason}",
+  "activity.netErrorDetail": "{message} ({code})",
 };
