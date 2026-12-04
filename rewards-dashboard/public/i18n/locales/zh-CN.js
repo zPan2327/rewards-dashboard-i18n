@@ -914,4 +914,19 @@ export default {
   "activity.name.dailyCheckIn": "每日签到",
   "activity.name.urlReward": "网址奖励",
   "activity.name.bonusSearches": "额外搜索",
+
+
+  // ── 未运行提示 / 跳过原因 ───────────────────────
+  "activity.botScoreExplain": "微软对该账号提示了机器人评分警告，脚本因此跳过，未执行任何活动。",
+  "activity.lastAttempt": "最近一次尝试：{time}。",
+  "activity.loadingActivity": "正在加载活动…",
+  "activity.loadHistoryFailed": "无法从脚本读取运行历史。",
+  "activity.loadHistoryReason": "原因：{message}。正在自动重试。",
+  "activity.deferral.botScore": "机器人评分过高",
+  "activity.deferral.rateLimit": "服务限流",
+  "activity.deferral.accessRejected": "访问被拒",
+  "activity.deferral.skipped": "已跳过",
+  "activity.reason.botScoreWarning": "检测到微软机器人评分警告",
+  "activity.reason.serviceRateLimit": "服务限流",
+  "activity.reason.accessRejected": "服务拒绝了该账号的访问",
 };

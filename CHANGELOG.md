@@ -4,6 +4,28 @@
 
 ---
 
+## v2.2.0-i18n.2 — 2026-12-04
+
+修复活动表格中「账号未运行」提示未翻译的问题。
+
+### 修复
+
+- **未运行提示**（展开账号 → 活动状态）此前整段英文：
+  - `Account not run: high bot score` → **账号未运行：机器人评分过高**
+  - `Microsoft showed a bot-score warning on this account, so the script skipped it and attempted no activities.` → **微软对该账号提示了机器人评分警告，脚本因此跳过，未执行任何活动。**
+  - `Last attempt 1 小时前.` → **最近一次尝试：1 小时前。**
+- **账号列表摘要**：`未运行 · high bot score` → `未运行 · 机器人评分过高`
+- **跳过原因标签**按 kind 本地化（bot-score / rate-limit / access-rejected / skipped）
+- **已知固定原因短语**本地化（如 `Microsoft bot-score warning detected`），动态错误原文照旧保留
+- 顺带补齐：活动面板加载中（`正在加载活动…`）、运行历史读取失败与重试提示
+
+### 其它
+
+- 新增 12 个键，字典 822 → 834，`zh-CN` 全覆盖
+- `npm test` 22/22、`i18n-check` 零缺口
+
+---
+
 ## v2.2.0-i18n.1 — 2026-12-04
 
 合并上游 **v2.2.0**，并把新增界面与日志全部中文化。这是本分支跨度最大的一次更新。

@@ -913,4 +913,19 @@ export default {
   "activity.name.dailyCheckIn": "Daily Check-in",
   "activity.name.urlReward": "Website reward",
   "activity.name.bonusSearches": "Bonus searches",
+
+
+  // ── 未运行提示 / 跳过原因 ───────────────────────
+  "activity.botScoreExplain": "Microsoft showed a bot-score warning on this account, so the script skipped it and attempted no activities.",
+  "activity.lastAttempt": "Last attempt {time}.",
+  "activity.loadingActivity": "Loading activity…",
+  "activity.loadHistoryFailed": "Couldn't read run history from the script.",
+  "activity.loadHistoryReason": "Reason: {message}. Retrying automatically.",
+  "activity.deferral.botScore": "high bot score",
+  "activity.deferral.rateLimit": "service rate limit",
+  "activity.deferral.accessRejected": "access rejected",
+  "activity.deferral.skipped": "skipped",
+  "activity.reason.botScoreWarning": "Microsoft bot-score warning detected",
+  "activity.reason.serviceRateLimit": "service rate limit",
+  "activity.reason.accessRejected": "service rejected account access",
 };

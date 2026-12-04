@@ -13,6 +13,22 @@ const nameKey = (name) =>
     .join("");
 const localizeName = (name) => (hasKey(nameKey(name)) ? t(nameKey(name)) : name);
 
+// 跳过原因（deferral）由服务端按 kind 生成英文标签，这里按 kind 查字典。
+const deferralKey = (kind) =>
+  "activity.deferral." +
+  String(kind || "skipped")
+    .toLowerCase()
+    .replace(/[-_]+(.)/g, (_, c) => c.toUpperCase());
+const localizeDeferral = (d) =>
+  d && hasKey(deferralKey(d.kind)) ? t(deferralKey(d.kind)) : d?.label || "";
+
+// 已知的固定原因短语（如 v4 的 bot-score 提示）查字典，动态错误保持原文。
+const localizeReason = (reason) => {
+  const key = nameKey(reason).replace(/^./, (c) => c.toLowerCase());
+  const full = "activity.reason." + key;
+  return hasKey(full) ? t(full) : reason;
+};
+
 /**
  * Renders one account's activity accounting for one Rewards day:
  *   - a points table (one row per activity group, expandable to its items)
@@ -337,7 +353,7 @@ export function verdictText(day) {
     case "complete-unverified": return t("activity.completeUnverified", { count: v.unverified });
     case "attention": return t("activity.needsAttention", { count: v.attention });
     case "pending": return t("activity.pendingCount", { count: v.pending });
-    case "not-run": return `${t("activity.notRun")} \u00b7 ${day.deferral ? day.deferral.label : t("activity.skipped")}`;
+    case "not-run": return `${t("activity.notRun")} \u00b7 ${day.deferral ? localizeDeferral(day.deferral) : t("activity.skipped")}`;
     case "basic": return t("activity.basicView");
     default: return "";
   }
@@ -411,19 +427,35 @@ export function renderMigration(major) {
   );
 }
 
-export const renderLoading = (text = "Loading activity\u2026") => `<p class="act-empty">${U.escapeHtml(text)}</p>`;
+export const renderLoading = (text = t("activity.loadingActivity")) => `<p class="act-empty">${U.escapeHtml(text)}</p>`;
 
 export function renderLoadError(message) {
-  return notice("error", "ph-warning-circle", "Couldn\u2019t read run history from the script.", `Reason: ${message}. Retrying automatically.`);
+  return notice(
+    "error",
+    "ph-warning-circle",
+    t("activity.loadHistoryFailed"),
+    t("activity.loadHistoryReason", { message }),
+  );
 }
 
 function notRunNotice(day) {
   const d = day.deferral || { kind: "skipped", label: "skipped", reason: "" };
-  const when = day.lastEndedAt ? ` Last attempt ${U.fmtRelative(day.lastEndedAt)}.` : "";
+  const when = day.lastEndedAt
+    ? " " + t("activity.lastAttempt", { time: U.fmtRelative(day.lastEndedAt) })
+    : "";
   if (d.kind === "bot-score")
-    return notice("error", "ph-prohibit", "Account not run: high bot score",
-      `Microsoft showed a bot-score warning on this account, so the script skipped it and attempted no activities.${when}`);
-  return notice("error", "ph-prohibit", `${U.escapeHtml(t("activity.accountNotRun"))}: ${U.escapeHtml(d.label)}`, `${U.escapeHtml(t("activity.scriptSaid"))}: ${U.escapeHtml(d.reason)}.${when}`);
+    return notice(
+      "error",
+      "ph-prohibit",
+      `${U.escapeHtml(t("activity.accountNotRun"))}：${U.escapeHtml(localizeDeferral(d))}`,
+      `${U.escapeHtml(t("activity.botScoreExplain"))}${U.escapeHtml(when)}`,
+    );
+  return notice(
+    "error",
+    "ph-prohibit",
+    `${U.escapeHtml(t("activity.accountNotRun"))}：${U.escapeHtml(localizeDeferral(d))}`,
+    `${U.escapeHtml(t("activity.scriptSaid"))}：${U.escapeHtml(localizeReason(d.reason))}${U.escapeHtml(when)}`,
+  );
 }
 
 export function pickDay(days, selected) {
