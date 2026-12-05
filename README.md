@@ -5,33 +5,41 @@
 [![Release](https://img.shields.io/github/v/release/zPan2327/rewards-dashboard-i18n?include_prereleases&sort=semver)](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard) 的**简体中文 / 多语言（i18n）分支**。
+[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard) 的**简体中文 / 多语言（i18n）分支**，当前基线为上游 **v2.2.0**。
 
 在原版基础上加入了一套完整、可长期跟随上游更新的国际化方案：
 
 - 完整保留英文原版，**默认语言为简体中文**（右上角可一键切回 English，英文模式与上游完全一致）；
 - **简体中文**覆盖全部界面文案，包括 13 个主题名称与所有状态标签；选择会**记住**（刷新、重开浏览器都不丢）；
-- **日志正文与标题也中文化**（`v2.0.1-i18n.2` 起）：展示层字典按短语模板 + 字段名 + 枚举值渲染，
-  实机日志严格口径覆盖 94%（warn 100%）；数据层仍是英文原文，可直接复制到 issue 排查；
-  双语模式契约：English 不出中文、简体中文不出英文整句；详见 [docs/i18n.md](./docs/i18n.md)；
-- 中文文案针对「仪表盘 + Microsoft Rewards」的真实语境重写，术语全项目统一；
-- 界面文案全部抽成**独立的语言资源 + 稳定的 translation key**，业务代码里不再硬编码任何一种语言；
-- 缺少译文时**自动回退英文**，绝不会出现 `undefined` 或空白；
-- 内置 **翻译自检工具**，同步上游新版本时能一眼看出「新增了哪些待翻译文案 / 哪些 key 的占位符对不上」；
-- **另外独立维护了一处 `lib/parser.js` 的中文日志解析补丁**，让总览页能正确解析中文日志（与本仓库的 i18n 无关）：见 [docs/parser-zh.md](./docs/parser-zh.md)；
-- **除语言相关内容、以及上面那处 `lib/parser.js` 中文日志解析补丁外，没有改动任何功能、接口或数据结构**：API 路径与请求/响应格式、鉴权逻辑、数据处理、Scheduler/Cron、Rewards Script 控制、Docker 部署方式全部保持原样；
+- **日志正文、标题、进程退出原因、连接测试结果、诊断错误**都中文化：展示层字典按短语模板 + 字段名 + 枚举值渲染，数据层保留英文原文，可直接复制到 issue 排查；双语契约严格——English 不出中文、简体中文不出英文整句；详见 [docs/i18n.md](./docs/i18n.md)；
+- **从机器人源码建翻译库**：`botPhrases.js` 收录 401 条日志模板与 500+ 条错误串，`glossary.js` 统一词表消除同词异译；源码覆盖率 **日志 97% / 错误 92%**，未命中一律原样回退；
+- 界面文案全部抽成**独立的语言资源 + 稳定的 translation key**，业务代码里不再硬编码任何一种语言；缺译自动回退英文，绝不会出现 `undefined` 或空白；
+- 内置**三个自检工具**：`i18n-check`（字典与占位符）、`bot-i18n-check`（机器人源码覆盖）、`i18n-audit`（三层审计 + 同词异译），同步上游后一眼看出差异；
+- **另外独立维护了一处 `lib/parser.js` 的中文日志解析补丁**，让总览页能正确解析中文日志（与本仓库的 i18n 无关）：见 [docs/parser-zh.md](./docs/parser-zh.md)。
+
+上游 v2.2.0 的全部功能（多服务器连接、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览、移动端布局）均已保留，除语言相关与上述解析补丁外，不改接口、鉴权与数据结构。
 
 ### 界面预览
 
-脚本 `5.0.0-ch.4` + 仪表盘 `v2.0.1-i18n.7` 的实机截图（深色模式、简体中文）：
+脚本 `5.0.0-ch.4` + 仪表盘 `v2.2.0-i18n.10` 的实机截图（深色模式、简体中文；账号均为 `ACCOUNT_N` 脱敏显示）：
 
-![仪表盘总览：运行状态、积分统计、账号时间轴与热力图](./docs/Screenshot-dash.png)
+| 账号（活动状态 / 展开状态） | 定时任务 |
+| --- | --- |
+| ![账号](./docs/Screenshot-accounts.png) | ![定时任务](./docs/Screenshot-schedule.png) |
 
-![实时日志：界面中文、数据层英文，可按级别与关键词过滤](./docs/Screenshot-logs.png)
+| 连接（多服务器） | 配置 |
+| --- | --- |
+| ![连接](./docs/Screenshot-connections.png) | ![配置](./docs/Screenshot-config.png) |
 
-<p align="center">
-  <img src="./docs/Screenshot-mobile.png" alt="移动端视图" width="300" />
-</p>
+| 日志 | 运行（每日积分与历史） |
+| --- | --- |
+| ![日志](./docs/Screenshot-logs.png) | ![运行](./docs/Screenshot-runs.png) |
+
+| 诊断 | |
+| --- | --- |
+| ![诊断](./docs/Screenshot-diagnostics.png) | |
+
+> 旧的 `Screenshot-dash.png` / `Screenshot-mobile.png` 含真实账号邮箱，已用上述脱敏截图替换。
 
 ### 配套脚本（推荐）
 
@@ -43,11 +51,22 @@
 | [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) | 自动化脚本：中国热搜查询源、微信推送、中文运行摘要；日志正文保持英文原文 |
 | **rewards-dashboard-i18n**（本仓库） | 仪表盘：界面与日志的中文化（展示层字典，不改数据） |
 
-当前配套版本：脚本 `5.0.0-ch.4` ↔ 仪表盘 `v2.0.1-i18n.7`。安装步骤见
+当前配套版本：脚本 `5.0.0-ch.4` ↔ 仪表盘 `v2.2.0-i18n.10`。安装步骤见
 [脚本侧 README](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/README.md)，
 逐版本变化见[脚本侧 CHANGELOG](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/CHANGELOG.md)。
 
-> English readers: see **[README.en.md](./README.en.md)** — the same guide in English.
+---
+
+## 功能一览
+
+- **总览**：运行状态、积分统计、账号时间轴与热力图；「连接」页可切换不同服务器。
+- **账号**：批量运行、展开状态（收起 / 展开活动状态 / 全部展开，可记忆）、逐日活动状态与积分明细、连续打卡看板。
+- **日志**：SSE 推送 + 10 秒轮询兜底；按级别 / 关键词筛选，自动滚动可暂停；翻看旧日志不会被轮询拽底，底部有「回到最新」按钮；支持加载、下载、清空。
+- **运行**：每日积分图表（14 / 30 / 90 天），历史运行表格（状态、耗时、账号数、积分、脚本版本）。
+- **定时任务**：cron 表达式与常用预设、账号选择、自动运行开关，并展示时区与下次 / 上次运行状态。
+- **配置**：按机器人版本自动置灰不适用的开关（`v5 only` / `v4 only`）；可开启「显示详情」查看敏感配置。
+- **诊断**：会话管理、错误快照（error.txt / DUMP.HTML），错误首行翻译、堆栈原样保留。
+- **连接**：管理多台 Control API，各自独立的账号、历史、定时任务与控制；支持编辑 / 测试 / 停用 / 导出 / 移除。
 
 ---
 
@@ -86,7 +105,7 @@ docker compose up -d --build
 
 ### 方式三：使用已构建好的镜像
 
-本仓库的 Release 工作流会把镜像推送到 GitHub Container Registry：
+Release 工作流会把镜像推送到 GitHub Container Registry：
 
 ```bash
 docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
@@ -97,20 +116,18 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 > `GitHub → 你的头像 → Packages → rewards-dashboard-i18n → Package settings → Change visibility`。
 > 否则未登录的 `docker pull` 会拉不下来。
 
-已发布的可用 tag：
+常用 tag：
 
 | tag | 说明 |
 | --- | --- |
 | `latest` | 每次都指向最新一次发布 |
-| `v2.0.1-i18n.1` | 当前推荐：默认简体中文、主题名汉化、补齐 5 个状态标签 |
-| `v2.0.0-i18n.1` | 上一版：基于上游 v2.0.0（支持 Rewards Script v4/v5），可回滚使用 |
-| `v1.3.6-i18n.3` | 旧版：基于上游 v1.3.6，仅供回滚使用 |
+| `v2.2.0-i18n.10` | **当前推荐**：全系小版本汇总、运行页退出原因中文化、源码覆盖 97% / 92% |
+| `v2.2.0` | 上游基线：多服务器、SQLite 隔离、账号活动表格 |
+| `v2.0.1-i18n.1` | 旧版：默认简体中文，可回滚 |
+| `v1.3.6-i18n.3` | 更旧：基于上游 v1.3.6，仅供回滚 |
 
-完整的 tag 列表见 [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)。
-
-想看这一版和上一版（v1.3.6-i18n.3）到底差在哪，包括上游 23 个提交带来的功能变化、
-新增的 82 条文案、以及部署方式的调整，见 **[docs/CHANGELOG-v2.0.0.md](./docs/CHANGELOG-v2.0.0.md)**。
-`v2.0.1-i18n.1` 的增量（默认中文、主题名汉化、状态标签补全）见同一文档第 8 节。
+完整 tag 列表见 [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)；
+从 v2.2.0 起每个小版本的变更要点已汇总在 `v2.2.0-i18n.10` 的 Release 说明里。
 
 ---
 
@@ -124,24 +141,22 @@ environment:
   API_TOKEN: "<一段足够长的随机串>"     # 必须和本项目的 API_TOKEN 相同
   API_ALLOW_CONFIG_WRITE: "true"        # 想让仪表盘能改机器人配置时
   API_ALLOW_SCHEDULE_WRITE: "true"      # 想让仪表盘能改机器人定时任务时
-  API_ALLOW_CONFIG_REVEAL: "true"       # 想让仪表盘查看/修改 token 等敏感配置时（v2.0.0 新增）
+  API_ALLOW_CONFIG_REVEAL: "true"       # 想让仪表盘查看/修改 token 等敏感配置时
 ```
 
 > [!CAUTION]
-> v2.0.0 起，仪表盘可以查看和修改 `API_TOKEN`、代理密码等敏感配置。
-> 只有在你确实需要时再开启 `API_ALLOW_CONFIG_REVEAL`；开启后请确保仪表盘本身已有登录保护。
+> 仪表盘可以查看和修改 `API_TOKEN`、代理密码等敏感配置。只有在确实需要时再开启
+> `API_ALLOW_CONFIG_REVEAL`，并确保仪表盘本身已有登录保护。
 
-两个容器必须能互相访问：把它们放进同一个 Docker 网络（本项目 `compose.yaml` 里已经接上了外部的 `rewards` 网络），或者直接把本项目的服务复制进机器人的 `compose.yaml`，参考 [`sample-stack-compose.yaml`](./sample-stack-compose.yaml)。
+两个容器必须能互相访问：放进同一个 Docker 网络（`compose.yaml` 已接入外部 `rewards` 网络），
+或把服务复制进机器人的 `compose.yaml`，参考 [`sample-stack-compose.yaml`](./sample-stack-compose.yaml)。
 
 ---
 
-## 从 v1.3.6 升级到 v2.0.0
+## 升级到 v2.2.0
 
-上游 v2.0.0 是一个大版本，除了继续支持 Rewards Script v4，还新增了对 v5 的配置项支持
-（`config` 页会按机器人版本自动置灰不适用的开关，并标注 `v5 only` / `v4 only`）。
-本分支已把上游 diff 全量合并，并保留全部中文文案与 `lib/parser.js` 的中文日志解析补丁。
-
-升级步骤：
+上游 v2.2.0 是大版本：新增多服务器、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览和移动端布局。
+本分支已全量合并上游 diff，保留全部中文文案与 `lib/parser.js` 解析补丁；数据库会在首次启动时自动迁移并备份。
 
 ```bash
 git pull
@@ -149,67 +164,70 @@ docker compose build --pull
 docker compose up -d
 ```
 
-如果用的是 GHCR 镜像，把 `compose.yaml` 的 `image:` 指向 `v2.0.0-i18n.1` 后 `docker compose up -d` 即可。
-仪表盘数据（`./data`）与 `CONTROL_API_URL` / `CONTROL_API_TOKEN` 都不需要改。
+用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.10` 后 `docker compose up -d`。
+仪表盘数据（`./data`）与 `CONTROL_API_URL` / `CONTROL_API_TOKEN` 不需要改。
 
 ---
 
 ## 语言切换
 
-界面右上角、主题选择框旁边就是**语言选择框**：
+右上角、主题选择框旁边就是**语言选择框**：
 
 | 选项 | 说明 |
 | --- | --- |
 | `简体中文` | **默认语言**，完整中文翻译，主题名与状态标签均已汉化 |
 | `English` | 英文原版，与上游完全一致（主题名显示英文原名） |
 
-选择保存在浏览器的 `localStorage`（键名 `rewards-dashboard:locale`），刷新页面、关闭后重新打开都会保持。
+选择保存在浏览器的 `localStorage`（键名 `rewards-dashboard:locale`），刷新或重开浏览器都会保持。
+v2.2.0 起切换语言会整页重载，以保证所有动态生成的控件都换到目标语言。
 
 ---
 
 ## 技术实现
 
-界面文案全部抽到独立的语言资源里，业务代码只引用 **key**：
+界面文案抽到独立语言资源，业务代码只引用 **key**：
 
 ```
 rewards-dashboard/
 ├── public/i18n/
 │   ├── index.js              运行时：t() / tp() / setLocale() / applyI18n() …
-│   ├── cronText.js           把控制 API 返回的英文 cron 描述重新排版成中文
-│   └── locales/
-│       ├── en.js             英文原文（源语言，全部 key 的权威定义）
-│       └── zh-CN.js          简体中文译文
+│   ├── locales/{en,zh-CN}.js 界面文案（英文为权威定义）
+│   ├── cronText.js           cron 描述重排成中文
+│   ├── logMessages.js        日志正文与标题的展示层字典
+│   ├── runtimeErrors.js      进程退出原因 / 错误串本地化
+│   ├── botPhrases.js         从机器人源码抽取的日志模板与错误串
+│   ├── diagText.js           诊断错误正文
+│   └── glossary.js           统一词表（状态词 / 片段 / 日志 / 错误）
 └── tools/
-    └── i18n-check.mjs        翻译自检工具
+    ├── i18n-check.mjs        字典与占位符自检
+    ├── bot-i18n-check.mjs    机器人源码文案覆盖检查
+    └── i18n-audit.mjs        三层审计 + 同词异译
 ```
 
-- 查找顺序：**当前语言 → 英文 → key 本身**，所以漏翻时显示英文，不会出现空值或 `undefined`；
-- key 采用 `namespace.key` 形式，**key 是身份、不是文案** —— 英文措辞变了 key 不动，已有译文继续生效；
+- 查找顺序：**当前语言 → 英文 → key 本身**，漏翻时显示英文，不会出现空值；
+- key 采用 `namespace.key` 形式，**key 是身份、不是文案** —— 英文措辞变了 key 不动，译文继续生效；
 - 支持复数形式 `{ one, other }` 与 `{param}` 插值；
-- 英文模式下日期格式完全不干预（输出与改动前逐字节一致），切到中文才交给 `Intl` 本地化。
-
-完整设计说明、术语表和「如何跟随上游更新」见 **[docs/i18n.md](./docs/i18n.md)**。
-> 中文日志解析补丁的完整说明（现象 / 根因 / 改动 / 验证数据）见 **[docs/parser-zh.md](./docs/parser-zh.md)**。
+- 英文模式下日期格式完全不干预，切到中文才交给 `Intl`。
 
 ### 自检工具
 
 ```bash
 cd rewards-dashboard
-node tools/i18n-check.mjs          # 人类可读报告
-node tools/i18n-check.mjs --strict # 连无用 key 也当作错误
+node tools/i18n-check.mjs          # 字典 / 占位符
+node tools/bot-i18n-check.mjs      # 机器人源码覆盖
+node tools/i18n-audit.mjs          # 三层审计（可加 --strict 接 CI）
 ```
 
-它会报告：`ENGLISH FALLBACK`（缺中文，界面会显示英文）、`UNKNOWN t() KEY`（代码用了但字典里没有）、`PLACEHOLDER MISMATCH`（占位符对不上）、`ORPHAN`、`EMPTY VALUE`、`PLURAL VARIANT MISSING`、`UNUSED KEY`。
+`i18n-check` 报告缺译、未知 key、占位符不一致、无用 key 等；
+`bot-i18n-check` 列出机器人源码中未被翻译的文案；
+`i18n-audit` 一次检查缺译、占位符、**同词异译**与机器人源码覆盖率。
 
 ---
 
 ## 中文日志解析补丁
 
-配合 `microsoft-rewards-script` 的 `V4-china` 分支（日志已全部中文化）使用时，上游原版的 `lib/parser.js` 只认英文日志，
-会导致仪表盘「总览」页解析不出任何数据。本仓库对此打了一处补丁，让每条正则同时接受英文与中文两种写法。
-
-- 只改了 `lib/parser.js` 一个文件；
-- 跟随上游更新时，用一行 `grep` 就能确认补丁还在：
+配合 `microsoft-rewards-script` 的中文日志分支使用时，上游 `lib/parser.js` 只认英文日志，
+总览页会解析不出数据。本仓库打了一处补丁，让每条正则同时接受英文与中文写法：
 
 ```bash
 grep -c "开始处理账户" rewards-dashboard/lib/parser.js    # 输出 0 就是补丁丢了
@@ -221,45 +239,38 @@ grep -c "开始处理账户" rewards-dashboard/lib/parser.js    # 输出 0 就�
 
 ## 本分支的其它本地适配
 
-除了中文文案与日志解析，本分支还做了三处与上游不同的小改动，都会在合并上游时被保留：
-
 | 改动 | 原因 |
 | --- | --- |
-| `public/vendor/phosphor/` 内置图标字体 | 上游从 `unpkg.com` 现场加载 Phosphor 图标；账号状态轨道是**纯图标**的，CDN 一旦被墙或超时，状态就完全看不见。这里把 v2.1.1 的 CSS + woff2 收进仓库（约 220 KB），不再依赖第三方网络。 |
-| `server.js` 的 MIME 表补 `woff2/woff/ttf` | 静态服务原来把字体当成 `application/octet-stream` 返回，Chromium 会直接放弃加载，表现为所有图标空白。 |
-| 页脚版本行跟随语言、`runAccountMap` 空状态防护 | 切换语言后页脚仍显示英文；首帧 `status` 还没到时概览页会抛 `Cannot read properties of null`。两处都是上游 v2.0.0 遗留的小问题。 |
+| `public/vendor/phosphor/` 内置图标字体 | 上游从 CDN 现场加载；账号状态轨道是纯图标的，CDN 不可达就完全看不见。这里内置 CSS + woff2（约 220 KB）。 |
+| `server.js` 的 MIME 表补 `woff2/woff/ttf` | 静态服务原来把字体当 `application/octet-stream` 返回，Chromium 会放弃加载。 |
+| 页脚版本跟随语言、`runAccountMap` 空状态防护 | 上游遗留的小问题：切语言后页脚仍是英文、首帧未收到 `status` 时概览页抛错。 |
 
-升级上游并重新内置图标时，只需用同版本的 `style.css` 与 `Phosphor.woff2` 覆盖 `public/vendor/phosphor/` 即可。
+升级内置图标时，用同版本的 `style.css` 与 `Phosphor.woff2` 覆盖该目录即可。
 
 ---
 
 ## 跟随上游更新（重点）
 
-这套方案的核心目标就是：**上游发新版本时，不需要重新翻译一遍**。
+核心目标：**上游发新版本时不需要重新翻译一遍**。
 
 ```bash
 git remote add upstream https://github.com/mgrimace/rewards-dashboard.git
 git fetch upstream --tags
-
-# 当前基线是 v2.0.0：i18n 的提交已经 rebase 到上游 v2.0.0 之上，
-# 所以上游提交是真正的祖先，后续合并是正常的三方合并。
-git merge upstream/v2.1.0        # 换成上游实际的新 tag
+git merge upstream/<新tag>          # 当前基线 v2.2.0，上游提交是真正的祖先
 
 cd rewards-dashboard
-node tools/i18n-check.mjs        # 看还差哪些 key
+node tools/i18n-check.mjs
+node tools/bot-i18n-check.mjs
+node tools/i18n-audit.mjs
 ```
-
-> 合并前建议先看一眼上游改了什么：`git log --oneline v2.0.0..upstream/v2.1.0`。
-> 如果上游只是加功能、没动 `views/` 的结构，通常只需要补几条 `zh-CN.js`。
-> 如果上游重写了某个视图（像 v2.0.0 重写账号页那样），就以上游结构为准，
-> 再把该文件的 `t()` 调用补回去 —— 这正是 v2.0.0 升级时做的事。
 
 | 上游的改动 | 你要做的事 |
 | --- | --- |
-| 改了某条英文文案的措辞 | **什么都不用做**，译文继续生效 |
-| 新增了一个界面文案 | 补 **1 条** `zh-CN.js` 条目（在补之前显示英文） |
-| 新增了一个配置项 | **什么都不用做**，配置页会自动回退显示代码里的英文 |
-| 删除了某个功能 | 删掉对应的旧 key（自检会提示 `UNUSED KEY`） |
+| 改了英文措辞 | **什么都不用做**，译文继续生效 |
+| 新增界面文案 | 补 **1 条** `zh-CN.js`（补之前显示英文） |
+| 新增配置项 | **什么都不用做**，自动回退英文标签 |
+| 机器人新增日志 / 错误串 | 跑 `bot-i18n-check`，按清单补 `botPhrases.js` |
+| 删除了某个功能 | 删掉对应旧 key（自检会提示 `UNUSED KEY`） |
 
 详细流程见 [docs/i18n.md](./docs/i18n.md) 第 7 节。
 
@@ -268,8 +279,8 @@ node tools/i18n-check.mjs        # 看还差哪些 key
 ## 安全提醒
 
 - `.env`、`data/`（SQLite 数据库）都在 `.gitignore` 里，**不会被提交**；
-- 仓库中不包含任何真实的 `API_TOKEN`、Webhook 地址、账号邮箱或代理凭据；
-- 仪表盘对外只暴露 `8890` 端口，请自行用防火墙 / 反向代理限制访问范围；
+- 仓库中不含真实 `API_TOKEN`、Webhook 地址或代理凭据；界面截图中的账号均以 `ACCOUNT_N` **脱敏**；
+- 仪表盘只暴露 `8890` 端口，请自行用防火墙 / 反向代理限制访问范围；
 - 建议始终在 Control API 上设置强 `API_TOKEN`。
 
 ---
