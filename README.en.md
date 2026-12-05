@@ -5,6 +5,8 @@
 [![Release](https://img.shields.io/github/v/release/zPan2327/rewards-dashboard-i18n?include_prereleases&sort=semver)](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
+If this project is useful to you, please give it a **Star** ⭐ — it is the biggest motivation to keep maintaining it.
+
 A **Simplified Chinese / multilingual (i18n) fork** of
 [`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard),
 currently based on upstream **v2.2.0**.
@@ -44,7 +46,7 @@ structures are unchanged.
 ### Screenshots
 
 Real screenshots of script `5.0.0-ch.4` + dashboard `v2.2.0-i18n.10` (dark theme,
-Simplified Chinese; all accounts are redacted as `ACCOUNT_N`):
+Simplified Chinese):
 
 | Accounts (activity status / expand state) | Schedule |
 | --- | --- |
@@ -62,8 +64,6 @@ Simplified Chinese; all accounts are redacted as `ACCOUNT_N`):
 | --- | --- |
 | ![Diagnostics](./docs/Screenshot-diagnostics.png) | |
 
-> The old `Screenshot-dash.png` / `Screenshot-mobile.png` contained real account e-mail
-> addresses; they have been replaced with the redacted screenshots above.
 
 ### Companion script (recommended)
 
@@ -331,3 +331,4 @@ Detailed workflow: section 7 of [docs/i18n.md](./docs/i18n.md) (Chinese).
 - Upstream project: [mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard)
 - Companion bot: [thenetsky/microsoft-rewards-script](https://github.com/thenetsky/microsoft-rewards-script)
 - This fork keeps the upstream [MIT License](./LICENSE)
+If this project is useful to you, please give it a **Star** ⭐ — it is the biggest motivation to keep maintaining it.
