@@ -6,7 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 A **Simplified Chinese / multilingual (i18n) fork** of
-[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard).
+[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard),
+currently based on upstream **v2.2.0**.
 
 On top of the original it adds a complete internationalization layer, built to keep
 following upstream without re-translating anything:
@@ -16,26 +17,53 @@ following upstream without re-translating anything:
   exactly like upstream;
 - Simplified Chinese covers **every** interface string, including the 13 theme names and
   all status labels; your choice is **remembered** (reloads and browser restarts keep it);
-- **Log messages and titles are localized too** (since `v2.0.1-i18n.2`): a presentation-layer
-  dictionary renders them from phrase templates, field names and enum values, covering 94%
-  of real logs under a strict measure (warn: 100%). The data layer keeps the English
-  originals so you can still paste them into an issue; the bilingual contract is strict:
-  English mode never shows Chinese, Chinese mode never shows English sentences. See
-  [docs/i18n.md](./docs/i18n.md);
-- Chinese wording was rewritten for the real "dashboard + Microsoft Rewards" context, with
-  one consistent glossary across the whole project;
+- **Log bodies, log titles, process exit reasons, connection test results and diagnostics
+  errors are localized too**: a presentation-layer dictionary renders them from phrase
+  templates, field names and enum values. The data layer keeps the English originals so
+  you can paste them into an issue. The bilingual contract is strict: English mode never
+  shows Chinese, Chinese mode never shows English sentences. See [docs/i18n.md](./docs/i18n.md);
+- **A translation library built from the bot source**: `botPhrases.js` holds 401 log
+  templates and 500+ error strings, and `glossary.js` is the shared vocabulary that
+  removes inconsistent translations. Source coverage is **97% logs / 92% errors**;
+  anything unmatched falls back to the original text;
 - Every UI string lives in a **language resource addressed by stable translation keys** —
-  business code never hard-codes a language;
-- Missing translations **fall back to English**, so `undefined` or blank text can never
-  reach the screen;
-- Ships with a **translation self-check tool** that shows, right after an upstream sync,
-  which strings are new and which keys have mismatched placeholders;
+  business code never hard-codes a language. Missing translations fall back to English,
+  so `undefined` or blank text can never reach the screen;
+- Three **self-check tools**: `i18n-check` (dictionary and placeholders),
+  `bot-i18n-check` (bot source coverage) and `i18n-audit` (three-layer audit including
+  conflicting translations);
 - Keeps a small, independent **Chinese log-parsing patch** in `lib/parser.js` so the
   overview tab can read Chinese bot logs (unrelated to i18n): see
-  [docs/parser-zh.md](./docs/parser-zh.md);
-- **Nothing else is changed**: API paths and request/response shapes, authentication,
-  data handling, scheduler/cron, bot control and the Docker deployment all stay exactly
-  as upstream.
+  [docs/parser-zh.md](./docs/parser-zh.md).
+
+All upstream v2.2.0 features (multi-server connections, SQLite server isolation, the
+account activity table, e-mail masking, theme preview and the mobile layout) are kept.
+Apart from language work and the parsing patch above, API paths, authentication and data
+structures are unchanged.
+
+### Screenshots
+
+Real screenshots of script `5.0.0-ch.4` + dashboard `v2.2.0-i18n.10` (dark theme,
+Simplified Chinese; all accounts are redacted as `ACCOUNT_N`):
+
+| Accounts (activity status / expand state) | Schedule |
+| --- | --- |
+| ![Accounts](./docs/Screenshot-accounts.png) | ![Schedule](./docs/Screenshot-schedule.png) |
+
+| Connections (multi-server) | Config |
+| --- | --- |
+| ![Connections](./docs/Screenshot-connections.png) | ![Config](./docs/Screenshot-config.png) |
+
+| Logs | Runs (daily points and history) |
+| --- | --- |
+| ![Logs](./docs/Screenshot-logs.png) | ![Runs](./docs/Screenshot-runs.png) |
+
+| Diagnostics | |
+| --- | --- |
+| ![Diagnostics](./docs/Screenshot-diagnostics.png) | |
+
+> The old `Screenshot-dash.png` / `Screenshot-mobile.png` contained real account e-mail
+> addresses; they have been replaced with the redacted screenshots above.
 
 ### Companion script (recommended)
 
@@ -48,24 +76,22 @@ This repo is the **official companion dashboard** for
 | [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) | The automation script: China hot-search queries, WeChat push, Chinese run summaries — log bodies stay in the English original |
 | **rewards-dashboard-i18n** (this repo) | The dashboard: Chinese for the UI **and** the logs (presentation-layer dictionary; data untouched) |
 
-Current pairing: script `5.0.0-ch.4` <-> dashboard `v2.0.1-i18n.7`. Install steps:
+Current pairing: script `5.0.0-ch.4` <-> dashboard `v2.2.0-i18n.10`. Install steps:
 [script-side README](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/README.md),
 per-version changes: [script-side CHANGELOG](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/CHANGELOG.md).
 
-> The documents under `docs/` are written in Chinese. This file is the English guide
-> for this fork; the Chinese original is [README.md](./README.md).
-
 ---
 
-## Screenshots
+## Feature overview
 
-| Desktop | Mobile |
-| --- | --- |
-| ![Desktop screenshot](./docs/Screenshot-dash.png) | ![Mobile screenshot](./docs/Screenshot-mobile.png) |
-
-![Live logs](./docs/Screenshot-logs.png)
-
-*(Screenshots come from the default Simplified Chinese UI; the English UI uses the same layout with translated labels - switch languages with the selector in the top-right corner.)*
+- **Overview**: run status, point totals, account timeline and heat map; switch servers from the Connections tab.
+- **Accounts**: bulk run, expand state (collapsed / expand activities / expand everything, remembered), per-day activity status and point detail, streak board.
+- **Logs**: SSE push plus a 10-second polling fallback; filter by level and keyword, pausable auto-scroll; reading old logs no longer yanks you to the bottom, and a "jump to latest" button sits at the bottom; load, download and clear.
+- **Runs**: daily-points chart (14 / 30 / 90 days) and a run history table (status, duration, accounts, points, script version).
+- **Schedule**: cron expressions and presets, account selection, auto-run toggle, plus time zone and next/last run state.
+- **Config**: options not applicable to the detected bot version are greyed out (`v5 only` / `v4 only`); "show details" can reveal sensitive config.
+- **Diagnostics**: session management and error snapshots (error.txt / DUMP.HTML); the first error line is translated while stack traces stay intact.
+- **Connections**: manage multiple Control APIs with independent accounts, history, schedules and controls; edit / test / disable / export / remove.
 
 ---
 
@@ -116,21 +142,19 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 > `GitHub → your avatar → Packages → rewards-dashboard-i18n → Package settings → Change visibility`.
 > Otherwise an anonymous `docker pull` will fail.
 
-Available tags:
+Common tags:
 
 | tag | Notes |
 | --- | --- |
 | `latest` | Always points at the newest release |
-| `v2.0.1-i18n.1` | **Current recommendation**: Simplified Chinese by default, translated theme names, all status labels present |
-| `v2.0.0-i18n.1` | Previous release: based on upstream v2.0.0 (supports Rewards Script v4/v5); usable for rollback |
-| `v1.3.6-i18n.3` | Old release: based on upstream v1.3.6; rollback only |
+| `v2.2.0-i18n.10` | **Current recommendation**: all v2.2.0 sub-releases summarized, exit reasons localized, 97% / 92% source coverage |
+| `v2.2.0` | Upstream baseline: multi-server, SQLite isolation, account activity table |
+| `v2.0.1-i18n.1` | Old: Simplified Chinese by default; usable for rollback |
+| `v1.3.6-i18n.3` | Older: based on upstream v1.3.6; rollback only |
 
-The full tag list is on the [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases) page.
-
-For the full diff against the previous release — the 23 upstream commits, the 82 new
-strings, the deployment changes — see **[docs/CHANGELOG-v2.0.0.md](./docs/CHANGELOG-v2.0.0.md)**
-(Chinese). The `v2.0.1-i18n.1` delta (Chinese default, translated theme names, status
-labels) is section 8 of the same document.
+The full tag list is on the [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
+page. Since v2.2.0, the changes of every sub-release are summarized in the
+`v2.2.0-i18n.10` release notes.
 
 ---
 
@@ -144,13 +168,13 @@ environment:
   API_TOKEN: "<a sufficiently long random string>"   # must equal this project's API_TOKEN
   API_ALLOW_CONFIG_WRITE: "true"                     # let the dashboard edit the bot config
   API_ALLOW_SCHEDULE_WRITE: "true"                   # let the dashboard edit the bot schedule
-  API_ALLOW_CONFIG_REVEAL: "true"                    # let the dashboard read/edit tokens (v2.0.0+)
+  API_ALLOW_CONFIG_REVEAL: "true"                    # let the dashboard read/edit tokens
 ```
 
 > [!CAUTION]
-> Since v2.0.0 the dashboard can read and write sensitive values such as `API_TOKEN` and
-> proxy passwords. Only enable `API_ALLOW_CONFIG_REVEAL` if you really need it, and make
-> sure the dashboard itself is behind authentication first.
+> The dashboard can read and write sensitive values such as `API_TOKEN` and proxy
+> passwords. Only enable `API_ALLOW_CONFIG_REVEAL` if you really need it, and make sure
+> the dashboard itself is behind authentication first.
 
 Both containers must be able to reach each other: put them on the same Docker network
 (this project's `compose.yaml` already joins the external `rewards` network), or copy the
@@ -159,12 +183,12 @@ service into the bot's own `compose.yaml` — see
 
 ---
 
-## Upgrading from v1.3.6 to v2.0.0
+## Upgrading to v2.2.0
 
-Upstream v2.0.0 is a major release: it still supports Rewards Script v4 and adds support
-for the v5 configuration keys (the `config` tab greys out options that do not apply to the
-detected bot version and labels them `v5 only` / `v4 only`). This fork merged the full
-upstream diff and kept every Chinese string plus the `lib/parser.js` Chinese log patch.
+Upstream v2.2.0 is a major release: multi-server, SQLite server isolation, the account
+activity table, e-mail masking, theme preview and a redesigned mobile layout. This fork
+merged the full upstream diff and kept every Chinese string plus the `lib/parser.js`
+patch; the database is migrated automatically with a backup on first start.
 
 ```bash
 git pull
@@ -172,7 +196,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-If you use the GHCR image instead, point `image:` at `v2.0.0-i18n.1` (or newer) and run
+If you use the GHCR image, point `image:` at `v2.2.0-i18n.10` and run
 `docker compose up -d`. Dashboard data (`./data`) and `CONTROL_API_URL` /
 `CONTROL_API_TOKEN` need no changes.
 
@@ -187,12 +211,9 @@ The language picker sits in the top-right corner, next to the theme picker:
 | `简体中文` | **Default language** — complete Chinese translation, including theme names and status labels |
 | `English` | The original English UI, identical to upstream (theme names stay in English) |
 
-The choice is stored in the browser's `localStorage` (key `rewards-dashboard:locale`).
-Switching is immediate — no reload needed. To go back to the default, clear that key (or
-open a private window).
-
-> A browser that already saved `English` keeps English: a remembered choice always wins
-> over the default.
+The choice is stored in the browser's `localStorage` (key `rewards-dashboard:locale`)
+and survives reloads and browser restarts. Since v2.2.0, switching languages reloads the
+page so that every dynamically generated control uses the target language.
 
 ---
 
@@ -204,12 +225,17 @@ All UI text is extracted into language resources; the code only refers to **keys
 rewards-dashboard/
 ├── public/i18n/
 │   ├── index.js              runtime: t() / tp() / setLocale() / applyI18n() …
+│   ├── locales/{en,zh-CN}.js UI strings (English is authoritative)
 │   ├── cronText.js           rewrites English cron descriptions from the Control API
-│   └── locales/
-│       ├── en.js             English source — the authoritative list of every key
-│       └── zh-CN.js          Simplified Chinese translation
+│   ├── logMessages.js        presentation-layer dictionary for log bodies and titles
+│   ├── runtimeErrors.js      process exit reasons / error strings
+│   ├── botPhrases.js         log templates and errors extracted from the bot source
+│   ├── diagText.js           diagnostics error bodies
+│   └── glossary.js           shared vocabulary (words / segments / logs / errors)
 └── tools/
-    └── i18n-check.mjs        translation self-check tool
+    ├── i18n-check.mjs        dictionary and placeholder checker
+    ├── bot-i18n-check.mjs    bot source coverage checker
+    └── i18n-audit.mjs        three-layer audit
 ```
 
 - Lookup order: **current locale → English → the key itself**, so a missing translation
@@ -217,37 +243,30 @@ rewards-dashboard/
 - Keys look like `namespace.key` and are **identity, not copy** — reworded English keeps
   the same key, and existing translations stay valid;
 - Plural forms (`{ one, other }`) and `{param}` interpolation are supported;
-- In English mode date formatting is left completely alone (byte-identical output to the
-  pre-i18n dashboard); only other locales are handed to `Intl`.
+- In English mode date formatting is left completely alone; only other locales are
+  handed to `Intl`.
 
-The full design notes, glossary and upstream-sync workflow are in
-**[docs/i18n.md](./docs/i18n.md)** (Chinese), and the Chinese log-parsing patch —
-symptom, root cause, changes, verification data — in
-**[docs/parser-zh.md](./docs/parser-zh.md)** (Chinese).
-
-### Self-check tool
+### Self-check tools
 
 ```bash
 cd rewards-dashboard
-node tools/i18n-check.mjs          # human-readable report
-node tools/i18n-check.mjs --strict # also fail on unused keys
+node tools/i18n-check.mjs          # dictionary / placeholders
+node tools/bot-i18n-check.mjs      # bot source coverage
+node tools/i18n-audit.mjs          # three-layer audit (add --strict for CI)
 ```
 
-It reports `ENGLISH FALLBACK` (missing Chinese — the UI would show English), `UNKNOWN t()
-KEY` (used in code but absent from the dictionary), `PLACEHOLDER MISMATCH`, `ORPHAN`,
-`EMPTY VALUE`, `PLURAL VARIANT MISSING` and `UNUSED KEY`.
+`i18n-check` reports missing translations, unknown keys, placeholder mismatches and unused
+keys; `bot-i18n-check` lists bot-source strings that are still untranslated; `i18n-audit`
+checks missing translations, placeholders, **conflicting translations** and source coverage
+in one pass.
 
 ---
 
 ## Chinese log-parsing patch
 
-When the bot runs the `V4-china` branch of `microsoft-rewards-script` (fully Chinese
-logs), upstream's `lib/parser.js` — which only understands English — cannot parse a single
-line, so the overview tab stays empty. This fork patches it so every regex accepts both
-English and Chinese spellings.
-
-- Only `lib/parser.js` is touched;
-- After an upstream merge, one `grep` confirms the patch survived:
+When the bot emits Chinese logs, upstream's `lib/parser.js` — which only understands
+English — cannot parse a single line, so the overview tab stays empty. This fork patches
+it so every regex accepts both English and Chinese spellings:
 
 ```bash
 grep -c "开始处理账户" rewards-dashboard/lib/parser.js    # 0 means the patch was lost
@@ -259,14 +278,11 @@ Full write-up: **[docs/parser-zh.md](./docs/parser-zh.md)** (Chinese).
 
 ## Other local adaptations
 
-Besides the Chinese strings and the log patch, this fork carries three small differences
-from upstream, all preserved when merging:
-
 | Change | Why |
 | --- | --- |
-| `public/vendor/phosphor/` bundles the icon font | Upstream loads Phosphor from `unpkg.com` at runtime. The account status rail is **icon-only**, so a blocked or slow CDN makes the status invisible. The v2.1.1 CSS + woff2 (~220 KB) are bundled instead — it works offline. |
-| `server.js` MIME map gains `woff2/woff/ttf` | The static server returned fonts as `application/octet-stream`, which Chromium refuses to load, leaving every icon blank. |
-| Footer version follows the locale, and `runAccountMap` tolerates a missing status | After switching language the footer stayed English; on the first frame, before `status` arrived, the overview threw `Cannot read properties of null`. Both are small leftover upstream v2.0.0 bugs. |
+| `public/vendor/phosphor/` bundles the icon font | Upstream loads Phosphor from a CDN at runtime. The account status rail is icon-only, so a blocked CDN makes the status invisible. The CSS + woff2 (~220 KB) are bundled instead. |
+| `server.js` MIME map gains `woff2/woff/ttf` | The static server returned fonts as `application/octet-stream`, which Chromium refuses to load. |
+| Footer version follows the locale, and `runAccountMap` tolerates a missing status | Leftover upstream bugs: the footer stayed English after a language switch, and the overview threw on the first frame before `status` arrived. |
 
 When updating the bundled icons, overwrite `public/vendor/phosphor/` with the `style.css`
 and `Phosphor.woff2` of the same version.
@@ -280,25 +296,20 @@ The whole point of this fork: **an upstream release must not require re-translat
 ```bash
 git remote add upstream https://github.com/mgrimace/rewards-dashboard.git
 git fetch upstream --tags
-
-# The baseline is v2.0.0: the i18n commits were rebased onto upstream v2.0.0,
-# so upstream is a real ancestor and future merges are normal three-way merges.
-git merge upstream/v2.1.0        # use the actual new tag
+git merge upstream/<new-tag>       # baseline is v2.2.0; upstream is a real ancestor
 
 cd rewards-dashboard
-node tools/i18n-check.mjs        # shows which keys are still missing
+node tools/i18n-check.mjs
+node tools/bot-i18n-check.mjs
+node tools/i18n-audit.mjs
 ```
-
-> Before merging, skim what upstream changed: `git log --oneline v2.0.0..upstream/v2.1.0`.
-> If it only adds features and leaves `views/` alone, you usually just add a few entries to
-> `zh-CN.js`. If it rewrites a view (as v2.0.0 did for the accounts page), follow the
-> upstream structure and re-add the `t()` calls — exactly what the v2.0.0 upgrade did.
 
 | Upstream change | What you do |
 | --- | --- |
 | Reworded an English string | **Nothing** — the translation keeps working |
 | Added a UI string | Add **one** entry to `zh-CN.js` (shows English until then) |
-| Added a config option | **Nothing** — the config tab falls back to the English label in code |
+| Added a config option | **Nothing** — the config tab falls back to the English label |
+| Bot gained new log / error strings | Run `bot-i18n-check` and add entries to `botPhrases.js` |
 | Removed a feature | Delete the stale keys (the checker reports `UNUSED KEY`) |
 
 Detailed workflow: section 7 of [docs/i18n.md](./docs/i18n.md) (Chinese).
@@ -308,8 +319,8 @@ Detailed workflow: section 7 of [docs/i18n.md](./docs/i18n.md) (Chinese).
 ## Security notes
 
 - `.env` and `data/` (the SQLite database) are in `.gitignore` and **never committed**;
-- The repository contains no real `API_TOKEN`, webhook URL, account email or proxy
-  credential;
+- The repository contains no real `API_TOKEN`, webhook URL or proxy credential; account
+  identifiers in the screenshots are **redacted** as `ACCOUNT_N`;
 - The dashboard only exposes port `8890` — restrict it with a firewall or a reverse proxy;
 - Always set a strong `API_TOKEN` on the Control API.
 
@@ -319,4 +330,4 @@ Detailed workflow: section 7 of [docs/i18n.md](./docs/i18n.md) (Chinese).
 
 - Upstream project: [mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard)
 - Companion bot: [thenetsky/microsoft-rewards-script](https://github.com/thenetsky/microsoft-rewards-script)
-- This fork keeps the upstream [MIT License](./LICENSE).
+- This fork keeps the upstream [MIT License](./LICENSE)
