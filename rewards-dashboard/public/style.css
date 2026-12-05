@@ -3985,3 +3985,31 @@ tbody tr:hover {
 [data-theme-mode="dark"] .log-jump {
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.55);
 }
+
+/* 账号页：展开状态工具条（与上方「批量运行」同款小长条） */
+.accounts-expand-bar {
+  padding: var(--space-10) var(--space-16);
+}
+
+.accounts-expand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+}
+
+.accounts-expand-title {
+  margin: 0;
+  font-size: var(--font-base);
+  font-weight: 700;
+}
+
+.accounts-expand-select {
+  display: inline-flex;
+  align-items: center;
+}
+
+.accounts-expand-select .input {
+  min-width: 11rem;
+}

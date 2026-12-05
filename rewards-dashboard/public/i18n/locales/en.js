@@ -1010,4 +1010,10 @@ export default {
 
   "activity.name.other": "Other",
   "activity.name.morePromos": "More Promos",
+
+  // ── 账号页：展开状态 ───────────────────────────
+  "accounts.expandMode.label": "Expand state",
+  "accounts.expandMode.collapsed": "Collapsed",
+  "accounts.expandMode.activity": "Expand activity",
+  "accounts.expandMode.all": "Expand everything",
 };

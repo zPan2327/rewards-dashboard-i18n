@@ -222,7 +222,7 @@ function itemRows(g, keyBase, hidden) {
 
 function groupRow(g, day, email, expanded) {
   const key = `${email}|${day.day}|${g.id}`;
-  const open = expanded.has(key);
+  const open = expanded.has("*") || expanded.has(key);
   const detail = groupDetail(g, day);
   const count = g.items.length > 1 ? `<span class="act-count">${g.items.length}</span>` : "";
   return `<tr class="act-row act-row--${(STATES[g.state] || STATES["n/a"]).cls}">

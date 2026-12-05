@@ -21,6 +21,43 @@ const selectedForBatch = new Set();
 const expandedAccounts = new Set();
 const expandedFeatures = new Set();
 const expandedActivity = new Set(); // "email|day|group" rows opened in the points table
+
+// ── 展开状态 ─────────────────────────────────────────────────────
+// 顶部工具条上的「展开状态」：collapsed（当前样式）/ activity（展开账号+活动）
+// / all（连活动明细一起展开）。选择记在 localStorage，刷新与重启浏览器都保持。
+const EXPAND_KEY = "rewards-dashboard:accounts-expand";
+const EXPAND_MODES = ["collapsed", "activity", "all"];
+let expandMode = (() => {
+  try {
+    const saved = localStorage.getItem(EXPAND_KEY);
+    return EXPAND_MODES.includes(saved) ? saved : "collapsed";
+  } catch {
+    return "collapsed";
+  }
+})();
+let expandModeApplied = false;
+
+function saveExpandMode(mode) {
+  try {
+    localStorage.setItem(EXPAND_KEY, mode);
+  } catch {
+    /* 隐私模式下忽略 */
+  }
+}
+
+/** 把当前模式套用到三张展开表上（accounts / 活动详情 / 活动明细行）。 */
+function applyExpandMode(mode, list) {
+  expandedActivity.clear();
+  expandedAccounts.clear();
+  expandedFeatures.clear();
+  if (mode === "collapsed") return;
+  for (const account of list) {
+    expandedAccounts.add(account.key);
+    expandedFeatures.add(account.key);
+  }
+  // "全部展开"再打开每个活动分组行；"*" 由 renderActivity 的通配处理
+  if (mode === "all") expandedActivity.add("*");
+}
 const selectedActivityDay = new Map(); // lower-cased email -> chosen Rewards day
 let groups = [];
 let includeHistory = false;
@@ -373,6 +410,14 @@ function render(root) {
   const container = U.$("#accountsContainer", root);
   const accounts = accountsPayload?.accounts || [];
 
+  // 首次渲染时套用记住的展开模式（浏览器重启后恢复）
+  if (!expandModeApplied) {
+    applyExpandMode(expandMode, accounts);
+    expandModeApplied = true;
+  }
+  const expandSelect = U.$("#accountsExpandMode", root);
+  if (expandSelect) expandSelect.value = expandMode;
+
   const errEl = U.$("#accountsError", root);
   if (errEl) {
     errEl.hidden = !accountsPayload?.apiError;
@@ -432,7 +477,13 @@ function render(root) {
   container.querySelectorAll("button[data-act-toggle]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const key = btn.dataset.actToggle;
-      if (expandedActivity.has(key)) expandedActivity.delete(key);
+      if (expandedActivity.has("*")) {
+        // 从「全部展开」降级为逐项：除点开的这一行外，其余保持展开
+        expandedActivity.delete("*");
+        container.querySelectorAll("button[data-act-toggle]").forEach((other) => {
+          if (other.dataset.actToggle !== key) expandedActivity.add(other.dataset.actToggle);
+        });
+      } else if (expandedActivity.has(key)) expandedActivity.delete(key);
       else expandedActivity.add(key);
       render(root);
       container
@@ -501,6 +552,18 @@ export default {
               </div>
           </div>
       </div>
+      <div class="panel accounts-expand-bar" id="accountsExpandBar">
+          <div class="accounts-expand-row">
+              <h2 class="accounts-expand-title">${U.escapeHtml(t("accounts.expandMode.label"))}</h2>
+              <label class="accounts-expand-select">
+                  <select id="accountsExpandMode" class="input" aria-label="${U.escapeAttr(t("accounts.expandMode.label"))}">
+                      <option value="collapsed" ${expandMode === "collapsed" ? "selected" : ""}>${U.escapeHtml(t("accounts.expandMode.collapsed"))}</option>
+                      <option value="activity" ${expandMode === "activity" ? "selected" : ""}>${U.escapeHtml(t("accounts.expandMode.activity"))}</option>
+                      <option value="all" ${expandMode === "all" ? "selected" : ""}>${U.escapeHtml(t("accounts.expandMode.all"))}</option>
+                  </select>
+              </label>
+          </div>
+      </div>
       <div id="accountsContainer">
           <p class="empty-note" style="padding:1.25rem">${U.escapeHtml(t("accounts.loadingDetails"))}</p>
       </div>
@@ -531,6 +594,14 @@ export default {
 
     U.$("#accountsRunSelected", root).addEventListener("click", () => {
       runSelectedAccounts();
+    });
+
+    U.$("#accountsExpandMode", root).addEventListener("change", (e) => {
+      expandMode = e.target.value;
+      saveExpandMode(expandMode);
+      applyExpandMode(expandMode, accountsPayload?.accounts || []);
+      expandModeApplied = true;
+      render(root);
     });
   },
 

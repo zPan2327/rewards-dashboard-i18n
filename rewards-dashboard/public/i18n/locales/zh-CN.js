@@ -1011,4 +1011,10 @@ export default {
 
   "activity.name.other": "其他",
   "activity.name.morePromos": "更多促销",
+
+  // ── 账号页：展开状态 ───────────────────────────
+  "accounts.expandMode.label": "展开状态",
+  "accounts.expandMode.collapsed": "收起",
+  "accounts.expandMode.activity": "展开活动状态",
+  "accounts.expandMode.all": "全部展开",
 };
