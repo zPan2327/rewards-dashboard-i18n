@@ -3,7 +3,9 @@
 # Rewards Dashboard（简体中文版）
 
 [![Release](https://img.shields.io/github/v/release/zPan2327/rewards-dashboard-i18n?include_prereleases&sort=semver)](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License](https://img.shields.io/github/license/zPan2327/rewards-dashboard-i18n)](./LICENSE)
+[![Stars](https://img.shields.io/github/stars/zPan2327/rewards-dashboard-i18n?style=flat)](https://github.com/zPan2327/rewards-dashboard-i18n/stargazers)
+[![Forks](https://img.shields.io/github/forks/zPan2327/rewards-dashboard-i18n?style=flat)](https://github.com/zPan2327/rewards-dashboard-i18n/forks)
 
 如果这个项目对你有用，欢迎点个 **Star** ⭐，这是继续维护的最大动力。
 
