@@ -4,6 +4,39 @@
 
 ---
 
+## v2.2.0-i18n.10 — 2026-12-05
+
+补齐运行页残留的英文退出原因，并把机器人文案抽取从「日志 / throw」扩展到对象字段与三元表达式。
+
+### 修复
+
+运行页仍有 `Run exited before final account verification` 未翻译。根因是这条消息来自 `processManager.js` 里的 `account.error ??= … (cancelled ? … : …)`，既不是 `logger.*` 也不是 `throw new Error`，所以之前的抽取脚本（以及人工补词）都漏掉了。
+
+### 新增译文
+
+- `Run exited before all accounts had final results` → 运行在所有账号返回最终结果前退出
+- `Run exited before final account verification` → 运行在最终账号验证前退出
+- `Run exited without a completed RUN-END record` → 运行结束时缺少完整的 RUN-END 记录
+
+同时补齐了控制接口 / 配置校验 / 激活 / 活动状态等约 90 条错误串，以及 34 条流程日志短语。
+
+### 工具
+
+`tools/bot-i18n-check.mjs` 现在会抽取：
+
+1. `logger.info/warn/error/debug(…, TAG, '…')`
+2. `throw new Error('…')`
+3. 对象字段 `error/message/reason/detail/title/label/summary`
+4. 三元表达式两个分支里的句子常量
+
+并过滤路由、SQL、全大写常量和平台标识等明显误报。
+
+覆盖率：**日志 387/401（97%）**、**错误 490/531（92%）**（上一版 96% / 59%）。剩余未命中项均为枚举值、UI 标签、模板样例或超长复合句，不影响运行页与日志页显示。
+
+`npm test` 22/22，`npm run i18n:check` 通过，`tools/i18n-audit.mjs` 同词异译 0。
+
+---
+
 ## v2.2.0-i18n.9 — 2026-12-05
 
 修正「展开活动状态」的含义：只展开活动卡片，不露出配置块。

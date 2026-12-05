@@ -7,11 +7,13 @@
  *   node tools/bot-i18n-check.mjs --json             # 机器可读
  *   BOT_SRC=/path/to/bot node tools/bot-i18n-check.mjs
  *
- * 它做三件事：
- *   1. 从机器人源码抽取所有日志模板（logger.*(…, TAG, '…')）与错误串（throw new Error('…')）
- *   2. 用面板的 logMessages / runtimeErrors 逐条翻译，统计覆盖率
- *   3. 列出未命中的文案，直接照着补 public/i18n/botPhrases.js 即可
+ * 抽取四类用户可见文案：
+ *   1. logger.info/warn/error/debug(…, TAG, '…') 的日志正文
+ *   2. throw new Error('…') 的错误串
+ *   3. 对象字面量里的 error/message/reason/… 字段
+ *   4. 形如句子的字符串常量（兜底，覆盖 processManager 这类非 throw 路径）
  *
+ * 然后逐条用面板的 logMessages / runtimeErrors 试翻，统计覆盖率并列出未命中项。
  * 机器人升级后先跑这个，不用再从面板上一条条找漏翻。
  */
 import fs from "node:fs";
@@ -43,18 +45,55 @@ function walk(dir, out = []) {
   return out;
 }
 
+/** 是否是给人看的句子（过滤选择器、URL、代码片段）。 */
+function looksLikeMessage(value) {
+  const v = value.trim();
+  if (!/^[A-Z(]/.test(v)) return false;
+  if (v.length < 10 || v.length > 160) return false;
+  if (!/\s/.test(v)) return false;
+  if (/[{}<>$`]/.test(v)) return false;
+  if (v.includes("://")) return false;
+  if (v.includes("\\n")) return false;
+  if (/^[a-z-]+\s*[:=]/.test(v)) return false;
+  // 路由、SQL、全大写常量、平台标识都不是给终端用户看的消息
+  if (/^[A-Z]{2,}\s+\//.test(v)) return false;
+  if (/^(SELECT|UPDATE|INSERT|DELETE FROM)\b/i.test(v)) return false;
+  if (/^[A-Z0-9][A-Z0-9 _/.:-]+$/.test(v)) return false;
+  if (/^(Windows|Linux|Darwin|Mac OS)\b/.test(v)) return false;
+  return true;
+}
+
 const files = walk(path.join(botSrc, "src"));
 const logs = new Set();
 const errors = new Set();
 
+const add = (set, raw) => {
+  const value = raw.replace(/\$\{[^}]*\}/g, "{x}");
+  if (value.trim()) set.add(value);
+};
+
 for (const file of files) {
   const text = fs.readFileSync(file, "utf8");
+
   for (const m of text.matchAll(/logger\.(?:info|warn|error|debug)\(\s*[^,]+,\s*'[A-Z0-9-]+'\s*,\s*([\s\S]{0,400}?)\)/g)) {
     const literal = /^['"`]([\s\S]*?)['"`]/.exec(m[1].trim());
-    if (literal) logs.add(literal[1].replace(/\$\{[^}]*\}/g, "{x}"));
+    if (literal) add(logs, literal[1]);
   }
-  for (const m of text.matchAll(/throw new Error\(\s*(['"`])([\s\S]*?)\1/g)) {
-    errors.add(m[2].replace(/\$\{[^}]*\}/g, "{x}"));
+
+  for (const m of text.matchAll(/throw new Error\(\s*(['"`])([\s\S]*?)\1/g)) add(errors, m[2]);
+
+  for (const m of text.matchAll(/\b(?:error|message|reason|detail|title|label|summary)\s*[:=]\s*(['"`])([^'"`\n]{4,160})\1/g)) {
+    if (looksLikeMessage(m[2])) add(errors, m[2]);
+  }
+
+  // 兜底：泛型句子常量，但要过滤掉注释、路由、SQL、枚举值等非消息文本
+  for (const m of text.matchAll(/(['"`])([A-Z][^'"`\n]{9,159})\1/g)) {
+    if (looksLikeMessage(m[2])) add(errors, m[2]);
+  }
+  // processManager.js 这类三元表达式里的错误串（对象字段兜底抓不到）
+  for (const m of text.matchAll(/\?\s*(['"`])([^'"`\n]{10,160})\1\s*:\s*(['"`])([^'"`\n]{10,160})\3/g)) {
+    if (looksLikeMessage(m[2])) add(errors, m[2]);
+    if (looksLikeMessage(m[4])) add(errors, m[4]);
   }
 }
 
