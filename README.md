@@ -21,7 +21,7 @@
 
 ### 界面预览
 
-脚本 `5.0.0-ch.4` + 仪表盘 `v2.2.0-i18n.10` 的实机截图（深色模式、简体中文；账号均为 `ACCOUNT_N` 脱敏显示）：
+脚本 `5.0.0-ch.4` + 仪表盘 `v2.2.0-i18n.10` 的实机截图（深色模式、简体中文）：
 
 | 账号（活动状态 / 展开状态） | 定时任务 |
 | --- | --- |
@@ -39,7 +39,7 @@
 | --- | --- |
 | ![诊断](./docs/Screenshot-diagnostics.png) | |
 
-> 旧的 `Screenshot-dash.png` / `Screenshot-mobile.png` 含真实账号邮箱，已用上述脱敏截图替换。
+
 
 ### 配套脚本（推荐）
 
@@ -290,3 +290,4 @@ node tools/i18n-audit.mjs
 - 上游项目：[mgrimace/rewards-dashboard](https://github.com/mgrimace/rewards-dashboard)
 - 配套机器人：[thenetsky/microsoft-rewards-script](https://github.com/thenetsky/microsoft-rewards-script)
 - 本分支沿用上游的 [MIT License](./LICENSE)
+如果这个项目对你有用，欢迎点个 **Star** ⭐，这是继续维护的最大动力。
