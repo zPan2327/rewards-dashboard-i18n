@@ -110,7 +110,9 @@ const causeText = (item) =>
     ? t("activity.failedWith", { message: shorten(tidyMessage(item.message), 140) })
     : CAUSE_TEXT[item.cause]
       ? t(CAUSE_TEXT[item.cause])
-      : item.message || humanize(item.cause || item.reason);
+      : item.message
+        ? localizeRuntimeError(item.message)
+        : humanize(item.cause || item.reason);
 
 /**
  * A chip that collapses to icons on mobile (see the Accounts mobile block in

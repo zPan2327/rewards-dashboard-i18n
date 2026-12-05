@@ -1008,4 +1008,7 @@ export default {
   "runs.range.days14": "14 天内",
   "runs.range.days30": "30 天内",
   "runs.range.days90": "90 天内",
+
+  "activity.name.other": "其他",
+  "activity.name.morePromos": "更多促销",
 };

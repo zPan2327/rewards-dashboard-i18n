@@ -19,6 +19,8 @@
  *   {rest} 行尾剩余内容
  */
 
+import { LOG_PHRASES } from "./botPhrases.js";
+
 const PHRASES = [
   // ── 启动 / 配置 ────────────────────────────────────────────────
   ["Starting Microsoft Rewards Script", "启动微软奖励脚本"],
@@ -796,6 +798,14 @@ Object.assign(FIELDS, {
 });
 
 Object.assign(VALUES, {
+  "not offered": "未提供",
+  "not offered on this account": "该账号未提供",
+  "completed": "已完成",
+  "skipped": "已跳过",
+  "unavailable": "不可用",
+  "pending": "待处理",
+  "in progress": "进行中",
+  "already complete": "已完成",
   null: "无",
   desktop: "桌面端",
   mobile: "移动端",
@@ -1197,5 +1207,18 @@ Object.assign(SEGMENTS, {
 PHRASES.forEach((pair) => {
   if (typeof pair[1] === "string" && pair[1].includes("PID")) pair[1] = pair[1].replace(/PID：/g, "进程号：").replace(/PID \{n\}/g, "进程 {n}");
 });
+// 机器人源码抽取的日志短语（botPhrases.js）
+LOG_PHRASES.forEach(([pattern, zh]) => PHRASES.push([pattern, zh]));
+
 COMPILED.length = 0;
 for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });
+
+// 裸状态词（日志里的 "Name | not offered | ..." 结构）
+Object.assign(SEGMENTS, {
+  "not offered": "未提供",
+  "not offered on this account": "该账号未提供",
+  "already complete": "已完成",
+  "in progress": "进行中",
+  "pending": "待处理",
+  "skipped": "已跳过",
+});

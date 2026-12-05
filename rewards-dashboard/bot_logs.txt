@@ -1,0 +1,403 @@
+${isMobile ? 
+/earn unavailable - cannot list quests
+API mode | Desktop: {x} | Mobile: {x}
+API offer was not confirmed | {x}
+Accepting KMSI prompt
+Account error: {x}
+Account state empty - membership/header objects not found in payload
+Acquiring rewards context
+Activated activity | offerId={x} | status={x} | acknowledged={x}
+Activated visual search through the rendered control | offerId={x}
+Activated visual search | offerId={x} | acknowledged={x} | confirmed={x}
+Activating visual search | offerId={x} | activationSource={x} | activityType={x} | activityTypeSource={x} | promotional={x} | geo={x}
+Activating {x}x search perk | offerId={x} | geo={x}
+Activation click finished | offerId={x} | report=${report ? 
+Activation click was not confirmed; continuing with rendered Visual Search and registration checks | offerId={x}
+Activation failed | {x}
+Activation metadata missing from the current snapshot; using cached {x} streak snapshot | offerId={x}
+Activation not acknowledged | offerId={x} | status={x}
+Activation offer is locked | offerId={x}
+Activation offer is not actionable | offerId={x}
+Activation offer missing from the current snapshot; using cached {x} offer snapshot | offerId={x}
+Activation offer present but missing a hash | offerId={x}
+Activation was rejected; search not submitted | offerId={x}
+Activity report received | offerId={x} | accepted={x}
+All {x} China hot sources failed | falling back to the remaining query engines
+Already completed today | visualSearchStreak={x}/{x}
+Already enabled | remainingDays=${before.state.remainingDays ?? 
+App access token received
+App-only API exceptions enabled in browser mode: ${appApiExceptions.join(
+Approval detected
+Approval request expired; sending retry {x}/{x}
+Approval timeout after {x} seconds!
+Auth URL constructed: {x}{x}
+Available sign-in methods: ${labels.join(
+Bad page detected, reloading!
+Bing App Streak is already completed today; skipping Daily Check-In
+Bing Search Streak confirmed complete for today
+Bing Search Streak is already completed today; skipping the API search
+Bing reported 
+Bing session verified successfully | source={x}
+Bonus search summary | pointsGained=${gained ?? 
+Bootstrapping rewards context
+Browser Read to Earn unavailable; trying the app API instead
+Browser card verified | offerId={x} | status={x}
+Browser context closed
+Browser context ready | userDataSource=rewards-api
+Browser launch failed: {x}
+Browser page unavailable
+Browser page unavailable for activation
+Browser read verified | read={x}
+Browser read was verified but the offer could not be refreshed; using API fallback to reconcile state
+Browser was already closed.
+Card discovery scroll unavailable | offerId=${target.offerId ?? 
+Card not matched in the DOM; checking lazy content with instant scroll jumps | offerId=${target.offerId ?? 
+Card scroll containers ready | offerId=${target.offerId ?? 
+Category group | cg=${cg || 
+Checking rendered surface | offerId={x} | source={x} | surface={x} | attempt={x}/{x}
+Checking today
+China hot source empty | source={x}
+China hot source failed | source={x} | appkey=${hasAppkey ? 
+China hot topics ready | queries={x} | appkey=${hasAppkey ? 
+Chromium process closed
+Claim balance verification failed | attempt={x}
+Claim verification read failed | attempt={x} | acknowledged={x}
+Claim verification | attempt={x}/4 | previousBalance={x}
+Claimable bonus points could not be verified; skipping claim request
+Claiming reward | offerId={x} | geo={x}
+Cleaned saved session | unrelatedCookiesRemoved={x} | originsRemoved={x} | keeping=Microsoft/Bing/MSN cookies
+Clicking rendered Rewards card | offerId={x} | source={x} | surface={x} | currentBalance={x}
+Clicking rendered activation control | offerId={x}
+Cluster exhausted | main=
+Code login authentication requested
+Code response received; checking next sign-in state
+Completed API offer | {x}
+Concatenated flight chunks | pages={x} | chunks={x} | length={x} | perSource=[${perPage.join(
+Context ready | actions={x} | reportable={x} | available={x}
+Continuing with primary sign-in method
+Cookie consent banner remained visible after two dismissal attempts; page controls may be covered
+Could not accept KMSI prompt
+Could not continue with primary sign-in method
+Could not open alternative sign-in methods
+Could not refresh Read to Earn immediately after browser read
+Could not refresh the ${isMobile ? 
+Could not resolve the OAuth code - token-based activities will be skipped this run
+Could not retrieve displayed number
+Could not select Microsoft Authenticator
+Could not select email-code sign-in method
+Could not select password sign-in method
+Could not send Microsoft Authenticator request
+Could not skip Passkey prompt
+Could not verify Bing session
+Could not verify Rewards RewardsDashboard, assuming login valid
+Created context | profile=${this.bot.isMobile ? 
+Creating login sessions | accounts={x} | platforms=${platforms.join(
+Current state: {x}
+Daily Check-In absent from iOS baseline; point baseline is unknown | offerId={x}
+Daily Check-In balance refresh unavailable | attempt={x}/3
+Daily Check-In request sent; verifying completion | type=103 | channel={x} | status={x}
+Daily streak reset | displayed=
+Desktop dashboard fetch failed - falling back to the earlier dashboard read
+Desktop page is unavailable - cannot use the rendered Visual Search control
+Desktop signed in; session saved | rewardsMode={x}
+Detected bundled engine 
+Discovery finished | build=${build || 
+Dismissed welcome dialog
+Dismissed: Rewards welcome dialog
+Dismissed: cookie consent banner (${rejected ? 
+Dismissed: {x}
+Document readiness timeout: {x}
+Email accepted, verification code sent
+Email entered successfully
+Email recovery authentication flow initiated
+Email verification challenge detected, awaiting email address
+Email verification input detected
+Email verification input detected; checking alternatives
+Email verification requires a configured password or interactive stdin
+Enabled | remainingDays=${after.state.remainingDays ?? 
+Enter did not navigate yet; clicking the rendered Visual Search submit control
+Entering email
+Entering password
+Error during search loop | query=
+Error from page: 
+Error solving quest 
+Error while solving activity 
+Explore on Bing remains incomplete after {x}/{x} attempts; leaving it for the next run
+Failed fetching quest page for 
+Failed to acquire rewards context: {x}
+Failed to fetch {x} HTML | status={x} - snapshot and action discovery may be incomplete
+Failed to save session: {x}
+Falling back to interactive email verification
+Fatal error: {x}
+Fetching China hot topics | country={x} | appkey=${hasAppkey ? 
+Fetching main topics | localeMode={x} | language={x} | country={x} | engines=${sourceOrder.join(
+Filled TOTP input
+Filling recovery email
+Finalizing login
+Finished processing 
+Finished processing quests
+Finished search attempts without completing the activity | queriesTried={x} | maxAttempts={x}
+Flyout offer verified | offerId={x} | status={x}
+Foreground activities finished; waiting for the background Edge browsing activity
+Found activity type 
+Generated TOTP code from secret
+GhostCursor click sent | offerId=${offerId ?? 
+HPImageArchive returned no usable urls | status={x} - using the static seed
+Handling passwordless authentication
+Initiating recovery email handler
+Jumping directly to matched card | offerId=${target.offerId ?? 
+Jumping to check lazy cards | offerId=${target.offerId ?? 
+KMSI prompt accepted
+Locating rendered card | offerId=${target.offerId ?? 
+Logged into Microsoft Rewards successfully
+Login approved successfully
+Login completed, session saved
+Login redirect is still in progress, waiting
+MSN browser read credit is not confirmed; ${unverifiedReads < MAX_UNVERIFIED_BROWSER_READS ? 
+MSN feed article could not be read; trying the app API instead
+Matched rendered card | offerId=${target.offerId ?? 
+Media loading disabled after authentication | blockedResourceTypes=image,media | httpCache=disabled-by-routing
+Media loading enabled during authentication | image and media requests will not be blocked
+Microsoft profile returned an invalid country; retaining ${
+                                this.bot.accountLocale.country ?? 
+Mobile opened for: ${plan.mobileSessionReasons.join(
+Mobile skipped: no remaining tasks, mobile searches or app work
+Modified request body: isFidoSupported set to {x}
+No Daily Check-In promotion is available; skipping
+No IG for query=
+No IG returned for query=
+No Read to Earn promotion is available; skipping
+No TOTP input field found
+No TOTP secret provided, awaiting manual input
+No __next_f flight chunks found - page may not be an RSC render or markup changed
+No actionable children for 
+No actionable quests
+No configured password and no way to return to sign-in methods
+No confirmed progress for {x} searches in a row, stopping
+No confirmed search progress {x}/{x} | query=
+No eligible incomplete punchcards
+No eligible pending 
+No eligible pending App Promotions are available
+No further available steps | offerId={x} | progress={x}
+No main search topics available, skipping
+No protection days remain; skipping
+No queries available for topic | offerId={x} | topic=${reference.id ?? category ?? 
+No query topic matched; leaving activity unconfirmed | offerId={x} | category=${category ?? 
+No recovery email provided, will prompt user for input
+No rendered Bing feed thumbnail URL was available - using the static Visual Search seed
+No rendered visual-search activation control matched | offerId={x}
+No saved browser session found; login may be required
+No search multiplier is available
+No search points to earn, skipping
+No search-multiplier perk present on the dashboard
+No separate Visual Search submit control was visible; waiting for the Enter submission
+No supported non-interactive sign-in method is available; email-code fallback requires interactive stdin
+No supported sign-in method available${ignoredMethods.length ? 
+No unused Explore on Bing attempts remain | attempts={x}/{x} | offerId={x}
+No unused MSN feed article card was available; falling back to the app API
+No usable alternative action found on OTP page
+No usable email verification alternative found
+No visual-search activation metadata present in the streak model or generic offers across the current, desktop, or cached mobile Rewards snapshots
+No visual-search streak in the snapshot - falling back to the activation offer
+Nothing to claim | claimablePoints=0 | pointsGained=0 | currentBalance={x}
+OAuth code resolved, exchanging for access token
+OTP code entry page detected; trying an available alternative sign-in method
+OTP footer action did not leave the code-entry page; falling back to Back
+Offer cannot currently be reported | offerId={x}
+Offer response | offerId={x} | status={x} | acknowledged={x}
+Offer verification | channel={x} | offerId={x} | attempt={x}/{x}
+Offer verification | offerId={x} | check={x}/3 | complete={x}
+One API search attempted; today
+Opening alternative sign-in methods
+Page changed after state detection; checking again
+Page message: 
+Page snapshot empty - neither /earn nor /dashboard rendered a usable RSC payload
+Parallel HTTP work: desktop searches while mobile runs app tasks and searches; browsers are closed
+Parsed account | level={x} | available={x} | toGo={x} | lifetime={x}
+Parsed offer ids | ${unique.map(o => 
+Parsed streak protection | enabled={x} | remainingDays=${state.remainingDays ?? 
+Parsed streaks | ${unique.map(s => 
+Passkey prompt skipped
+Password entered successfully
+Password input detected but no password is configured; returning to sign-in methods
+Password sign-in is available; selecting it
+Password sign-in option selected
+Passwordless authentication completed successfully
+Passwordless authentication requested
+Permanently skipped offer | offerId={x}
+Points collected | pointsGained={x} | currentBalance={x} | account={x}
+Primary process started | PID: {x}
+Processing activity | title=
+Processing state: {x}
+Progress check | query=
+Query queue exhausted, stopping
+Quest 
+Quest card disappeared before it could be opened | offerId={x}
+Quest complete | offerId={x} | progress={x}
+Quest page unavailable for 
+Quest points | ${out.map(q => 
+Quest processed | offerId={x} | currentBalance={x}
+Quest reward verified | offerId={x} | status={x}
+Queue exhausted | topicsSeen={x} | queriesSeen={x}
+Queue prepared | mainTopics={x} | clusterSearch={x}
+Read from Chromium | timezone={x} | offset={x}
+Read rendered /earn cards | dailySet={x} | more={x} | explore=${more.filter(item => item.promotionSubtype === 
+Read report request failed; checking whether Microsoft still credited it
+Read to Earn credit not confirmed yet; checking again | read={x}
+Read to Earn refresh unavailable | report={x}
+Reading MSN feed article in browser | transport=browser | read={x}
+Reading article | activity=read-to-earn | waitMs={x} | scrollSteps={x}
+Recovery email handler completed successfully
+Recovery email input detected
+Recovery email response received; checking next sign-in state
+Recovery email submitted; waiting for response
+Recovery navigation completed; checking sign-in state
+Refetched /earn and /dashboard | offers={x} | {x} found={x}
+Refreshed visual-search seed pool | attempt={x}/{x} | candidates={x}
+Rendered 
+Rendered Daily Set readiness unavailable; using displayed cards only | expectedCards={x} | ${error instanceof Error ? error.message.split(
+Rendered image-URL field did not appear after clicking Visual Search
+Rendered image-URL field was empty after filling it
+Rendered surface has no usable card | offerId={x} | surface={x} | nextSurface=${surfaces[index + 1] ?? 
+Rendered {x} lookup unavailable | offerId=${target.offerId ?? 
+Report response | offerId={x} | status={x} | errorCode=${body.ErrorDetail?.ErrorCode ?? 
+Reporting Rewards offer | offerId={x} | currentBalance={x}
+Requesting app access token
+Response | offerId={x} | status={x} | acknowledged={x}
+Restoring saved browser session | cookies={x} | origins={x} | ageMinutes={x}
+Reusing Chromium process | platform={x}/{x} | account={x}
+Reward for 
+Reward is ready for manual redemption | quest={x} | step=
+Rewards build | id=${this.rewardsDeploymentIds[this.platformKey] || 
+Rewards welcome dialog remained visible after two dismissal attempts
+Same state count: {x}/4 for state 
+Saved fingerprint locale or browser profile changed; generating a replacement for {x}
+Saving session | cookies={x} | origins={x}
+Search activity couldn
+Search baseline returned an older balance; keeping the experimental credit amount unverified
+Search delay checked | activity={x} | waitMs={x}
+Search multiplier data has no rendered promotion metadata | offerId={x}
+Search points remaining | edge={x} | desktop={x} | mobile={x}
+Search report verification | check={x}/3 | counterGain=${counterGain ?? 
+SearchOnBing activity completed | currentBalance={x} | query=
+SearchOnBing verified | offerId={x} | status={x}
+Selected activity queries | offerId={x} | topic=${reference.id ?? category ?? 
+Selected sources returned no usable topics | fallback=local | topics={x} | language={x} | country={x}
+Selecting Microsoft Authenticator sign-in
+Selecting email-code sign-in
+Sending Microsoft Authenticator request
+Sending one experimental API search | streak=${streak ? 
+Server action delivered via {x} | url={x} | status={x}
+Shutdown encountered an error, but process exiting.
+Sign-in evidence | source=${evidence || 
+Sign-in method picker opened
+Skip {x}: already attempted in another browser context
+Skip {x}: multi-day search task
+Skipped activity 
+Skipping 
+Skipping Passkey prompt
+Skipping activation: 
+Skipping activation: no valid activity type found | offerId={x}
+Skipping on mobile - desktop-only activity
+Skipping {x}: 
+Skipping {x}: awards no points and skipNonPointTasks=true
+Skipping {x}: browser page unavailable
+Skipping {x}: no live hash for the activation offer
+Skipping {x}: no live hash on quest child
+Skipping: 
+Solving 
+Source results | engine={x} | topics={x} | language={x} | country={x}
+Started solving 
+Starting /earn task pass for remaining tasks
+Starting Bing searches | currentBalance={x}
+Starting Bing session verification
+Starting ClaimBonusPoints | transport=api | rewardsMode={x}
+Starting Microsoft Rewards Script | v{x} | Accounts: {x} | Clusters: {x}
+Starting Read to Earn | transport=api | offerId={x}
+Starting SearchOnBing | offerId={x} | title=
+Starting a fresh sign-in without saved cookies
+Starting account: {x} | geoLocale: {x} | locale: {x}${
+                        cachedRegion ? 
+Starting attempt {x}/{x}
+Starting bonus searches
+Starting daily Visual Search | maxAttempts={x} | maxAcquisitionFailuresPerAttempt={x}
+Starting flyout task pass
+Starting login process
+Starting search loop | queriesCount={x} | attemptsUsed={x} | maxAttempts={x}
+Starting session for {x}
+State check iteration {x}/{x}
+State transition: {x} → {x}
+Step click failed; refreshing its state | step=
+Stopped at the step limit | offerId={x}
+Streak is present but not enabled - searches will not register until it is switched on
+Streak state | partner=
+Streak still open after reporting | days={x}/{x} | activities={x}/{x}
+Stuck in state 
+Submitting action | name={x} | route=/{x} | build=${this.rewardsDeploymentIds[this.platformKey] || 
+Submitting rendered Visual Search URL and waiting for Bing to open the result
+Successfully logged in
+TLS certificate verification is disabled by proxy.ignoreCertificateErrors
+TOTP 2FA authentication requested
+TOTP 2FA authentication required
+TOTP 2FA handler completed successfully
+TOTP authentication completed successfully
+TOTP failed: {x}
+Task delay checked | {x} | waitMs={x}
+Task delay unchanged | {x} | reason=task-skipped
+Task section is absent; checking the next surface | offerId=${target.offerId ?? 
+The rendered image-URL field did not submit a Visual Search result
+Token exchange failed | error={x} | description={x}
+Topic pool ready | raw={x} | usable={x} | language={x} | country={x}
+Topic pool refilled | received={x} | queued={x} | previouslySeen={x}
+Unable to fill TOTP input field
+Unable to retrieve email code destination
+Unhandled state: {x}, continuing
+Unknown RSS feed 
+Unknown RSS site 
+Unknown state at {x}{x}, waiting
+User data loaded | source={x} | rewardsMode={x}
+User data received | source={x} | via={x} | session=${this.bot.isMobile ? 
+Using English query fallback | topic=${reference.id ?? category ?? 
+Using Read to Earn API fallback | browserReads={x}
+Using cached topic pool | localeMode={x} | language={x} | country={x} | engines=${sourceOrder.join(
+Using configured recovery email
+Using rendered Daily Set | localDate={x} | modelDates=${modelDates.join(
+Using rendered {x} fallback | offerId={x} | source={x}
+Using visual-search activation metadata from generic offer | offerId={x}
+Using visual-search activation metadata from streak model | offerId={x}
+Valid recovery email received from user
+Verification code submitted; waiting for response
+Verification email submitted; waiting for response
+Verification loop {x}/{x}
+Verification | attempt={x}/{x} | enabled=${after.state?.isProtectionOn ?? 
+Verifying Bing session
+Visual Search attempt {x}/{x}
+Visual Search dialog did not open; retrying the camera button after initialization
+Visual Search submission did not reach a result page before the navigation timeout
+Visual search activation offer already completed | offerId={x}
+Visual-search seed pool exhausted for this attempt; it will be refreshed before retrying
+Waiting before next read report | activity=read-to-earn | report={x} | waitMs={x}
+Waiting before next search | activity={x} | waitMs={x}
+Waiting before next task | {x} | waitMs={x}
+Waiting for fresh protection state | waitMs={x}
+Waiting for page response
+Worker ${pid ?? 
+Worker spawned | PID: {x}
+Worker {x} received {x} accounts.
+chromewebdata error detected, attempting recovery
+doClaimBonusPoints always claims through the API in both modes.
+doVisualSearch will use the rendered Rewards activation control and Bing Visual Search UI.
+edgeBrowsing enabled - runs only on the desktop session, in the background after desktop sign-in, in both Rewards modes.
+extractObjects(
+kblob returned an invalid Bing Visual Search URL | status={x}
+kblob returned no redirectUrl | status={x} | transport=node-http
+platform={x} | screen={x}x{x}
+reportActivity response body became unavailable after navigation; keeping the acknowledgement
+status=unconfirmed | Daily visual search was not confirmed | searchesReported={x}
+{x} clicked
+{x} | confirmed={x} | unconfirmed={x} | skipped={x} | failed={x}
+{x} | status={x} | reason={x} | offerId=${result.offerId ?? 
+{x}/{x} | activity not complete | offerProgress={x} | query=
+{x}; closing sessions and flushing output
+{x}x search perk is present but activation metadata is incomplete | offerId={x}
+{x}x search perk present in dashboard but missing from the page snapshot - cannot activate | offerId={x}

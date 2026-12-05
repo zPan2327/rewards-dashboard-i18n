@@ -6,13 +6,41 @@
  * 那样做「显示层翻译」：源文本保持不变（导出、搜索、对照日志都还可用），
  * 只在渲染时替换。
  *
- * 覆盖面按机器人源码里实际 throw / 记录的字符串整理，**包含当前还没出现过的**，
- * 这样下次遇到同类失败不需要再改代码。未命中的一律原样返回。
+ * 覆盖来源分两层：
+ *   1. `botPhrases.js` —— 从机器人源码抽取的 129 条错误串（含占位符模板）
+ *   2. 本文件内置的少量运行期消息（进程/连接/诊断）
+ * 未命中的一律原样返回。
  */
 import { getLocale, hasKey, t } from "./index.js";
 import { translateLogMessage } from "./logMessages.js";
+import { BOT_ERRORS } from "./botPhrases.js";
 
-/** 完整匹配（EN → ZH）。 */
+const PLACEHOLDER = /\{(rest|n|s)\}/;
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** 机器人错误串里的占位符 → 依次填充捕获组。 */
+const fillOrdered = (template, groups) => {
+  let i = 0;
+  return template.replace(/\{(rest|n|s)\}/g, () => (groups[i++] == null ? "" : groups[i - 1]));
+};
+
+/** 带占位符的机器人错误串编译成正则规则。 */
+const BOT_RULES = Object.entries(BOT_ERRORS)
+  .filter(([en]) => PLACEHOLDER.test(en))
+  .map(([en, zh]) => {
+    const source = en
+      .split(/(\{(?:rest|n|s)\})/)
+      .map((part) =>
+        part === "{rest}" ? "(.*)" : part === "{n}" ? "([0-9.]+)" : part === "{s}" ? "(\\S+)" : escapeRe(part),
+      )
+      .join("");
+    return { re: new RegExp(`^${source}$`, "i"), template: zh };
+  });
+
+/** 无占位符的机器人错误串直接精确匹配。 */
+const BOT_EXACT = Object.fromEntries(Object.entries(BOT_ERRORS).filter(([en]) => !PLACEHOLDER.test(en)));
+
+/** 内置的完整匹配（EN → ZH）。 */
 const EXACT = {
   // 登录
   "Login timeout: exceeded maximum iterations": "登录超时：超过最大重试次数",
@@ -44,15 +72,12 @@ const EXACT = {
   "Browser task runner unavailable": "浏览器任务执行器不可用",
   "Browser timezone has not been captured": "尚未获取浏览器时区",
   "Chromium process is unavailable": "Chromium 进程不可用",
-  "Chromium did not return a valid timezone and UTC offset":
-    "Chromium 未返回有效的时区与 UTC 偏移",
+  "Chromium did not return a valid timezone and UTC offset": "Chromium 未返回有效的时区与 UTC 偏移",
   "Could not open MSN feed": "无法打开 MSN 信息流",
   "Invalid Bing Visual Search result URL": "Bing 图片搜索结果地址无效",
   "Ghostclick page closed before the click": "点击前页面已关闭",
-  "Initialize the browser engine before sending app requests":
-    "发送应用请求前需先初始化浏览器引擎",
-  "Launch Chromium before preparing its browser identity":
-    "准备浏览器身份前需先启动 Chromium",
+  "Initialize the browser engine before sending app requests": "发送应用请求前需先初始化浏览器引擎",
+  "Launch Chromium before preparing its browser identity": "准备浏览器身份前需先启动 Chromium",
 
   // 控制接口 / 配置
   "Cannot enable the schedule without a cron expression.": "没有 cron 表达式时无法启用定时任务。",
@@ -72,13 +97,22 @@ const EXACT = {
   "Expected an array of run summaries": "需要运行摘要数组",
 };
 
+// 机器人源码里的错误串优先级更高（同键覆盖内置项）
+Object.assign(EXACT, BOT_EXACT);
+
+const fill = (template, params) =>
+  template.replace(/\{(\w+)\}/g, (_, key) => (params[key] == null ? "" : String(params[key])));
+
 /** 带参数的模板（正则 → 中文模板）。 */
 const RULES = [
   { re: /^Login failed or aborted at state: (.+)$/i, template: "在状态 {state} 登录失败或中止" },
   { re: /^Browser launch failed: (.+)$/i, template: "浏览器启动失败：{message}" },
   { re: /^Unknown login page \((.+)\)$/i, template: "未知的登录页面（{state}）" },
   { re: /^Account flow failed for (.+?): (.+)$/i, template: "账号流程失败（{email}）：{message}" },
-  { re: /^page\.goto: net::(ERR_[A-Z0-9_]+) at (.+)$/i, template: "页面打开失败：网络错误（{code}）：{url}" },
+  {
+    re: /^page\.goto: net::(ERR_[A-Z0-9_]+) at (.+)$/i,
+    template: "页面打开失败：网络错误（{code}）：{url}",
+  },
 ];
 
 const slug = (text) =>
@@ -96,12 +130,12 @@ const localizeName = (name) => {
   return hasKey(key) ? t(key) : name;
 };
 
-const fill = (template, params) =>
-  template.replace(/\{(\w+)\}/g, (_, k) => (params[k] == null ? "" : String(params[k])));
-
-/** 片段级（用 ; 分隔的复合原因里的一段）。 */
+/** 片段级规则（用 ; 分隔的复合原因里的一段）。 */
 const SEGMENT_RULES = [
-  { re: /^No points were earned for the last read after (\d+) verification checks$/i, template: "最近一次阅读在 {n} 次校验后仍未获得积分" },
+  {
+    re: /^No points were earned for the last read after (\d+) verification checks$/i,
+    template: "最近一次阅读在 {n} 次校验后仍未获得积分",
+  },
   { re: /^skipping further reads$/i, template: "跳过后续阅读" },
   { re: /^claimable bonus unknown$/i, template: "可领取奖励未知" },
   { re: /^completion not confirmed$/i, template: "完成状态未确认" },
@@ -123,21 +157,30 @@ function translateSegment(segment, localeId) {
   for (const rule of RULES) {
     const hit = rule.re.exec(text);
     if (hit)
-      return fill(rule.template, { state: hit[1], message: hit[2], email: hit[1], code: hit[1], url: hit[2] });
+      return fill(rule.template, {
+        state: hit[1],
+        message: hit[2],
+        email: hit[1],
+        code: hit[1],
+        url: hit[2],
+      });
+  }
+  for (const rule of BOT_RULES) {
+    const hit = rule.re.exec(text);
+    if (hit) return fillOrdered(rule.template, hit.slice(1));
   }
   for (const rule of SEGMENT_RULES) {
     const hit = rule.re.exec(text);
     if (hit) return fill(rule.template, { n: hit[1] });
   }
-  // "Read to Earn: xxx" 这种 "名称: 原因" 结构，尾段单独再试一次
+  // "Read to Earn: xxx" 这种 "名称: 原因" 结构，两侧分别再试一次
   const split = /^(.+?):\s*(.+)$/.exec(text);
   if (split) {
     const headRaw = split[1].trim();
     const tailRaw = split[2].trim();
     const head = localizeName(headRaw);
     const tail = translateSegment(tailRaw, localeId);
-    // "应用数据: 应用数据不可用" 这类重复表述直接收成一句
-    if (head !== headRaw && tail.includes(head)) return tail;
+    if (head !== headRaw && tail.includes(head)) return tail; // 去掉重复表述
     if (head !== headRaw || tail !== tailRaw) return `${head}：${tail}`;
   }
   const viaLog = translateLogMessage(text, localeId);
@@ -156,9 +199,17 @@ export function localizeRuntimeError(text, localeId) {
   const first = lines[0].trim();
   if (!first) return raw;
 
-  let translated = null;
-  if (EXACT[first]) translated = EXACT[first];
-  else {
+  let translated = EXACT[first] || null;
+  if (!translated) {
+    for (const rule of BOT_RULES) {
+      const hit = rule.re.exec(first);
+      if (hit) {
+        translated = fillOrdered(rule.template, hit.slice(1));
+        break;
+      }
+    }
+  }
+  if (!translated) {
     for (const rule of RULES) {
       const hit = rule.re.exec(first);
       if (!hit) continue;
@@ -174,11 +225,10 @@ export function localizeRuntimeError(text, localeId) {
   }
   if (!translated) {
     // 复合原因："A: x; B: y; C" —— 逐段翻译后重新拼接
-    const bySegment = first
+    translated = first
       .split(/;\s*/)
       .map((seg) => translateSegment(seg, localeId))
       .join("；");
-    translated = bySegment;
   }
   if (!translated || translated === first) return raw;
   lines[0] = raw.split("\n")[0].replace(first, translated);

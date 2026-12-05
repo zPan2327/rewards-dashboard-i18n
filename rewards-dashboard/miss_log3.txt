@@ -1,0 +1,63 @@
+${isMobile ? 
+/earn unavailable - cannot list quests
+Account error: {x}
+All {x} China hot sources failed | falling back to the remaining query engines
+Approval request expired; sending retry {x}/{x}
+Approval timeout after {x} seconds!
+Browser launch failed: {x}
+Checking today
+Could not refresh the ${isMobile ? 
+Current state: {x}
+Dismissed: Rewards welcome dialog
+Dismissed: cookie consent banner (${rejected ? 
+Dismissed: {x}
+Document readiness timeout: {x}
+Error from page: 
+Explore on Bing remains incomplete after {x}/{x} attempts; leaving it for the next run
+Failed to acquire rewards context: {x}
+MSN browser read credit is not confirmed; ${unverifiedReads < MAX_UNVERIFIED_BROWSER_READS ? 
+Microsoft profile returned an invalid country; retaining ${
+                                this.bot.accountLocale.country ?? 
+Mobile skipped: no remaining tasks, mobile searches or app work
+No IG for query=
+No IG returned for query=
+No __next_f flight chunks found - page may not be an RSC render or markup changed
+No confirmed progress for {x} searches in a row, stopping
+No rendered Bing feed thumbnail URL was available - using the static Visual Search seed
+No supported sign-in method available${ignoredMethods.length ? 
+Page message: 
+Parallel HTTP work: desktop searches while mobile runs app tasks and searches; browsers are clo
+Processing state: {x}
+Read report request failed; checking whether Microsoft still credited it
+Rendered 
+Same state count: {x}/4 for state 
+Search activity couldn
+Skip {x}: already attempted in another browser context
+Skip {x}: multi-day search task
+Skipping activation: 
+Skipping {x}: 
+Skipping {x}: awards no points and skipNonPointTasks=true
+Skipping {x}: browser page unavailable
+Skipping {x}: no live hash for the activation offer
+Skipping {x}: no live hash on quest child
+Skipping: 
+                        cachedRegion ? 
+Starting attempt {x}/{x}
+State check iteration {x}/{x}
+State transition: {x} → {x}
+TOTP failed: {x}
+Token exchange failed | error={x} | description={x}
+Unhandled state: {x}, continuing
+Unknown RSS feed 
+Unknown RSS site 
+Verification loop {x}/{x}
+Visual Search attempt {x}/{x}
+Waiting for page response
+Worker ${pid ?? 
+Worker {x} received {x} accounts.
+edgeBrowsing enabled - runs only on the desktop session, in the background after desktop sign-i
+extractObjects(
+reportActivity response body became unavailable after navigation; keeping the acknowledgement
+{x} clicked
+{x} | confirmed={x} | unconfirmed={x} | skipped={x} | failed={x}
+{x}; closing sessions and flushing output

@@ -1007,4 +1007,7 @@ export default {
   "runs.range.days14": "14d",
   "runs.range.days30": "30d",
   "runs.range.days90": "90d",
+
+  "activity.name.other": "Other",
+  "activity.name.morePromos": "More Promos",
 };

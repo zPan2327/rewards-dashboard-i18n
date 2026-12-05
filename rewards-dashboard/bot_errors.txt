@@ -1,0 +1,129 @@
+--platform requires desktop, mobile, or both
+API_RUN_COMMAND cannot be a .cmd or .bat file. Use a native executable or JavaScript entry point.
+API_RUN_COMMAND points to npm.cmd, but npm-cli.js could not be found. 
+Accounts validation failed: {x} issue(s) - see logs above
+Bing request left the authenticated Bing session
+Bing search page crashed
+Bing sign-in failed at {x}
+Browser mode requires an open browser page
+Browser page required for {x}
+Browser page unavailable for /earn tasks
+Browser page unavailable for task passes
+Browser task runner unavailable
+Browser timezone has not been captured
+Chromium did not return a valid timezone and UTC offset
+Chromium process is unavailable
+Chromium returned an unsupported timezone: {x}
+Claim state request failed | status={x}
+Code input failed after {x} attempts
+Code input field not found
+Config could not be normalized to the documented defaults
+Config must be a JSON object
+Config validator module has no supported validation function
+ConfigSync module not found - run `npm run build`.
+Could not load {x} at {x}: {x}
+Could not read the running Chromium version: {x}
+Could not send another passwordless authentication request
+Could not submit {x}
+Could not verify the signed-in Bing session
+Direct Rewards server actions are disabled while rewardsMode="browser"
+Duplicate query locale: {x}
+Duplicate search category: {x}
+Edge activation state request failed | status={x}
+Edge activity returned code {x}
+Email input failed after {x} attempts
+Email input field not found
+Email input field not found after maximum attempts
+Email verification failed
+Email verification failed: {x}
+Email verification input not found
+Email-code authentication requires interactive stdin; unavailable in background mode
+Expected a Bing request URL
+Expected a list of nonempty query strings
+Expected a query entry object
+Expected an array of run summaries
+Failed to acquire rewards context: {x}
+Flyout page returned status {x}
+Ghostclick page closed before the click
+Ghostclick requires one control; found {x} | {x}
+Ghostclick timed out after {x}ms | {x} | {x}
+In-page fetch failed for {x}: {x}
+Initialize the browser engine before sending app requests
+Invalid Bing Visual Search result URL
+Invalid CRON_SCHEDULE: expected a five-field cron expression (e.g. "0 7 * * *").
+Invalid Rewards app browser version: {x}
+Invalid query topic ID
+Invalid resolved account region: {x}
+Launch Chromium before preparing its browser identity
+Login exceeded its 10-minute deadline
+Login failed or aborted at state: {x}
+Login timeout: exceeded maximum iterations
+MSN homepage contained no rendered article cards
+MSN returned status {x}
+Manual TOTP input failed or timed out
+Manual code input failed or timed out
+Manual email input failed or timed out
+Manual email input failed: invalid format
+Manual email input failed: no input received
+Maximum attempts reached. Last error: {x}
+Maximum attempts reached: {x}
+Maximum email attempts reached: {x}
+Microsoft login error: {x}
+Microsoft sign-in HTML returned instead of user data JSON; the request has no authenticated Rewards session
+Multilingual query topics need an ID
+No Bing search attempt was available
+No accounts configured for session regeneration
+No accounts found in environment. Set at least one ACCOUNT_N_EMAIL (see env.example).
+No config fallback for {x}
+No search query is available
+No session cookies were captured after sign-in
+No usable in-page fetch context for {x}
+Page closed unexpectedly
+Passwordless authentication timeout
+Query catalogue must be a nonempty array
+Query topic has no queries
+Query topic title is missing
+Quest returned status {x}
+Recovery email is required because interactive stdin is unavailable
+Recovery navigation failed | status={x}
+Rendered Bing flyout did not contain window.flyoutViewModel
+Rendered Bing flyout view model JSON object is incomplete
+Rendered Bing flyout view model has no JSON object
+Rendered Bing flyout view model is invalid JSON: {x}
+Rendered Bing flyout view model is not an object
+Request deadline exceeded
+Request page is closed, closing or crashed
+Request page navigated away from the target origin
+Response exceeds configured byte limit
+Reward destination page crashed
+Reward link did not open its expected popup
+Rewards app task requires a running browser
+Rewards balance is missing or invalid
+Rewards browser session is closing
+Rewards dashboard did not render (no section#dailyset) - likely a login/redirect issue, aborting
+Rewards user data response does not contain an authenticated Rewards account
+Rewards user data response is missing the dashboard
+Scroll distance must be finite
+Scroll page closed
+Scrolling did not move; the page or panel may be blocking mouse-wheel input
+Scrolling timed out after {x}ms
+Search counter unavailable; progress cannot be confirmed
+Search quota unavailable
+TOTP authentication failed: {x}
+TOTP input failed after {x} attempts
+TOTP input field not found
+TOTP secret is required because interactive stdin is unavailable
+The input provided ({x}) cannot be parsed to a valid time! Use a format like "1 min", "1m" or "1 minutes"
+This command needs a graphical desktop. Run it locally with DISPLAY or WAYLAND_DISPLAY available, or use POST /sessions/regenerate for headless sign-in.
+Too many redirects | hops={x}
+Unable to submit TOTP code
+Unexpected verification code field count: {x}
+Unknown session-generation argument: {x}
+Unsupported browser host platform "{x}"; use Windows, macOS, or Linux
+User data request returned text or HTML instead of JSON | status={x}
+accountDelay must use non-negative values with max greater than or equal to min
+config.json not found - place it in the project root (dist/ and src/ are also searched as fallbacks)
+{x} browser identity is not initialized
+{x} browser page is unavailable
+{x} expects a boolean.
+{x} expects a finite number.

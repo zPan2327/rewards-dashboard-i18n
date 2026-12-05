@@ -1,0 +1,224 @@
+${isMobile ? 
+/earn unavailable - cannot list quests
+API offer was not confirmed | {x}
+Account error: {x}
+Account state empty - membership/header objects not found in payload
+Activation failed | {x}
+All {x} China hot sources failed | falling back to the remaining query engines
+Already completed today | visualSearchStreak={x}/{x}
+Approval request expired; sending retry {x}/{x}
+Approval timeout after {x} seconds!
+Bad page detected, reloading!
+Bing Search Streak confirmed complete for today
+Bing Search Streak is already completed today; skipping the API search
+Bing reported 
+Browser launch failed: {x}
+Browser page unavailable
+Browser page unavailable for activation
+Browser read was verified but the offer could not be refreshed; using API fallback to reconcile
+Category group | cg=${cg || 
+Checking today
+China hot topics ready | queries={x} | appkey=${hasAppkey ? 
+Cluster exhausted | main=
+Code login authentication requested
+Code response received; checking next sign-in state
+Completed API offer | {x}
+Continuing with primary sign-in method
+Cookie consent banner remained visible after two dismissal attempts; page controls may be cover
+Could not accept KMSI prompt
+Could not continue with primary sign-in method
+Could not open alternative sign-in methods
+Could not refresh Read to Earn immediately after browser read
+Could not refresh the ${isMobile ? 
+Could not resolve the OAuth code - token-based activities will be skipped this run
+Could not retrieve displayed number
+Could not select Microsoft Authenticator
+Could not select email-code sign-in method
+Could not select password sign-in method
+Could not send Microsoft Authenticator request
+Could not skip Passkey prompt
+Could not verify Bing session
+Could not verify Rewards RewardsDashboard, assuming login valid
+Creating login sessions | accounts={x} | platforms=${platforms.join(
+Current state: {x}
+Desktop dashboard fetch failed - falling back to the earlier dashboard read
+Desktop page is unavailable - cannot use the rendered Visual Search control
+Detected bundled engine 
+Dismissed welcome dialog
+Dismissed: Rewards welcome dialog
+Dismissed: cookie consent banner (${rejected ? 
+Dismissed: {x}
+Document readiness timeout: {x}
+Email accepted, verification code sent
+Email recovery authentication flow initiated
+Email verification challenge detected, awaiting email address
+Email verification input detected
+Email verification input detected; checking alternatives
+Email verification requires a configured password or interactive stdin
+Enter did not navigate yet; clicking the rendered Visual Search submit control
+Error from page: 
+Error solving quest 
+Error while solving activity 
+Explore on Bing remains incomplete after {x}/{x} attempts; leaving it for the next run
+Failed fetching quest page for 
+Failed to acquire rewards context: {x}
+Falling back to interactive email verification
+Fetching China hot topics | country={x} | appkey=${hasAppkey ? 
+Filled TOTP input
+Filling recovery email
+Finished processing 
+Finished processing quests
+Finished search attempts without completing the activity | queriesTried={x} | maxAttempts={x}
+Foreground activities finished; waiting for the background Edge browsing activity
+Found activity type 
+Generated TOTP code from secret
+Initiating recovery email handler
+Login redirect is still in progress, waiting
+MSN browser read credit is not confirmed; ${unverifiedReads < MAX_UNVERIFIED_BROWSER_READS ? 
+MSN feed article could not be read; trying the app API instead
+Media loading disabled after authentication | blockedResourceTypes=image,media | httpCache=disa
+Media loading enabled during authentication | image and media requests will not be blocked
+Microsoft profile returned an invalid country; retaining ${
+                                this.bot.accountLocale.country ?? 
+Mobile skipped: no remaining tasks, mobile searches or app work
+No Daily Check-In promotion is available; skipping
+No IG for query=
+No IG returned for query=
+No Read to Earn promotion is available; skipping
+No TOTP input field found
+No TOTP secret provided, awaiting manual input
+No __next_f flight chunks found - page may not be an RSC render or markup changed
+No actionable children for 
+No actionable quests
+No configured password and no way to return to sign-in methods
+No confirmed progress for {x} searches in a row, stopping
+No eligible incomplete punchcards
+No eligible pending 
+No main search topics available, skipping
+No recovery email provided, will prompt user for input
+No rendered Bing feed thumbnail URL was available - using the static Visual Search seed
+No search points to earn, skipping
+No search-multiplier perk present on the dashboard
+No separate Visual Search submit control was visible; waiting for the Enter submission
+No supported non-interactive sign-in method is available; email-code fallback requires interact
+No supported sign-in method available${ignoredMethods.length ? 
+No unused MSN feed article card was available; falling back to the app API
+No usable alternative action found on OTP page
+No usable email verification alternative found
+No visual-search activation metadata present in the streak model or generic offers across the c
+OTP code entry page detected; trying an available alternative sign-in method
+OTP footer action did not leave the code-entry page; falling back to Back
+One API search attempted; today
+Page changed after state detection; checking again
+Page message: 
+Page snapshot empty - neither /earn nor /dashboard rendered a usable RSC payload
+Parallel HTTP work: desktop searches while mobile runs app tasks and searches; browsers are clo
+Password input detected but no password is configured; returning to sign-in methods
+Password sign-in is available; selecting it
+Password sign-in option selected
+Primary process started | PID: {x}
+Processing state: {x}
+Query queue exhausted, stopping
+Quest 
+Quest page unavailable for 
+Quest points | ${out.map(q => 
+Queue exhausted | topicsSeen={x} | queriesSeen={x}
+Queue prepared | mainTopics={x} | clusterSearch={x}
+Read report request failed; checking whether Microsoft still credited it
+Recovery email handler completed successfully
+Recovery email input detected
+Recovery email response received; checking next sign-in state
+Recovery email submitted; waiting for response
+Recovery navigation completed; checking sign-in state
+Rendered 
+Rendered image-URL field did not appear after clicking Visual Search
+Rendered image-URL field was empty after filling it
+Reward for 
+Reward is ready for manual redemption | quest={x} | step=
+Rewards build | id=${this.rewardsDeploymentIds[this.platformKey] || 
+Rewards welcome dialog remained visible after two dismissal attempts
+Same state count: {x}/4 for state 
+Search activity couldn
+Search baseline returned an older balance; keeping the experimental credit amount unverified
+Search report verification | check={x}/3 | counterGain=${counterGain ?? 
+Selecting email-code sign-in
+Sending Microsoft Authenticator request
+Shutdown encountered an error, but process exiting.
+Sign-in method picker opened
+Skip {x}: already attempted in another browser context
+Skip {x}: multi-day search task
+Skipped activity 
+Skipping 
+Skipping activation: 
+Skipping {x}: 
+Skipping {x}: awards no points and skipNonPointTasks=true
+Skipping {x}: browser page unavailable
+Skipping {x}: no live hash for the activation offer
+Skipping {x}: no live hash on quest child
+Skipping: 
+Solving 
+Started solving 
+Starting a fresh sign-in without saved cookies
+                        cachedRegion ? 
+Starting attempt {x}/{x}
+Starting bonus searches
+Starting daily Visual Search | maxAttempts={x} | maxAcquisitionFailuresPerAttempt={x}
+Starting search loop | queriesCount={x} | attemptsUsed={x} | maxAttempts={x}
+State check iteration {x}/{x}
+State transition: {x} → {x}
+Step click failed; refreshing its state | step=
+Streak is present but not enabled - searches will not register until it is switched on
+Stuck in state 
+Submitting rendered Visual Search URL and waiting for Bing to open the result
+TLS certificate verification is disabled by proxy.ignoreCertificateErrors
+TOTP 2FA authentication requested
+TOTP 2FA authentication required
+TOTP 2FA handler completed successfully
+TOTP authentication completed successfully
+TOTP failed: {x}
+The rendered image-URL field did not submit a Visual Search result
+Token exchange failed | error={x} | description={x}
+Topic pool refilled | received={x} | queued={x} | previouslySeen={x}
+Unable to fill TOTP input field
+Unable to retrieve email code destination
+Unhandled state: {x}, continuing
+Unknown RSS feed 
+Unknown RSS site 
+Using English query fallback | topic=${reference.id ?? category ?? 
+Using configured recovery email
+Valid recovery email received from user
+Verification code submitted; waiting for response
+Verification email submitted; waiting for response
+Verification loop {x}/{x}
+Visual Search attempt {x}/{x}
+Visual Search dialog did not open; retrying the camera button after initialization
+Visual Search submission did not reach a result page before the navigation timeout
+Visual-search seed pool exhausted for this attempt; it will be refreshed before retrying
+Waiting for page response
+Worker ${pid ?? 
+Worker spawned | PID: {x}
+Worker {x} received {x} accounts.
+edgeBrowsing enabled - runs only on the desktop session, in the background after desktop sign-i
+extractObjects(
+reportActivity response body became unavailable after navigation; keeping the acknowledgement
+{x} clicked
+{x} | confirmed={x} | unconfirmed={x} | skipped={x} | failed={x}
+{x}; closing sessions and flushing output
+=== ERRORS ===
+Accounts validation failed: {x} issue(s) - see logs above
+Code input failed after {x} attempts
+Edge activity returned code {x}
+Email input failed after {x} attempts
+Flyout page returned status {x}
+Ghostclick timed out after {x}ms | {x} | {x}
+MSN returned status {x}
+Quest returned status {x}
+Scrolling timed out after {x}ms
+TOTP input failed after {x} attempts
+The input provided ({x}) cannot be parsed to a valid time! Use a format like "1 min", "1m" or "
+Too many redirects | hops={x}
+Unexpected verification code field count: {x}
+{x} browser identity is not initialized
+{x} browser page is unavailable
+{x} expects a boolean.
+{x} expects a finite number.

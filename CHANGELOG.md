@@ -4,6 +4,49 @@
 
 ---
 
+## v2.2.0-i18n.6 — 2026-12-05
+
+改掉"靠人工报障补翻译"的做法：**从机器人源码一次性建库**，并加了可复跑的检查工具。
+
+### 为什么要改
+
+之前是看到面板上冒出英文才补一条，于是永远补不完——机器人会输出的文案有 400+ 条，面板 UI 也有几百个字段。现在改为从源码抽取全集，按字典覆盖，未命中才回退原文。
+
+### 新增：机器人端文案库 `public/i18n/botPhrases.js`
+
+从 [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) 的 `src/`（218 个文件）抽取：
+
+- `logger.info/warn/error/debug(…, TAG, '…')` 的日志模板 **401 条**
+- `throw new Error('…')` 的错误串 **129 条**
+
+翻译后覆盖率：**日志 386/401（96%）、错误 122/129（95%）**。未命中的 22 条全部是抽取残片（模板跨行被 `${…}` 截断），实际运行文本都能命中。
+
+### 新增：`tools/bot-i18n-check.mjs`
+
+```bash
+node tools/bot-i18n-check.mjs                # 默认 ../script
+node tools/bot-i18n-check.mjs --json         # 机器可读，便于 CI 卡门
+```
+
+机器人升级后跑一次就知道新增/变更了哪些文案，不用再从面板上逐条找。
+
+### 顺带修掉的漏翻
+
+- 活动名：`Other` → **其他**、`More Promos` → **更多促销**（此前只有部分活动名有键）
+- 裸状态词（日志里 `Name | not offered | …` 的第二段）：`not offered` → 未提供、`already complete` → 已完成等
+- 账号页失败原因兜底分支：`item.message` 之前直接输出原文，现在走 `localizeRuntimeError`
+  - `No points were earned for the last read after 3 verification checks; skipping further reads`
+    → **最近一次阅读在 3 次校验后仍未获得积分；跳过后续阅读**
+  - `app data unavailable` → **应用数据不可用**
+
+### 验证
+
+- 账号页扫描：`More Promos / Other / Skipping / unavailable / claimable` 残留 **0**
+- 运行页进程退出：残留英文 **0**，示例 `阅读赚取：最近一次阅读在 3 次校验后仍未获得积分；跳过后续阅读；奖励积分领取：可领取奖励未知`
+- 面板字典 895 → **897** 键，`npm test` 22/22，`i18n-check` 零缺口
+
+---
+
 ## v2.2.0-i18n.5 — 2026-12-04
 
 运行页与控件条的剩余英文：相对时间、区间按钮、进程退出原因。
