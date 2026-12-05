@@ -4,6 +4,54 @@
 
 ---
 
+## v2.2.0-i18n.7 — 2026-12-05
+
+把面板与机器人的翻译表**合并成一张总表**，并修掉了由此暴露的一个真实 bug。
+
+### 结构变化：`public/i18n/glossary.js`
+
+以前三层各管一段，同一个英文可能译得不一样：
+
+| 层 | 内容 |
+|---|---|
+| `locales/{en,zh-CN}.js` | 面板界面键（897 条） |
+| `logMessages.js` 的 `SEGMENTS/VALUES` | 日志正文的词与片段 |
+| `runtimeErrors.js` + `botPhrases.js` | 退出原因、错误串、机器人日志模板 |
+
+现在：
+
+- `glossary.js` 成为**词与句子的唯一来源**：`SHARED_VOCAB`（状态词/原因短语）、`SEGMENT_PATTERNS`（带参数模板）、`LOG_PHRASES`（237 条日志模板）、`BOT_ERRORS`（89 条错误串）
+- `logMessages` 只做「补缺合并」：`SEGMENTS` 已有译法优先，避免同句两译
+- `runtimeErrors` 不再自带词汇表，纯词汇交给 `logMessages`，自己只保留参数化规则
+- 面板界面文案仍留在 `locales`（需要键、复数、占位符校验）
+
+### 新增：`tools/i18n-audit.mjs`
+
+```bash
+node tools/i18n-audit.mjs           # 三层摘要 + 问题清单
+node tools/i18n-audit.mjs --strict  # 有问题即退出码 1，可接 CI
+```
+
+一次检查：缺译、占位符不一致、**同词异译**、机器人源码覆盖率。
+
+### 修复：语言未透传导致回退失效
+
+`localizeRuntimeError()` 解析出 `zh-CN` 后，没有把语言继续传给 `translateSegment → translateLogMessage`。而 `translateLogMessage(text, undefined)` 会**直接返回原文**——于是"某些短语在页面里不翻译、在单元测试里却正常"。
+
+现在语言只解析一次并一路透传。实测影响到的正是这两句：
+
+- `skipping further reads` → **跳过后续阅读**
+- `app data unavailable` → **应用数据不可用**
+
+### 验证
+
+- 审计：面板 897 键 **缺译 0**、**占位符不一致 0**、**同词异译 0**；机器人日志模板 237 条 / 错误串 89 条
+- 机器人源码覆盖：日志 386/401（96%）、错误 122/129（95%）
+- 运行页 5 条历史退出记录扫描：`skipping further reads / claimable bonus unknown / app data unavailable / step incomplete` 残留 **0**
+- `npm test` 22/22
+
+---
+
 ## v2.2.0-i18n.6 — 2026-12-05
 
 改掉"靠人工报障补翻译"的做法：**从机器人源码一次性建库**，并加了可复跑的检查工具。

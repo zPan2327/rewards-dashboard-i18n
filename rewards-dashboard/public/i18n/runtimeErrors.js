@@ -6,14 +6,16 @@
  * 那样做「显示层翻译」：源文本保持不变（导出、搜索、对照日志都还可用），
  * 只在渲染时替换。
  *
- * 覆盖来源分两层：
- *   1. `botPhrases.js` —— 从机器人源码抽取的 129 条错误串（含占位符模板）
- *   2. 本文件内置的少量运行期消息（进程/连接/诊断）
+ * 翻译来源统一到 `glossary.js`：
+ *   - BOT_ERRORS       机器人源码抽取的错误串（含 {n}/{s}/{rest} 模板）
+ *   - SHARED_VOCAB     状态词与固定原因短语
+ *   - SEGMENT_PATTERNS 带参数的片段模板
  * 未命中的一律原样返回。
  */
 import { getLocale, hasKey, t } from "./index.js";
 import { translateLogMessage } from "./logMessages.js";
 import { BOT_ERRORS } from "./botPhrases.js";
+import { SEGMENT_PATTERNS } from "./glossary.js";
 
 const PLACEHOLDER = /\{(rest|n|s)\}/;
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -130,24 +132,8 @@ const localizeName = (name) => {
   return hasKey(key) ? t(key) : name;
 };
 
-/** 片段级规则（用 ; 分隔的复合原因里的一段）。 */
-const SEGMENT_RULES = [
-  {
-    re: /^No points were earned for the last read after (\d+) verification checks$/i,
-    template: "最近一次阅读在 {n} 次校验后仍未获得积分",
-  },
-  { re: /^skipping further reads$/i, template: "跳过后续阅读" },
-  { re: /^claimable bonus unknown$/i, template: "可领取奖励未知" },
-  { re: /^completion not confirmed$/i, template: "完成状态未确认" },
-  { re: /^not offered on this account$/i, template: "该账号未提供此活动" },
-  { re: /^already complete$/i, template: "已完成" },
-  { re: /^app data unavailable$/i, template: "应用数据不可用" },
-  { re: /^step incomplete$/i, template: "步骤未完成" },
-  { re: /^points unverified$/i, template: "积分未确认" },
-  { re: /^offer not confirmed$/i, template: "完成状态未确认" },
-  { re: /^quota unavailable$/i, template: "配额不可用" },
-  { re: /^no points earned$/i, template: "未获得积分" },
-];
+/** 片段级规则：只保留带参数的模板，纯词汇统一由 logMessages 的 SEGMENTS 提供。 */
+const SEGMENT_RULES = [...SEGMENT_PATTERNS];
 
 /** 翻译一个片段（不含分号）。 */
 function translateSegment(segment, localeId) {
@@ -171,7 +157,11 @@ function translateSegment(segment, localeId) {
   }
   for (const rule of SEGMENT_RULES) {
     const hit = rule.re.exec(text);
-    if (hit) return fill(rule.template, { n: hit[1] });
+    if (!hit) continue;
+    const groups = hit.slice(1);
+    return groups.length
+      ? fillOrdered(rule.template, groups)
+      : fill(rule.template, {});
   }
   // "Read to Earn: xxx" 这种 "名称: 原因" 结构，两侧分别再试一次
   const split = /^(.+?):\s*(.+)$/.exec(text);
@@ -193,7 +183,9 @@ function translateSegment(segment, localeId) {
 export function localizeRuntimeError(text, localeId) {
   const raw = text == null ? "" : String(text);
   if (!raw.trim()) return raw;
-  if ((localeId || getLocale()) !== "zh-CN") return raw;
+  // 解析一次语言并一路传下去：translateLogMessage 收到 undefined 会直接返回原文
+  const locale = localeId || getLocale();
+  if (locale !== "zh-CN") return raw;
 
   const lines = raw.split("\n");
   const first = lines[0].trim();
@@ -227,7 +219,7 @@ export function localizeRuntimeError(text, localeId) {
     // 复合原因："A: x; B: y; C" —— 逐段翻译后重新拼接
     translated = first
       .split(/;\s*/)
-      .map((seg) => translateSegment(seg, localeId))
+      .map((seg) => translateSegment(seg, locale))
       .join("；");
   }
   if (!translated || translated === first) return raw;

@@ -20,6 +20,7 @@
  */
 
 import { LOG_PHRASES } from "./botPhrases.js";
+import { SHARED_VOCAB } from "./glossary.js";
 
 const PHRASES = [
   // ── 启动 / 配置 ────────────────────────────────────────────────
@@ -1213,12 +1214,8 @@ LOG_PHRASES.forEach(([pattern, zh]) => PHRASES.push([pattern, zh]));
 COMPILED.length = 0;
 for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });
 
-// 裸状态词（日志里的 "Name | not offered | ..." 结构）
-Object.assign(SEGMENTS, {
-  "not offered": "未提供",
-  "not offered on this account": "该账号未提供",
-  "already complete": "已完成",
-  "in progress": "进行中",
-  "pending": "待处理",
-  "skipped": "已跳过",
-});
+// 状态词与固定原因短语：来自 glossary.js，但只补缺 —— 日志侧已有的译法优先，
+// 避免同一句在"日志"与"失败原因"里出现两种译法。
+for (const [en, zh] of Object.entries(SHARED_VOCAB)) {
+  if (SEGMENTS[en] == null) SEGMENTS[en] = zh;
+}
