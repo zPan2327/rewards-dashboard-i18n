@@ -34,6 +34,7 @@ const GROUPS = {
   "streak-protection": { label: "Streak Protection", order: 90 },
   "edge-browsing": { label: "Edge Browsing", order: 100 },
   "app-rewards": { label: "App Rewards", order: 85 },
+  "app-data": { label: "App data", order: 84 },
   "search-perk": { label: "Search Perk", order: 110 },
   other: { label: "Other", order: 900 },
 };
@@ -58,6 +59,7 @@ const ACTIVITY_GROUP = {
   doClaimBonusPoints: "bonus-claim",
   "visual-search": "visual-search",
   doEnsureStreakProtection: "streak-protection",
+  "app-data": "app-data",
   "edge-browsing": "edge-browsing",
   doActivateSearchPerk: "search-perk",
 };
@@ -77,6 +79,8 @@ const UNVERIFIED_REASONS = new Set([
   "offer-not-confirmed",
   "claim-not-confirmed",
   "claimable-bonus-unknown",
+  "app-data-unavailable",
+  "app-token-unavailable",
   "offer-progress-unchanged",
   "switch-unavailable",
   "desktop-token-unavailable",

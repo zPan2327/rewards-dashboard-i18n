@@ -85,6 +85,8 @@ const CAUSE_TEXT = {
   "offer-not-confirmed": "activity.cause.offerNotConfirmed",
   "claim-not-confirmed": "activity.cause.claimNotConfirmed",
   "claimable-bonus-unknown": "activity.cause.claimableBonusUnknown",
+  "app-data-unavailable": "activity.cause.appDataUnavailable",
+  "app-token-unavailable": "activity.cause.appTokenUnavailable",
   "offer-progress-unchanged": "activity.cause.offerProgressUnchanged",
   "switch-unavailable": "activity.cause.switchUnavailable",
   "desktop-token-unavailable": "activity.cause.desktopTokenUnavailable",
@@ -283,7 +285,7 @@ function syntheticRows(day) {
   if (app > 0) {
     rows.push(`<tr class="act-row act-row--pending">
       <td class="act-name"><span class="act-static">${U.escapeHtml(t("activity.appPromotions"))}</span>${inlineDetail(t("activity.appPointsAvailable", { points: U.fmtNumber(app) }))}</td>
-      <td>${stateChip("pending", t("activity.notCollected"))}</td>
+      <td>${stateChip("pending", t("activity.availableToEarn"))}</td>
       <td class="act-num"><span class="act-pts act-pts--zero">\u2013</span></td>
       <td class="act-detail">${U.escapeHtml(t("activity.appPointsAvailable", { points: U.fmtNumber(app) }))}</td>
     </tr>`);

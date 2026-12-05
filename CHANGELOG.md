@@ -4,6 +4,27 @@
 
 ---
 
+## v2.2.0-i18n.11 — 2026-12-05
+
+配套脚本 [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) `5.0.0-ch.6`。
+
+### 修复
+
+- **日志页多行摘要正常换行**：机器人把真实换行转义成字面 `\n` 以保持一条日志一行，通知推送端会还原，
+  但日志页此前直接渲染原文，导致 `RUN-END-摘要` 显示成一整行 `\n`。现在展示与下载时还原为真实换行
+  （搜索与解析仍用原始正文），`.log-line` 的 `white-space: pre-wrap` 生效。
+- **App 活动文案与分组**：原「App 促销 / 未收取」改为「App 可赚积分 / 可赚取」；
+  新增 `app-data` 独立分组，不再落到「其他」；补齐 `app-data-unavailable` / `app-token-unavailable` 原因文案。
+- **新增日志译文**：接口回退解析可领取积分、OAuth 重试、App 数据读取重试、无领取横幅按 0 处理、
+  `No eligible pending "More Promotions" items…`、`Worker N disconnected/exit` 及 `Code/Signal/Active workers` 字段。
+  机器人日志覆盖率保持 97%。
+
+### 验证
+
+- `npm test` 23/23、`npm run i18n:check` 通过，`tools/bot-i18n-check.mjs` 日志 97% / 错误 92%
+
+---
+
 ## v2.2.0-i18n.10 — 2026-12-05
 
 > **v2.2.0 系列总览**：本版汇总 v2.2.0 起全部小版本的变更，便于一次看清整条中文化链路。

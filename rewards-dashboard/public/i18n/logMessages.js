@@ -308,6 +308,7 @@ const FIELDS = {
 
   // 积分 / 连续
   pointsGained: "获得积分",
+  claimablePoints: "可领取积分",
   previousBalance: "运行前余额",
   currentBalance: "当前余额",
   initialPoints: "初始积分",
@@ -357,6 +358,9 @@ const FIELDS = {
   Browser: "浏览器端",
   App: "应用端",
   isRealEdge: "真实 Edge",
+  Code: "退出码",
+  Signal: "信号",
+  "Active workers": "活动子进程",
   headless: "无头模式",
   clicks: "点击方式",
   proxy: "代理",
@@ -986,6 +990,7 @@ Object.assign(FIELDS, {
   ["Punchcard child", "打卡子任务"],
   ["step incomplete", "子步骤未完成"],
   ["Started solving \"More Promotions\" items", "开始处理「更多促销」条目"],
+  ["No eligible pending \"More Promotions\" items in the current data", "当前数据中没有符合条件的待处理「更多促销」项目"],
   ["More promotions: {rest}", "更多促销：{rest}"],
   ["unsupported promotion type", "不支持的促销类型"],
   ["Microsoft bot-score warning detected", "检测到微软机器人评分警告"],

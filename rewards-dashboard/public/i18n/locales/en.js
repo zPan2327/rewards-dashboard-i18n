@@ -734,6 +734,8 @@ export default {
   "activity.cause.offerNotConfirmed": "Completion not confirmed",
   "activity.cause.claimNotConfirmed": "Claim not confirmed",
   "activity.cause.claimableBonusUnknown": "Claimable bonus unknown",
+  "activity.cause.appDataUnavailable": "App data unavailable",
+  "activity.cause.appTokenUnavailable": "App access token unavailable",
   "activity.cause.offerProgressUnchanged": "No progress detected",
   "activity.cause.switchUnavailable": "Couldn't confirm",
   "activity.cause.desktopTokenUnavailable": "Couldn't confirm",
@@ -842,9 +844,10 @@ export default {
   "activity.mobileSearches": "Mobile searches",
   "activity.app": "App",
   "activity.availableAtStart": "Available at start of run",
-  "activity.appPromotions": "App Promotions",
-  "activity.appPointsAvailable": "{points} pts available in the mobile app",
+  "activity.appPromotions": "App points available",
+  "activity.appPointsAvailable": "{points} pts earnable in the mobile app",
   "activity.notCollected": "Not collected",
+  "activity.availableToEarn": "Available to earn",
   "activity.unattributedWhy": "Gained, but the script did not tie these to an activity (for example punch card steps)",
   "activity.unattributedWhyEstimate": "Gained, but the script did not tie these to an activity; about {points} lines up with the unreported activities above (balance change)",
   "activity.unattributed": "Unattributed",
@@ -964,6 +967,7 @@ export default {
   "activity.name.punchcardChild": "Punchcard child",
   "activity.name.punchcardData": "Punch card data",
   "activity.name.appData": "App data",
+  "activity.name.appRewards": "App Rewards",
 
 
   // ── 中英标点差异 ───────────────────────────────

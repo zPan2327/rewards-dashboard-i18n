@@ -259,3 +259,13 @@ test("网络错误前缀与摘要原因片段", async () => {
   assert.ok(summary.includes("移动端搜索配额：配额不可用"), summary);
   assert.ok(summary.includes("奖励积分领取：可领取奖励未知"), summary);
 });
+
+test("机器人转义的字面 \\n 在展示层还原为真实换行", async () => {
+  const { restoreLogNewlines } = await import("../public/views/logs.js");
+  assert.equal(
+    restoreLogNewlines("奖励运行｜12-05 16:09\\n4/4 账户｜共 +6 分\\nzpan2327@gmail.com +6"),
+    "奖励运行｜12-05 16:09\n4/4 账户｜共 +6 分\nzpan2327@gmail.com +6",
+  );
+  // 已经是真实换行的正文不要被二次处理
+  assert.equal(restoreLogNewlines("第一行\n第二行"), "第一行\n第二行");
+});

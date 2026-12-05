@@ -20,6 +20,12 @@ let follow = true;
 let lastHtml = "";
 let hasRemovedHistory = false;
 
+// 机器人侧的 sanitizeLogMessage 会把真实换行转成字面 `\n`，以保证一条日志一行；
+// 通知推送已经还原，仪表盘这里只在展示/下载时还原，搜索和解析仍用原始正文。
+export function restoreLogNewlines(message) {
+  return String(message ?? "").replace(/\\n/g, "\n");
+}
+
 const matches = (e) => {
   // 机器人侧的中文摘要（ACCOUNT-END-摘要 等）是数据层固定的中文；英文界面下
   // 隐藏它，避免英文界面里冒出中文。英文对照行（ACCOUNT-END / RUN-END）仍在。
@@ -52,8 +58,10 @@ function lineHtml(e) {
     : "";
   // 正文同理：显示译文，英文原文留在悬停提示里（命中字典时才有提示）
   const rawMessage = e.message || e.raw || "";
-  const message = logMessage(rawMessage);
-  const msgTitle = message !== rawMessage ? ` title="${U.escapeAttr(rawMessage)}"` : "";
+  // 先翻译再还原换行，避免把译文里可能出现的 `\n` 当原文处理。
+  const translated = logMessage(rawMessage);
+  const message = restoreLogNewlines(translated);
+  const msgTitle = translated !== rawMessage ? ` title="${U.escapeAttr(rawMessage)}"` : "";
   return `<div class="log-line log-line--${U.escapeAttr(e.level)}" data-server-id="${U.escapeAttr(e.serverId || "")}">
         <span class="log-time">${U.escapeHtml(time)}</span>
         <span class="log-server${hasRemovedHistory ? "" : " multi-server-only"}">${U.escapeHtml(e.serverName || e.serverId)}</span>
@@ -166,7 +174,10 @@ function addEntry(entry, live) {
 }
 
 function download() {
-  const text = entries.filter(matches).map((e) => `[${e.serverName || e.serverId}] ${e.raw || e.message || ""}`).join("\n");
+  const text = entries
+    .filter(matches)
+    .map((e) => `[${e.serverName || e.serverId}] ${restoreLogNewlines(e.raw || e.message || "")}`)
+    .join("\n");
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
   const a = document.createElement("a");
   a.href = url;

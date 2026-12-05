@@ -735,6 +735,8 @@ export default {
   "activity.cause.offerNotConfirmed": "完成状态未确认",
   "activity.cause.claimNotConfirmed": "领取未确认",
   "activity.cause.claimableBonusUnknown": "可领取奖励未知",
+  "activity.cause.appDataUnavailable": "应用数据不可用",
+  "activity.cause.appTokenUnavailable": "应用访问令牌不可用",
   "activity.cause.offerProgressUnchanged": "未检测到进度",
   "activity.cause.switchUnavailable": "无法确认",
   "activity.cause.desktopTokenUnavailable": "无法确认",
@@ -843,9 +845,10 @@ export default {
   "activity.mobileSearches": "移动搜索",
   "activity.app": "App",
   "activity.availableAtStart": "运行开始时可用",
-  "activity.appPromotions": "App 促销",
+  "activity.appPromotions": "App 可赚积分",
   "activity.appPointsAvailable": "移动 App 中可赚 {points} 分",
   "activity.notCollected": "未收取",
+  "activity.availableToEarn": "可赚取",
   "activity.unattributedWhy": "有积分入账，但脚本未能归到具体活动（例如打卡步骤）",
   "activity.unattributedWhyEstimate": "有积分入账，但脚本未能归到具体活动；其中约 {points} 分与上方未上报的活动吻合（按余额变化）",
   "activity.unattributed": "未归属",
@@ -965,6 +968,7 @@ export default {
   "activity.name.punchcardChild": "打卡子项",
   "activity.name.punchcardData": "打卡数据",
   "activity.name.appData": "应用数据",
+  "activity.name.appRewards": "应用奖励",
 
 
   // ── 中英标点差异 ───────────────────────────────
