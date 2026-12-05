@@ -45,18 +45,22 @@ function saveExpandMode(mode) {
   }
 }
 
-/** 把当前模式套用到三张展开表上（accounts / 活动详情 / 活动明细行）。 */
+/**
+ * 把当前模式套用到三张展开表上：
+ *   collapsed —— 全收起
+ *   activity  —— 只打开「活动状态」卡片（含子卡片），不展开上方的配置/运行历史
+ *   all       —— 账号详情 + 活动卡片 + 子卡片全部展开
+ */
 function applyExpandMode(mode, list) {
   expandedActivity.clear();
   expandedAccounts.clear();
   expandedFeatures.clear();
   if (mode === "collapsed") return;
-  for (const account of list) {
-    expandedAccounts.add(account.key);
-    expandedFeatures.add(account.key);
-  }
-  // "全部展开"再打开每个活动分组行；"*" 由 renderActivity 的通配处理
-  if (mode === "all") expandedActivity.add("*");
+  // 活动卡片挂在二级行里，与配置块互不影响：只填 features 就能单独展开
+  for (const account of list) expandedFeatures.add(account.key);
+  // 两种展开模式都连子卡片一起打开；"*" 由 renderActivity 的通配处理
+  expandedActivity.add("*");
+  if (mode === "all") for (const account of list) expandedAccounts.add(account.key);
 }
 const selectedActivityDay = new Map(); // lower-cased email -> chosen Rewards day
 let groups = [];
