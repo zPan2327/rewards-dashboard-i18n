@@ -5,6 +5,8 @@
 [![Release](https://img.shields.io/github/v/release/zPan2327/rewards-dashboard-i18n?include_prereleases&sort=semver)](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
+如果这个项目对你有用，欢迎点个 **Star** ⭐，这是继续维护的最大动力。
+
 [`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard) 的**简体中文 / 多语言（i18n）分支**，当前基线为上游 **v2.2.0**。
 
 在原版基础上加入了一套完整、可长期跟随上游更新的国际化方案：
