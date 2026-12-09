@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test \"test/*.test.js\"",
-    "i18n:check": "node tools/i18n-check.mjs"
+    "i18n:check": "node tools/i18n-check.mjs",
+    "i18n:shadow": "node tools/i18n-shadow-check.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

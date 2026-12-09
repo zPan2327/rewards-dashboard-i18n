@@ -18,7 +18,7 @@
 - **日志正文、标题、进程退出原因、连接测试结果、诊断错误**都中文化：展示层字典按短语模板 + 字段名 + 枚举值渲染，数据层保留英文原文，可直接复制到 issue 排查；双语契约严格——English 不出中文、简体中文不出英文整句；详见 [docs/i18n.md](./docs/i18n.md)；
 - **从机器人源码建翻译库**：`botPhrases.js` 收录 455 条日志模板与 560+ 条错误串，`glossary.js` 统一词表消除同词异译；源码覆盖率 **日志 95% / 错误 98%**，未命中一律原样回退；
 - 界面文案全部抽成**独立的语言资源 + 稳定的 translation key**，业务代码里不再硬编码任何一种语言；缺译自动回退英文，绝不会出现 `undefined` 或空白；
-- 内置**三个自检工具**：`i18n-check`（字典与占位符）、`bot-i18n-check`（机器人源码覆盖）、`i18n-audit`（三层审计 + 同词异译），同步上游后一眼看出差异；
+- 内置**四个自检工具**：`i18n-check`（字典与占位符）、`bot-i18n-check`（机器人源码覆盖）、`i18n-audit`（三层审计 + 同词异译）、`i18n-shadow-check`（兜底模板是否吞掉专用译文），同步上游后一眼看出差异；
 - **另外独立维护了一处 `lib/parser.js` 的中文日志解析补丁**，让总览页能正确解析中文日志（与本仓库的 i18n 无关）：见 [docs/parser-zh.md](./docs/parser-zh.md)。
 
 上游 v2.2.0 的全部功能（多服务器连接、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览、移动端布局）均已保留，除语言相关与上述解析补丁外，不改接口、鉴权与数据结构。
@@ -206,7 +206,8 @@ rewards-dashboard/
 └── tools/
     ├── i18n-check.mjs        字典与占位符自检
     ├── bot-i18n-check.mjs    机器人源码文案覆盖检查
-    └── i18n-audit.mjs        三层审计 + 同词异译
+    ├── i18n-audit.mjs        三层审计 + 同词异译
+    └── i18n-shadow-check.mjs 命中顺序自检（兜底模板遮蔽）
 ```
 
 - 查找顺序：**当前语言 → 英文 → key 本身**，漏翻时显示英文，不会出现空值；
@@ -221,6 +222,7 @@ cd rewards-dashboard
 node tools/i18n-check.mjs          # 字典 / 占位符
 node tools/bot-i18n-check.mjs      # 机器人源码覆盖
 node tools/i18n-audit.mjs          # 三层审计（可加 --strict 接 CI）
+node tools/i18n-shadow-check.mjs   # 命中顺序（可加 --strict 接 CI）
 ```
 
 `i18n-check` 报告缺译、未知 key、占位符不一致、无用 key 等；
