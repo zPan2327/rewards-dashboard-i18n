@@ -101,7 +101,7 @@ async function runAccount(account) {
   try {
     await context.api.forServer(account.serverId).control("start", { accountIndex: account.index });
     context.toast(
-      `Started ACCOUNT_${account.index} only (${account.email}).`,
+      t("accounts.onlyStarted", { index: account.index, email: account.email }),
       "success",
     );
     context.invalidate();
@@ -141,7 +141,7 @@ async function runSelectedAccounts() {
   const targets = groups.filter((group) => configured.some((a) =>
     a.serverId === group.server.id && selectedForBatch.has(a.key)));
   if (!targets.length) return;
-  if (targets.length > 1 && !window.confirm(`Start selected accounts on these servers?\n\n${targets.map((g) => g.server.name).join("\n")}`)) return;
+  if (targets.length > 1 && !window.confirm(t("accounts.batchConfirm", { servers: targets.map((g) => g.server.name).join("\n") }))) return;
 
   batchRunning = true;
   render(rootEl);
@@ -152,7 +152,7 @@ async function runSelectedAccounts() {
       return context.api.forServer(group.server.id).control("start", excludedAccountIndexes.length ? { excludedAccountIndexes } : {});
     }));
     const failures = results.flatMap((result, index) => result.status === "rejected" ? [`${targets[index].server.name}: ${result.reason.message}`] : []);
-    context.toast(failures.length ? `Some runs failed: ${failures.join(" · ")}` : `Started selected accounts on ${targets.length} server(s).`, failures.length ? "error" : "success");
+    context.toast(failures.length ? t("accounts.batchFailed", { failures: failures.join(" · ") }) : t("accounts.batchStarted", { count: targets.length }), failures.length ? "error" : "success");
     context.invalidate();
     await context.refresh();
   } catch (error) {

@@ -209,6 +209,10 @@ export default {
   "accounts.source.appReward": "应用奖励",
   "accounts.source.punchcard": "打卡任务",
   "accounts.source.searchOnBing": "搜索活动",
+  "accounts.onlyStarted": "已仅启动 ACCOUNT_{index}（{email}）。",
+  "accounts.batchConfirm": "在这些服务器上启动所选账号？\n\n{servers}",
+  "accounts.batchStarted": "已在 {count} 台服务器上启动所选账号。",
+  "accounts.batchFailed": "部分运行失败：{failures}",
   "accounts.batch.title": "批量运行",
   "accounts.batch.selectAll": "全选",
   "accounts.batch.selectedCount": "已选 {selected}/{total}",
@@ -374,6 +378,7 @@ export default {
   "runs.empty": "暂无运行记录。",
   "runs.exitsHeading": "进程退出记录",
   "runs.exitsSub": "控制 API 启动的每次运行实际如何结束",
+  "runs.scriptReported": "脚本返回：{outcome}",
   "runs.exitsEmpty": "控制 API 尚未记录任何运行。由它自行启动的运行（手动或按定时任务）会显示在这里。",
 
   // ── 定时任务 ────────────────────────────────────────────────────────────
@@ -869,6 +874,11 @@ export default {
   "activity.needsAttention": "需要关注 · {count} 项",
   "activity.pendingCount": "{count} 项待处理",
   "activity.basicView": "基础视图 · v4",
+  "activity.migration.pendingChip": "下次运行后显示",
+  "activity.migration.partialChip": "首次完整 v5 运行后完成迁移",
+  "activity.migration.v4Body": "v4 只显示按来源的积分、搜索拆分与可用积分；v5 增加了每个任务的状态、连续天数等。",
+  "activity.migration.v5Title": "该账号首次完整 v5 运行后才会显示任务明细。",
+  "activity.migration.v5Body": "v5 之前的运行没有这张表所需的数据，所以暂时没有可显示的内容。",
   "activity.basicViewNote": "该账号下次运行后才会显示完整视图。",
 
 

@@ -212,6 +212,10 @@ export default {
   "accounts.source.appReward": "App reward",
   "accounts.source.punchcard": "Punchcard",
   "accounts.source.searchOnBing": "Search activity",
+  "accounts.onlyStarted": "Started ACCOUNT_{index} only ({email}).",
+  "accounts.batchConfirm": "Start the selected accounts on these servers?\n\n{servers}",
+  "accounts.batchStarted": "Started the selected accounts on {count} server(s).",
+  "accounts.batchFailed": "Some runs failed: {failures}",
   "accounts.batch.title": "Batch run",
   "accounts.batch.selectAll": "Select all",
   "accounts.batch.selectedCount": "{selected}/{total} selected",
@@ -371,6 +375,7 @@ export default {
   "runs.empty": "No runs recorded yet.",
   "runs.exitsHeading": "Process exits",
   "runs.exitsSub": "How each run the control API launched actually ended",
+  "runs.scriptReported": "Script reported: {outcome}",
   "runs.exitsEmpty": "The control API hasn’t recorded any runs yet. Runs it launches itself (manually or on a schedule) show up here.",
 
   // ── Schedule ────────────────────────────────────────────────────────────
@@ -868,6 +873,11 @@ export default {
   "activity.needsAttention": "Needs attention · {count}",
   "activity.pendingCount": "{count} pending",
   "activity.basicView": "Basic view · v4",
+  "activity.migration.pendingChip": "Appears after the next run",
+  "activity.migration.partialChip": "Migration completes on the first full v5 run",
+  "activity.migration.v4Body": "On v4 it shows points per source, the search split and points available. v5 adds per-activity status, streaks and more.",
+  "activity.migration.v5Title": "Activity details will appear after this account's first full v5 run.",
+  "activity.migration.v5Body": "Runs from before v5 don't include the data this table uses, so there is nothing to show yet.",
   "activity.basicViewNote": "The basic view appears after this account's next run.",
 
 

@@ -29,6 +29,12 @@
 - **总览页账号错误原因中文化**：卡片上的 `lastError` 直接取自运行摘要（英文原文），此前未过翻译层，
   `Worker exited before reporting account results` 这类字符串会原样显示。现在渲染前经过
   `localizeRuntimeError`（含 120 字截断），标题栏悬停提示同样处理。
+- **其余绕过翻译层的展示位**：连接页的 `lastError`、运行页的「脚本返回：…」提示、
+  账号页的启动提示/批量确认/批量结果、活动表的 v4 迁移提示，此前要么直出英文、要么硬编码英文，
+  现在全部走字典（新增 `accounts.*` 与 `activity.migration.*` 六条键）。
+- **字典命中顺序修正**：`Skip {s}: {rest}` / `Skipping {s}: {rest}` / `Skipping activation: {rest}`
+  这类兜底模板原先排在具体原因之前，会把「跳过 XX：具体原因」整条吞掉，
+  导致 20 多条专用译文永远命中不到。现移到列表末尾，并清掉 11 条重复或已被前序规则覆盖的条目。
 - **分段字段补齐**：`confirmed / unconfirmed / reported / round / waitMs / hops / offers` 等
   计数字段名不再原样显示。
 

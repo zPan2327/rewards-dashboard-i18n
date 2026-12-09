@@ -418,8 +418,8 @@ export function verdictChip(day) {
 /** Amber chip for an account that has no v5 activity data yet. */
 export function migrationChip(major) {
   return major === 4
-    ? stateChip("pending", "Appears after the next run", "ph-hourglass-medium", "")
-    : stateChip("partial", "Migration completes on the first full v5 run", "ph-hourglass-medium", "");
+    ? stateChip("pending", t("activity.migration.pendingChip"), "ph-hourglass-medium", "")
+    : stateChip("partial", t("activity.migration.partialChip"), "ph-hourglass-medium", "");
 }
 
 /** Red chip when the latest run did not (fully) run the account. */
@@ -443,13 +443,13 @@ export function renderMigration(major) {
       "info",
       "ph-info",
       t("activity.basicViewNote"),
-      "On v4 it shows points per source, the search split and points available. v5 adds per-activity status, streaks and more.",
+      t("activity.migration.v4Body"),
     );
   return notice(
     "warn",
     "ph-hourglass-medium",
-    "Activity details will appear after this account\u2019s first full v5 run.",
-    "Runs from before v5 don\u2019t include the data this table uses, so there is nothing to show yet.",
+    t("activity.migration.v5Title"),
+    t("activity.migration.v5Body"),
   );
 }
 

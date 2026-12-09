@@ -1,5 +1,6 @@
 import * as U from "../util.js";
 import { hasKey, t } from "../i18n/index.js";
+import { localizeRuntimeError } from "../i18n/runtimeErrors.js";
 
 let rootEl;
 let context;
@@ -103,7 +104,7 @@ function render() {
                 <h3>${U.escapeHtml(connection.name)}</h3>
                 <span class="pill ${connection.status === "connected" ? "pill-success" : connection.status === "disabled" ? "pill-idle" : "pill-warn"}">${U.escapeHtml(hasKey(`connections.status.${connection.status}`) ? t(`connections.status.${connection.status}`) : connection.status)}</span>
               </div>
-              <span class="connection-meta">${U.escapeHtml(connection.apiUrl)} · ${connection.checkedAt ? U.escapeHtml(t("connections.checkedAt", { time: U.fmtDateTime(connection.checkedAt) })) : U.escapeHtml(t("connections.notChecked"))}${connection.lastError ? ` · ${U.escapeHtml(connection.lastError)}` : ""}</span>
+              <span class="connection-meta">${U.escapeHtml(connection.apiUrl)} · ${connection.checkedAt ? U.escapeHtml(t("connections.checkedAt", { time: U.fmtDateTime(connection.checkedAt) })) : U.escapeHtml(t("connections.notChecked"))}${connection.lastError ? ` · ${U.escapeHtml(localizeRuntimeError(connection.lastError))}` : ""}</span>
             </div>
             <div class="connection-actions">
               <button type="button" class="btn btn-small" data-action="edit" data-id="${U.escapeAttr(connection.id)}">${U.escapeHtml(t("connections.edit"))}</button>
