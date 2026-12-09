@@ -4,6 +4,39 @@
 
 ---
 
+## v2.2.0-i18n.12 — 2026-12-10
+
+配套脚本 [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) `5.0.0-ch.9` / `5.0.0-ch.10`。
+
+### 修复（按用户实测日志补齐残留英文）
+
+- **登录状态枚举补全**：此前只收录了 12 个状态，实机日志里 `RECOVERY_EMAIL_INPUT`、
+  `EMAIL_VERIFICATION_INPUT`、`OTP_CODE_ENTRY`、`2FA_TOTP`、`PASSWORDLESS_SEND_CODE`、
+  `PAGE_TRANSITION`、`CHROMEWEBDATA_ERROR` 等仍原样冒英文。现在按 `LoginState` 全集补齐，
+  `当前状态：`、`处理状态：`、`状态流转：A → B` 三处都命中；`{state}` 占位符也支持
+  `2FA_TOTP` 这类以数字开头的枚举。
+- **日志正文补 120 余条模板**：登录失败分支（备用邮箱不匹配、验证码页反复出现、空 alert 容器、
+  TOTP 页判定）、浏览器与会话（标签页崩溃、Chromium 关闭超时、检查点/ Cookie 同步失败）、
+  打卡任务、搜索与取词、图片搜索、Edge 浏览、RSC / flight 解析失败、`Skipping <offerId>: …` 系列。
+- **错误串补 30 余条**：备用邮箱/验证码/验证器输入框缺失、`Too many redirects`、
+  `Rewards dashboard did not render …`、环境变量覆盖、`{env} expects a boolean`、
+  `Ghostclick timed out` 等；并新增 Playwright 常见报错的汉化
+  （`Element is not an <input> …`、`locator.* / page.* Timeout 30000ms exceeded.`、
+  `net::ERR_TUNNEL_CONNECTION_FAILED` 等网络错误）。
+- **日志标题补 42 个**：`ACCOUNT-DELAY`、`ACTIVITY-SUMMARY`、`EARN-SNAPSHOT`、`QUERY-CLUSTER`、
+  `SEARCH-ON-BING-*`、`VISUAL-SEARCH-BCID` 等此前没有中文标签，日志页左侧一列会显示原始大写标签。
+- **同词异译清零**：`glossary` 审计从 11 处冲突降到 0；「账户 / 账号」统一为**账号**。
+- **分段字段补齐**：`confirmed / unconfirmed / reported / round / waitMs / hops / offers` 等
+  计数字段名不再原样显示。
+
+### 验证
+
+- `npm test` 25/25（新增 2 条：状态枚举全集、实机残留英文回归）、`npm run i18n:check` 通过、`tools/i18n-audit.mjs` 同词异译 0
+- `tools/bot-i18n-check.mjs --src <bot>`：**日志 95% / 错误 98%**（基线 ch.9 源码，剩余未命中项
+  多为源码模板被截断的抽取伪影，如 `${…}` 片段与已中文化的字符串）
+
+---
+
 ## v2.2.0-i18n.11 — 2026-12-05
 
 配套脚本 [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) `5.0.0-ch.6`。

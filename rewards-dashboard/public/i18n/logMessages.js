@@ -43,7 +43,7 @@ const PHRASES = [
   ["Starting account: {s}", "开始处理账号：{s}"],
   ["Finished account: {s}", "账号处理结束：{s}"],
   ["Completed all accounts", "所有账号处理完成"],
-  ["Account balance observed", "账户余额"],
+  ["Account balance observed", "账号余额"],
   ["Account information observed", "账号信息"],
 
   // ── 登录 ───────────────────────────────────────────────────────
@@ -224,6 +224,18 @@ const STATES = {
   LOGGED_IN: "已登录",
   ACCOUNT_LOCKED: "账号被锁定",
   ERROR: "异常",
+  // LoginStateDetector 的完整状态枚举（此前只覆盖了一半，实测日志里
+  // RECOVERY_EMAIL_INPUT / OTP_CODE_ENTRY / 2FA_TOTP 仍原样冒英文）
+  EMAIL_VERIFICATION_INPUT: "邮箱验证码输入",
+  RECOVERY_EMAIL_INPUT: "备用邮箱输入",
+  PASSKEY_VIDEO: "Passkey 演示",
+  ERROR_ALERT: "错误提示",
+  "2FA_TOTP": "验证器验证码",
+  PASSWORDLESS_SEND_CODE: "免密登录发送验证码",
+  OTP_CODE_ENTRY: "验证码输入",
+  PAGE_TRANSITION: "页面跳转中",
+  UNKNOWN: "未知状态",
+  CHROMEWEBDATA_ERROR: "页面加载错误",
 };
 
 /** 状态/结果类枚举值（`status=partial`、`points earned: unverified`）。 */
@@ -411,7 +423,8 @@ function compile(pattern) {
       i += 2;
     } else if (pattern.startsWith("{state}", i)) {
       slots.push("state");
-      source += "([A-Z][A-Z0-9_]*)";
+      // 状态枚举里既有 2FA_TOTP 这种以数字开头的，也有 UNKNOWN 这种纯字母的
+      source += "([A-Z0-9][A-Z0-9_]*)";
       i += 6;
     } else if (pattern.startsWith("{rest}", i)) {
       slots.push("rest");
@@ -945,10 +958,10 @@ Object.assign(FIELDS, {
   ["No config.json found - generated from built-in defaults at {s}", "未找到 config.json，已按内置默认值生成于 {s}"],
   ["config.json updated via API (PATCH); applies on the next run.", "config.json 已通过 API 更新（PATCH），下次运行生效"],
   ["No saved browser session found; login may be required", "未找到已保存的浏览器会话，可能需要登录"],
-  ["Starting account: {rest}", "开始处理账户：{rest}"],
+  ["Starting account: {rest}", "开始处理账号：{rest}"],
   ["Desktop browser started | {rest}", "桌面浏览器已启动 | {rest}"],
   ["Mobile browser started | {rest}", "移动端浏览器已启动 | {rest}"],
-  ["Waiting {n} seconds before starting the next account ({s})", "等待 {n} 秒后开始下一个账户（{s}）"],
+  ["Waiting {n} seconds before starting the next account ({s})", "等待 {n} 秒后开始下一个账号（{s}）"],
 
   // 运行生命周期
   ["Run started (pid {n}).", "运行已启动（进程号 {n}）"],
@@ -960,7 +973,7 @@ Object.assign(FIELDS, {
   ["An error occurred: Run cancelled", "发生错误：运行已取消"],
   ["Fatal error: Run cancelled", "严重错误：运行已取消"],
   ["Failed to save session: {rest}", "保存会话失败：{rest}"],
-  ["Completed all accounts", "全部账户已处理完毕"],
+  ["Completed all accounts", "全部账号已处理完毕"],
 
   // 登录
   ["Unknown state at {rest}, waiting", "在 {rest} 遇到未知状态，等待中"],
@@ -1043,7 +1056,7 @@ Object.assign(FIELDS, {
   pointsGained: "获得积分",
   runtimeMinutes: "耗时分钟",
   durationSeconds: "用时秒",
-  accountsProcessed: "已处理账户数",
+  accountsProcessed: "已处理账号数",
   lockedOrDisabled: "已锁定或禁用",
   remainingSteps: "剩余步骤",
   waitMs: "等待毫秒",
@@ -1224,3 +1237,64 @@ for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });
 for (const [en, zh] of Object.entries(SHARED_VOCAB)) {
   if (SEGMENTS[en] == null) SEGMENTS[en] = zh;
 }
+
+// ── ch.10：`|` 分段与字段名补齐（实测日志里这些片段仍是英文） ──────────
+Object.assign(FIELDS, {
+  reported: "已上报",
+  read: "阅读次数",
+  hops: "跳转",
+  offers: "任务数",
+  waitMs: "等待毫秒",
+  attempts: "尝试次数",
+  fallbackMinutes: "默认间隔（分钟）",
+  candidatesRemaining: "剩余候选",
+  skippedSeen: "已见跳过",
+  received: "收到",
+  queued: "入队",
+  topic: "主题",
+  main: "主进程",
+  bcid: "图片搜索编号",
+  seed: "种子",
+  origin: "来源",
+  input: "输入",
+});
+
+Object.assign(SEGMENTS, {
+  // 连续天数名称（日志里以 `<名称> completed today` 形式出现）
+  "Edge Browsing Streak": "Edge 浏览连续天数",
+  "Visual Search Streak": "图片搜索连续天数",
+  "Browsing Streak on Edge": "Edge 浏览连续天数",
+  // 登录方式 / 账号平台
+  Email: "邮箱",
+  Password: "密码",
+  Mobile: "移动端",
+  Desktop: "桌面端",
+  "trying another article": "改用另一篇文章重试",
+  "trying the app API": "改用应用接口重试",
+  "no confirmed progress": "未确认进度",
+});
+
+// ch.10：活动汇总行的计数字段
+Object.assign(FIELDS, {
+  confirmed: "已确认",
+  unconfirmed: "未确认",
+  skipped: "已跳过",
+  failed: "失败",
+  round: "轮次",
+});
+
+// ch.10：搜索重试尾句与任务来源名称
+PHRASES.push(
+  ["retrying in {n}ms", "将在 {n} 毫秒后重试"],
+  ["ignored: {rest}", "已忽略：{rest}"],
+);
+Object.assign(SEGMENTS, {
+  "Daily Set": "每日任务",
+  "More Promotions": "更多推广任务",
+  "App Promotions": "应用推广任务",
+  "Read to Earn": "阅读赚积分",
+  password: "密码",
+  email: "邮箱",
+});
+COMPILED.length = 0;
+for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });

@@ -27,7 +27,7 @@ test("结构化正文：短语与字段名中文化，值保持原样", async ()
       "Account balance observed | currentBalance=18457 | initialPoints=18457",
       "zh-CN",
     ),
-    "账户余额 | 当前余额=18457 | 初始积分=18457",
+    "账号余额 | 当前余额=18457 | 初始积分=18457",
   );
 });
 
@@ -200,7 +200,7 @@ test("阅读赚积分 / 搜索配额 / 打卡子任务等新模板", async () =>
     ["Stopping run (SIGTERM)…", "正在停止运行"],
     ["SIGTERM received; closing sessions and flushing output", "正在关闭会话"],
     ["Unknown state at account.live.com/interrupt/passkey/enroll, waiting", "遇到未知状态"],
-    ["Waiting 142.9 seconds before starting the next account (a@b.com)", "等待 142.9 秒后开始下一个账户"],
+    ["Waiting 142.9 seconds before starting the next account (a@b.com)", "等待 142.9 秒后开始下一个账号"],
     ["Microsoft bot-score warning detected", "检测到微软机器人评分警告"],
   ];
   for (const [raw, want] of samples) {
@@ -268,4 +268,33 @@ test("机器人转义的字面 \\n 在展示层还原为真实换行", async () 
   );
   // 已经是真实换行的正文不要被二次处理
   assert.equal(restoreLogNewlines("第一行\n第二行"), "第一行\n第二行");
+});
+
+test("登录状态枚举全集都有中文（含 2FA_TOTP 这类数字开头）", async () => {
+  const { translateLogMessage } = await load();
+  const samples = [
+    ["Current state: RECOVERY_EMAIL_INPUT", "当前状态：备用邮箱输入"],
+    ["State transition: PASSWORD_INPUT → 2FA_TOTP", "状态流转：密码输入 → 验证器验证码"],
+    ["OTP_CODE_ENTRY | 页面=login.live.com/ppsecure/post.srf", "验证码输入 | 页面="],
+    ["EMAIL_VERIFICATION_INPUT | 页面=x", "邮箱验证码输入 | 页面="],
+  ];
+  for (const [raw, want] of samples) {
+    const out = translateLogMessage(raw, "zh-CN");
+    assert.ok(out.includes(want), `${raw} => ${out}`);
+    assert.ok(!/[A-Z]{3,}_[A-Z_]+/.test(out), `仍有状态枚举未翻译：${out}`);
+  }
+});
+
+test("实机日志残留英文：跳过原因 / 调度 / 浏览器关闭超时", async () => {
+  const { translateLogMessage } = await load();
+  const samples = [
+    ["Skipping ENWW000123: no live hash for the activation offer", "跳过 ENWW000123"],
+    ["Scheduling disabled - cleared any previously installed crontab.", "定时任务已禁用"],
+    ["Chromium close timed out after 10s; continuing", "继续执行"],
+    ["Dashboard data fetch failed; retrying | round=1/3 | message=x", "获取面板数据失败"],
+  ];
+  for (const [raw, want] of samples) {
+    const out = translateLogMessage(raw, "zh-CN");
+    assert.ok(out.includes(want), `${raw} => ${out}`);
+  }
 });
