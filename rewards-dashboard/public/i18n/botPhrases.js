@@ -187,10 +187,10 @@ export const LOG_PHRASES = [
 
   // ── 运行 / 进程 / 会话 ──────────────────────────────────────
   ["Primary process started", "主进程已启动"],
-  ["Worker spawned", "子进程已启动"],
-  ["Worker {n} received {n} accounts.", "子进程 {n} 收到 {n} 个账号"],
-  ["Worker {n} disconnected", "子进程 {n} 已断开连接"],
-  ["Worker {n} exit", "子进程 {n} 退出"],
+  ["Worker spawned", "工作进程已启动"],
+  ["Worker {n} received {n} accounts.", "工作进程 {n} 收到 {n} 个账号"],
+  ["Worker {n} disconnected", "工作进程 {n} 已断开连接"],
+  ["Worker {n} exit", "工作进程 {n} 退出"],
   ["Shutdown encountered an error, but process exiting.", "关闭时出错，但进程正在退出"],
   ["Creating login sessions", "正在创建登录会话"],
   ["Could not refresh the", "无法刷新"],

@@ -1,6 +1,7 @@
 import * as U from "../util.js";
 import { t, tp } from "../i18n/index.js";
 import { localizeCronDescription } from "../i18n/cronText.js";
+import { localizeRuntimeError } from "../i18n/runtimeErrors.js";
 import { cached } from "../api.js";
 import { accountTotals, combineAccounts, loadServers } from "../serverViews.js";
 // Import BOTH chart builders
@@ -21,6 +22,17 @@ const VIEW_STORAGE_KEY = "rewards_dashboard_view_mode";
 let viewMode = localStorage.getItem(VIEW_STORAGE_KEY) || "accum"; // Load stored view or default to 'accum'
 
 const launching = new Set();
+
+/**
+ * 账号错误原因来自运行摘要（英文原文），总览卡片直接展示会冒英文。
+ * 展示前过一遍运行时错误翻译，再按 120 字截断。
+ */
+function lastErrorText(account) {
+  const raw = account?.lastError;
+  if (!raw) return "";
+  const text = localizeRuntimeError(raw);
+  return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+}
 
 const NUMERIC = /^[+\-\u2013]?[\d,.]*$/;
 
@@ -374,11 +386,7 @@ function renderAccountRows(root) {
                     </div>
                     <div class="hero-acc-sub">${sub}</div>
                     ${displayStatus === "error" && a.lastError
-                      ? `<div class="hero-acc-error">${U.escapeHtml(
-                          a.lastError.length > 120
-                            ? `${a.lastError.slice(0, 119)}…`
-                            : a.lastError
-                        )}</div>`
+                      ? `<div class="hero-acc-error">${U.escapeHtml(lastErrorText(a))}</div>`
                       : ""}
                 </div>
                 <div class="hero-acc-actions">

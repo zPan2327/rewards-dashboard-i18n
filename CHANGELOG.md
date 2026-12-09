@@ -26,6 +26,9 @@
 - **日志标题补 42 个**：`ACCOUNT-DELAY`、`ACTIVITY-SUMMARY`、`EARN-SNAPSHOT`、`QUERY-CLUSTER`、
   `SEARCH-ON-BING-*`、`VISUAL-SEARCH-BCID` 等此前没有中文标签，日志页左侧一列会显示原始大写标签。
 - **同词异译清零**：`glossary` 审计从 11 处冲突降到 0；「账户 / 账号」统一为**账号**。
+- **总览页账号错误原因中文化**：卡片上的 `lastError` 直接取自运行摘要（英文原文），此前未过翻译层，
+  `Worker exited before reporting account results` 这类字符串会原样显示。现在渲染前经过
+  `localizeRuntimeError`（含 120 字截断），标题栏悬停提示同样处理。
 - **分段字段补齐**：`confirmed / unconfirmed / reported / round / waitMs / hops / offers` 等
   计数字段名不再原样显示。
 

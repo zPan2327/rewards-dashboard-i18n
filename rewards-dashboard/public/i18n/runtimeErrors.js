@@ -60,7 +60,7 @@ const EXACT = {
   "Sign-in was cancelled": "登录已取消",
 
   // 运行 / 进程
-  "Worker exited before reporting account results": "子进程在返回账号结果前退出",
+  "Worker exited before reporting account results": "工作进程在返回账号结果前退出",
   "Microsoft bot-score warning detected": "检测到微软机器人评分警告",
   "Run cancelled": "运行已取消",
   "Run cancelled before final account verification": "运行在最终账号验证前被取消",

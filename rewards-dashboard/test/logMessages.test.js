@@ -298,3 +298,15 @@ test("实机日志残留英文：跳过原因 / 调度 / 浏览器关闭超时",
     assert.ok(out.includes(want), `${raw} => ${out}`);
   }
 });
+
+test("账号错误原因（运行摘要里的英文）在展示层翻译", async () => {
+  const { localizeRuntimeError } = await import("../public/i18n/runtimeErrors.js");
+  assert.equal(
+    localizeRuntimeError("Worker exited before reporting account results", "zh-CN"),
+    "工作进程在返回账号结果前退出",
+  );
+  assert.equal(
+    localizeRuntimeError("Worker exited before reporting account results", "en"),
+    "Worker exited before reporting account results",
+  );
+});

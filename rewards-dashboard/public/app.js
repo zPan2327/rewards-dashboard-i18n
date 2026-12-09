@@ -28,6 +28,7 @@ import { api, invalidate, selectedServer, selectServer } from "./api.js";
 import { setServerPresentation } from "./serverViews.js";
 import * as U from "./util.js";
 import { initEmailMask } from "./emailMask.js";
+import { localizeRuntimeError } from "./i18n/runtimeErrors.js";
 
 import overview from "./views/overview.js";
 import accounts from "./views/accounts.js";
@@ -413,7 +414,7 @@ function renderStatusBadge() {
     badge.classList.add("status-live");
     els.statusText.textContent = t("status.connected");
   }
-  badge.title = s?.lastError || els.statusText.textContent;
+  badge.title = localizeRuntimeError(s?.lastError) || els.statusText.textContent;
 }
 
 function renderFooter() {
