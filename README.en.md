@@ -33,9 +33,10 @@ following upstream without re-translating anything:
 - Every UI string lives in a **language resource addressed by stable translation keys** —
   business code never hard-codes a language. Missing translations fall back to English,
   so `undefined` or blank text can never reach the screen;
-- Three **self-check tools**: `i18n-check` (dictionary and placeholders),
-  `bot-i18n-check` (bot source coverage) and `i18n-audit` (three-layer audit including
-  conflicting translations);
+- Four **self-check tools**: `i18n-check` (dictionary and placeholders),
+  `bot-i18n-check` (bot source coverage), `i18n-audit` (three-layer audit including
+  conflicting translations) and `i18n-shadow-check` (catch-all templates that shadow
+  specific ones);
 - Keeps a small, independent **Chinese log-parsing patch** in `lib/parser.js` so the
   overview tab can read Chinese bot logs (unrelated to i18n): see
   [docs/parser-zh.md](./docs/parser-zh.md).
@@ -238,7 +239,8 @@ rewards-dashboard/
 └── tools/
     ├── i18n-check.mjs        dictionary and placeholder checker
     ├── bot-i18n-check.mjs    bot source coverage checker
-    └── i18n-audit.mjs        three-layer audit
+    ├── i18n-audit.mjs        three-layer audit
+    └── i18n-shadow-check.mjs match-order check (shadowed phrases)
 ```
 
 - Lookup order: **current locale → English → the key itself**, so a missing translation
@@ -256,6 +258,7 @@ cd rewards-dashboard
 node tools/i18n-check.mjs          # dictionary / placeholders
 node tools/bot-i18n-check.mjs      # bot source coverage
 node tools/i18n-audit.mjs          # three-layer audit (add --strict for CI)
+node tools/i18n-shadow-check.mjs   # match order (add --strict for CI)
 ```
 
 `i18n-check` reports missing translations, unknown keys, placeholder mismatches and unused
