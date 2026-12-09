@@ -1298,3 +1298,26 @@ Object.assign(SEGMENTS, {
 });
 COMPILED.length = 0;
 for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });
+
+// ch.10：活动类型与响应字段（截图里 `acknowledged=是`、`url=` 仍露英文）
+Object.assign(FIELDS, {
+  acknowledged: "已确认",
+  url: "地址",
+  type: "类型",
+});
+Object.assign(VALUES, {
+  UrlReward: "链接奖励",
+  SearchOnBing: "Bing 搜索",
+  DailyCheckIn: "每日签到",
+  ReadToEarn: "阅读赚积分",
+  edgeBrowsing: "Edge 浏览",
+  visualSearch: "图片搜索",
+});
+Object.assign(VALUES, {
+  urlreward: "链接奖励",
+  searchonbing: "Bing 搜索",
+  dailycheckin: "每日签到",
+  readtoearn: "阅读赚积分",
+  punchcard: "打卡任务",
+  apppromotion: "应用推广",
+});
