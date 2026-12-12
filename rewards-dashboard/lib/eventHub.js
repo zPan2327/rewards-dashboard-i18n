@@ -20,6 +20,8 @@ class EventHub extends EventEmitter {
     this.log = log;
     this.forward = forward;
     this.sanitize = sanitize;
+    // 上游连接要上报"有多少浏览器在看"；多服务器时由 fanout 统一提供
+    this.viewersProvider = null;
 
     this.clients = new Set();
     this.buffer = []; // [{ seq, event, data }]
@@ -87,6 +89,7 @@ class EventHub extends EventEmitter {
         replay: this.upstreamLastId == null ? this.replay : 0,
         lastEventId: this.upstreamLastId,
         signal: controller.signal,
+        viewers: this.viewersProvider ? this.viewersProvider() : this.clients.size,
       });
       if (this.stopped || generation !== this.generation) {
         req.destroy();
@@ -258,7 +261,10 @@ class EventHub extends EventEmitter {
       res.write(item.frame);
     }
 
+    const wasEmpty = this.clients.size === 0;
     this.clients.add(res);
+    if (wasEmpty) this._refreshViewers();
+    this.emit("viewers-changed");
 
     const ping = setInterval(() => {
       if (res.writableEnded) return;
@@ -269,6 +275,8 @@ class EventHub extends EventEmitter {
     const cleanup = () => {
       clearInterval(ping);
       this.clients.delete(res);
+      if (this.clients.size === 0) this._refreshViewers();
+      this.emit("viewers-changed");
       if (!res.writableEnded) res.end();
     };
     req.on("close", cleanup);

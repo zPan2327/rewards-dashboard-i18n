@@ -159,9 +159,11 @@ class ControlApiClient {
     });
   }
 
-  sse({ replay = 200, lastEventId = null, signal = undefined } = {}) {
+  sse({ replay = 200, lastEventId = null, signal = undefined, viewers = null } = {}) {
     return new Promise((resolve, reject) => {
       const q = new URLSearchParams({ replay: String(replay) });
+      // 告诉控制接口「面板里到底有没有人看着」，它据此决定要不要等满超时
+      if (viewers != null) q.set("viewers", String(viewers));
       let target;
       try {
         target = this._target(`/events?${q.toString()}`);

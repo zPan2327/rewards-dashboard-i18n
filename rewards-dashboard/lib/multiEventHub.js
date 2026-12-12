@@ -8,6 +8,10 @@ class MultiEventHub {
     this.log = log;
     this.fanout = new EventHub({ client: null, bufferSize, log });
     this.servers = new Map();
+    // 浏览器页数变化时，让每个服务器hub带新的 viewers 重连上游
+    this.fanout.on("viewers-changed", () => {
+      for (const hub of this.servers.values()) hub._refreshViewers();
+    });
   }
 
   addServer(serverId, client, { sanitize = (payload) => payload } = {}) {
@@ -24,6 +28,7 @@ class MultiEventHub {
         this.fanout.broadcast(event, { ...payload, serverId });
       },
     });
+    hub.viewersProvider = () => this.fanout.clients.size;
     this.servers.set(serverId, hub);
     return hub;
   }
