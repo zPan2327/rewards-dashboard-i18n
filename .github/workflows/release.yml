@@ -58,6 +58,14 @@ jobs:
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          # 预发布标签（含 -）只推版本标签，不动 latest
+          echo "tags<<__TAGS__" >> "$GITHUB_OUTPUT"
+          echo "$IMAGE:$TAG" >> "$GITHUB_OUTPUT"
+          case "$TAG" in
+            *-*) ;;
+            *) echo "$IMAGE:latest" >> "$GITHUB_OUTPUT" ;;
+          esac
+          echo "__TAGS__" >> "$GITHUB_OUTPUT"
 
       # Update the version based on the tag
       - name: Generate frontend version file
@@ -67,7 +75,7 @@ jobs:
           window.APP_VERSION = "${{ steps.meta.outputs.tag }}";
           EOF
 
-      # Build and push multi-architecture image with both latest and version tags
+      # Build and push multi-architecture image with version tag (+ latest only for stable)
       - name: Build and push multi-arch image
         uses: docker/build-push-action@v6
         with:
@@ -75,9 +83,7 @@ jobs:
           file: rewards-dashboard/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: |
-            ${{ steps.meta.outputs.image }}:latest
-            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          tags: ${{ steps.meta.outputs.tags }}
 
       # Create a GitHub Release from the pushed tag and auto-generate notes
       - name: Create GitHub Release
@@ -94,6 +100,8 @@ jobs:
           fi
           # 发布说明取自 CHANGELOG.md 中与标签同名的小节；
           # 找不到该小节时退回自动生成的 compare 链接。
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
           if [ -f CHANGELOG.md ] && grep -q "^## ${TAG}" CHANGELOG.md; then
             awk -v tag="$TAG" '
               $0 ~ "^## " tag { found=1; next }
@@ -102,8 +110,8 @@ jobs:
               found { print }
             ' CHANGELOG.md > release-notes.md
             printf '\n**镜像**：`ghcr.io/%s:%s`\n' "${GITHUB_REPOSITORY,,}" "$TAG" >> release-notes.md
-            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md $PRE
           else
             echo "CHANGELOG.md 中没有 $TAG 小节，使用自动生成的说明。"
-            gh release create "$TAG" --title "$TAG" --generate-notes
+            gh release create "$TAG" --title "$TAG" --generate-notes $PRE
           fi
