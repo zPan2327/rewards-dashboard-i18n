@@ -310,3 +310,36 @@ test("账号错误原因（运行摘要里的英文）在展示层翻译", async
     "Worker exited before reporting account results",
   );
 });
+
+test("验证码弹窗模块与文案齐备", async () => {
+  global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  global.sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const dialog = await import("../public/views/promptDialog.js");
+  for (const fn of ["enqueuePrompt", "clearPrompt", "resetPrompts"]) {
+    assert.equal(typeof dialog[fn], "function", `缺少 ${fn}`);
+  }
+  const zh = await import("../public/i18n/locales/zh-CN.js");
+  const en = await import("../public/i18n/locales/en.js");
+  const keys = zh.default ? Object.keys(zh.default) : Object.keys(zh);
+  for (const key of ["prompt.title", "prompt.submit", "prompt.cancel", "prompt.queued"]) {
+    assert.ok(keys.includes(key), `zh-CN 缺少 ${key}`);
+  }
+  const enKeys = en.default ? Object.keys(en.default) : Object.keys(en);
+  assert.ok(enKeys.includes("prompt.title"));
+  assert.equal(enKeys.length, keys.length, "中英文案条数应一致");
+});
+
+test("事件中心把 prompt 帧转发给面板，log 之外的未知事件仍然丢弃", async () => {
+  const { EventHub } = require("../lib/eventHub.js");
+  const hub = new EventHub({ client: null });
+  const seen = [];
+  hub.forward = (event, payload) => seen.push([event, payload]);
+
+  const prompt = { id: "p_0123456789abcdef", kind: "totp", account: "a***@qq.com", expiresAt: Date.now() + 60000 };
+  hub._handleFrame(`event: prompt\ndata: ${JSON.stringify(prompt)}\n\n`);
+  hub._handleFrame(`event: prompt-cleared\ndata: ${JSON.stringify({ id: prompt.id, status: "submitted" })}\n\n`);
+  hub._handleFrame(`event: something-else\ndata: {"a":1}\n\n`);
+
+  assert.deepEqual(seen.map(([event]) => event), ["prompt", "prompt-cleared"]);
+  assert.equal(seen[0][1].id, prompt.id);
+});

@@ -132,3 +132,20 @@ prompt.queued          还有 {count} 个账号在等 / {count} more waiting
 3. 超时/失效/连错三种状态文案正确，且不会残留对话框；
 4. 关闭浏览器再打开，不会出现「幽灵 prompt」；
 5. 中英文切换后所有文案都有译文（`npm run i18n:check`）。
+
+## 12. 实现状态（分支 `feat/panel-code-input`）
+
+| 位置 | 内容 |
+| --- | --- |
+| `public/views/promptDialog.js` | 6 格输入、自动前进/退格、整段粘贴、倒计时、提交/取消、队列折叠 |
+| `public/style.css` | `.prompt-layer/.prompt-card/.prompt-cell`，沿用 surface/border/radius/accent 令牌；≤640px 变底部抽屉 |
+| `public/app.js` | SSE `prompt` / `prompt-cleared` 接入；切换服务器与 `reset` 时清空队列 |
+| `lib/eventHub.js` | 上游 `prompt`、`prompt-cleared` 原样转发（不落库、不缓冲） |
+| `server.js` | `/api/prompts`、`/api/prompts/:id` 代理，id 必须是 `p_` + hex |
+| `public/api.js` | `prompts()` / `submitPrompt(id, body)` |
+| 文案 | 中英各 13 条 `prompt.*` |
+
+行为与设计一致：填满 6 位不自动提交；取消需二次确认；超时自动收起并提示「已超时，本轮已跳过」；
+验证码不写 localStorage/sessionStorage，关闭即从 DOM 移除。
+
+验证：`npm test` 28/28（新增事件转发与模块/文案齐备两例）、`npm run i18n:check` 通过。

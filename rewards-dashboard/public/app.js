@@ -29,6 +29,7 @@ import { setServerPresentation } from "./serverViews.js";
 import * as U from "./util.js";
 import { initEmailMask } from "./emailMask.js";
 import { localizeRuntimeError } from "./i18n/runtimeErrors.js";
+import { clearPrompt, enqueuePrompt, resetPrompts } from "./views/promptDialog.js";
 
 import overview from "./views/overview.js";
 import accounts from "./views/accounts.js";
@@ -309,6 +310,8 @@ function redrawActive() {
 }
 
 function connectStream() {
+  // 换服务器/重连时，旧的挂起提示一律作废，避免把 A 服务器的码填到 B
+  resetPrompts();
   const es = new EventSource(`/api/events?serverId=${encodeURIComponent(selectedServer())}`);
 
   es.addEventListener("open", () => {
@@ -338,9 +341,22 @@ function connectStream() {
     if (payload.serverId) setCodes(payload.serverId, payload.codes || []);
   });
 
+  es.addEventListener("prompt", (e) => {
+    const prompt = JSON.parse(e.data);
+    // 多服务器时 hub 会把所有服务器的事件广播过来，只认当前选中那台
+    if (prompt.serverId && prompt.serverId !== selectedServer()) return;
+    enqueuePrompt(prompt, selectedServer());
+  });
+
+  es.addEventListener("prompt-cleared", (e) => {
+    const payload = JSON.parse(e.data);
+    clearPrompt(payload?.id);
+  });
+
   es.addEventListener("reset", (e) => {
     const { serverId } = JSON.parse(e.data);
     for (const v of VIEWS) v.onReset?.(serverId, ctx);
+    resetPrompts();
     if (serverId === selectedServer()) U.toast(t("toast.controlRestarted"), "warn");
   });
 

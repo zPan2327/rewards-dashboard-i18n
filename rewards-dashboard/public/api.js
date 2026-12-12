@@ -61,6 +61,9 @@ export const api = {
       runs: (limit = 100, offset = 0) => get(`/api/runs?limit=${limit}&offset=${offset}`),
       logs: (limit = 500) => get(`/api/logs?limit=${limit}`),
       control: (action, body = {}) => call("POST", `/api/control/${action}`, body, false, id),
+      prompts: () => get("/api/prompts"),
+      submitPrompt: (promptId, body) =>
+        call("POST", `/api/prompts/${encodeURIComponent(promptId)}`, body, false, id),
       deleteDashboardAccount: (email) =>
         call("DELETE", `/api/dashboard-accounts/${encodeURIComponent(email)}`, undefined, false, id),
     };

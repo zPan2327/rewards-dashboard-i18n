@@ -203,6 +203,9 @@ class EventHub extends EventEmitter {
       if (Number.isFinite(numericId)) this.upstreamLastId = numericId;
       this.emit("entry", payload); // server.js ingests this into SQLite
       this.broadcast("log", payload);
+    } else if (event === "prompt" || event === "prompt-cleared") {
+      // 人工输入验证码：不落库、不缓冲，原样转发给面板
+      this.broadcast(event, payload);
     } else if (event === "status" || event === "hello") {
       try {
         payload = this.sanitize(payload);

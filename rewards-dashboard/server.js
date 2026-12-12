@@ -1190,6 +1190,22 @@ async function handleApi(req, res, url) {
     }
   }
 
+  // 人工输入验证码：列表与提交都转发给控制接口，验证码不落库
+  if (pathname === "/api/prompts" && method === "GET") {
+    return forward(res, "GET", "/prompts");
+  }
+
+  if (pathname.startsWith("/api/prompts/") && method === "POST") {
+    const promptId = decodeURIComponent(pathname.slice("/api/prompts/".length));
+    if (!/^p_[a-f0-9]{8,32}$/.test(promptId)) {
+      return sendJson(res, 400, { error: "Invalid prompt id" });
+    }
+    const body = await readJsonBody(req);
+    const action = body?.action === "cancel" ? "cancel" : "submit";
+    const payload = action === "cancel" ? { action } : { action, code: String(body?.code ?? "") };
+    return forward(res, "POST", `/prompts/${encodeURIComponent(promptId)}`, payload);
+  }
+
   // control
   if (pathname.startsWith("/api/control/") && method === "POST") {
     const action = pathname.slice("/api/control/".length);
