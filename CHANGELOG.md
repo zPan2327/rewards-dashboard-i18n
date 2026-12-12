@@ -4,6 +4,31 @@
 
 ---
 
+## v2.2.0-i18n.12-beta.7 — 2026-12-13
+
+配套脚本 [`5.0.0-ch.10-beta.7`](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch)，两边同时升级才有弹窗。
+
+### 新增
+
+- **验证码弹窗**（`public/views/promptDialog.js`）
+  右下角浮层，6 格输入（自动前进 / 退格、整段粘贴）、倒计时、提交与取消（取消需二次确认），
+  多账号排队折叠成「还有 N 个」。桌面浮层，≤640px 变底部抽屉。填满 6 位不自动提交，避免误触微软计数。
+- **主题跟随**：只用 `--surface` / `--surface-alt` / `--border` / `--text` / `--accent` / `--text-inverse`
+  这些主题变量，深浅色与多主题自动适配；默认深色、Catppuccin 深色、Gruvbox 浅色三套实测通过。
+- **配置页实验性功能**：等待模式下拉、允许弹窗账号的标签输入，中英文案齐备。
+- **在线数上报**：面板连接上游时带 `?viewers=N`，浏览器页数 0↔N 变化时重连，
+  让脚本知道有没有人真的在看面板，而不只是容器连着。
+
+### 修复
+
+- 弹窗隐藏后卡片被移除，再次弹出只剩空壳层。
+- 页面晚打开或刷新会漏掉已挂起的请求：连接建立后补拉 `/api/prompts`。
+- 浏览器关页只发 `res close` 时连接没清理，在线数降不回 0。
+
+### 验证
+
+`npm test` 28/28、`npm run i18n:check` 通过；三套主题截图核对。移动端抽屉与其余主题未逐个实测。
+
 ## v2.2.0-i18n.12 — 2026-12-10
 
 配套脚本 [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) `5.0.0-ch.9` / `5.0.0-ch.10`。
