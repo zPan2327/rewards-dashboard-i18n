@@ -317,6 +317,15 @@ function connectStream() {
   es.addEventListener("open", () => {
     state.streamOpen = true;
     renderStatusBadge();
+    // 打开面板/断线重连时，先补一次挂起中的验证码请求：
+    // SSE 只推新事件，页面晚打开就会漏掉已经弹过的窗口。
+    void api
+      .forServer(selectedServer())
+      .prompts()
+      .then(({ prompts }) => {
+        for (const prompt of prompts || []) enqueuePrompt(prompt, selectedServer());
+      })
+      .catch(() => {});
   });
 
   es.addEventListener("state", (e) => {
