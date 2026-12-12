@@ -1044,4 +1044,11 @@ export default {
   "prompt.queued": "还有 {count} 个账号在等",
   "prompt.platform.mobile": "移动端",
   "prompt.platform.desktop": "桌面端",
+  "config.field.experimental.promptWaitMode.label": "验证码等待模式",
+  "config.field.experimental.promptWaitMode.desc": "登录需要人工输入验证码时：始终等满超时，或面板未连接时快速失败。",
+  "config.field.experimental.promptInputAccounts.label": "允许弹窗的账号",
+  "config.field.experimental.promptInputAccounts.desc": "只有名单内的账号会弹出验证码对话框；留空表示所有账号都可以。",
+  "config.field.experimental.promptInputAccounts.hint": "按账号邮箱匹配，不区分大小写。",
+  "config.option.always": "始终等满超时",
+  "config.option.panel-offline-fast-fail": "面板离线时快速失败",
 };

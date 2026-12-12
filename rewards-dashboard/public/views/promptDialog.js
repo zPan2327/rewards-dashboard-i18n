@@ -18,12 +18,8 @@ let timer = null;
 let submitting = false;
 let serverId = "";
 
-function ensureLayer() {
-  if (layer) return layer;
-  layer = document.createElement("div");
-  layer.className = "prompt-layer";
-  layer.hidden = true;
-  layer.innerHTML = `<div class="prompt-card" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+function CARD_TEMPLATE() {
+  return `<div class="prompt-card" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
       <div class="prompt-head">
         <div>
           <div class="prompt-title" id="promptTitle"></div>
@@ -41,6 +37,18 @@ function ensureLayer() {
         <button type="button" class="btn btn-primary btn-small prompt-submit"></button>
       </div>
     </div>`;
+}
+
+function ensureLayer() {
+  if (layer) {
+    // 上一次 hide() 会把卡片移除；重建一次，避免只剩一个空壳层
+    if (!layer.querySelector(".prompt-card")) layer.innerHTML = CARD_TEMPLATE();
+    return layer;
+  }
+  layer = document.createElement("div");
+  layer.className = "prompt-layer";
+  layer.hidden = true;
+  layer.innerHTML = CARD_TEMPLATE();
   document.body.appendChild(layer);
   return layer;
 }
@@ -124,7 +132,6 @@ function hide() {
   if (!layer) return;
   layer.hidden = true;
   layer.classList.remove("is-open");
-  card?.remove();
   card = null;
   document.title = document.title.replace(/^\(\d+\+?\)\s*/, "");
 }

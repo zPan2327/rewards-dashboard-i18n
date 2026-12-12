@@ -1043,4 +1043,11 @@ export default {
   "prompt.queued": "{count} more account(s) waiting",
   "prompt.platform.mobile": "Mobile",
   "prompt.platform.desktop": "Desktop",
+  "config.field.experimental.promptWaitMode.label": "Code prompt wait mode",
+  "config.field.experimental.promptWaitMode.desc": "When a login needs a human-entered code: always wait the full timeout, or fail fast when no dashboard is connected.",
+  "config.field.experimental.promptInputAccounts.label": "Prompt-enabled accounts",
+  "config.field.experimental.promptInputAccounts.desc": "Only these accounts may open the code dialog. Leave empty to allow every account.",
+  "config.field.experimental.promptInputAccounts.hint": "Matched by account email, case-insensitive.",
+  "config.option.always": "Always wait",
+  "config.option.panel-offline-fast-fail": "Fail fast when dashboard offline",
 };
