@@ -275,6 +275,14 @@ class EventHub extends EventEmitter {
     req.on("error", cleanup);
   }
 
+  // 浏览器数在 0 与非 0 之间变化时，带新的 viewers 重连上游，
+  // 让控制接口知道现在到底有没有人看得到弹窗。
+  _refreshViewers() {
+    if (!this.connected) return;
+    this._dropUpstream();
+    this._scheduleReconnect(0);
+  }
+
   get stats() {
     return {
       connected: this.connected,
