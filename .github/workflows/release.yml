@@ -5,6 +5,12 @@ on:
   push:
     tags:
       - 'v*'
+  # 手动触发：给指定分支打测试镜像，不覆盖 latest、不建 Release
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to publish (e.g. v2.2.0-i18n.12-test1)'
+        required: true
 
 # Required for publishing to GHCR and creating GitHub Releases
 permissions:
@@ -44,7 +50,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
@@ -71,6 +81,7 @@ jobs:
 
       # Create a GitHub Release from the pushed tag and auto-generate notes
       - name: Create GitHub Release
+        if: github.event_name != 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
