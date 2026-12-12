@@ -281,6 +281,8 @@ class EventHub extends EventEmitter {
     };
     req.on("close", cleanup);
     req.on("error", cleanup);
+    // 浏览器关标签页时，有些反代只发 res close，不发 req close
+    res.on("close", cleanup);
   }
 
   // 浏览器数在 0 与非 0 之间变化时，带新的 viewers 重连上游，
