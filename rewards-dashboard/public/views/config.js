@@ -194,22 +194,6 @@ const TOGGLE_GROUPS = [
         desc: "Send one experimental API search per account after browser searches",
         v5Only: true,
       },
-      "experimental.promptWaitMode": {
-        kind: "select",
-        label: "Code prompt wait mode",
-        desc: "When a login needs a human-entered code: always wait the full timeout, or fail fast when no dashboard is connected.",
-        options: [
-          { value: "always", label: "Always wait" },
-          { value: "panel-offline-fast-fail", label: "Fail fast when dashboard offline" },
-        ],
-      },
-      "experimental.promptInputAccounts": {
-        kind: "tags",
-        label: "Prompt-enabled accounts",
-        desc: "Only these accounts may open the code dialog. Leave empty to allow every account.",
-        placeholder: "e.g. user@outlook.com",
-        hint: "Matched by account email, case-insensitive. Empty = all accounts.",
-      },
     },
   },
   {
@@ -476,6 +460,27 @@ const FIELD_GROUPS = [
         desc: "Sources used to build the search query pool",
         placeholder: "e.g. google, rss.bbc",
         hint: "Valid: google, wikipedia, wikirandom, hackernews, reddit, local, or rss.<source> (e.g. rss.bbc, rss.googleNews).",
+      },
+    },
+  },
+  {
+    title: "config.group.experimental",
+    fields: {
+      "experimental.promptWaitMode": {
+        kind: "select",
+        label: "Code prompt wait mode",
+        desc: "When a login needs a human-entered code: always wait the full timeout, or fail fast when no dashboard is connected.",
+        options: [
+          { value: "always", label: "Always wait" },
+          { value: "panel-offline-fast-fail", label: "Fail fast when dashboard offline" },
+        ],
+      },
+      "experimental.promptInputAccounts": {
+        kind: "tags",
+        label: "Prompt-enabled accounts",
+        desc: "Only these accounts may open the code dialog. Leave empty to allow every account.",
+        placeholder: "e.g. user@outlook.com",
+        hint: "Matched by account email, case-insensitive. Empty = all accounts.",
       },
     },
   },

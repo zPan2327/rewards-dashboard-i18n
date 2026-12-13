@@ -4,6 +4,16 @@
 
 ---
 
+## v2.2.0-i18n.12-beta.8 — 2026-12-14
+
+配套脚本 `5.0.0-ch.10-beta.7` 及以上。
+
+### 修复
+
+- **「验证码等待模式」「允许弹窗的账号」在配置页看不到**：这两个字段被误放进 `TOGGLE_GROUPS`，
+  该数组只渲染布尔开关，`select` 与 `tags` 会被直接跳过。已挪到 `FIELD_GROUPS` 的「实验性功能」分组，
+  现在与其它下拉/标签字段一起显示，改动也能正常写入 `config/config.json`。
+
 ## v2.2.0-i18n.12-beta.7 — 2026-12-13
 
 配套脚本 [`5.0.0-ch.10-beta.7`](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch)，两边同时升级才有弹窗。
