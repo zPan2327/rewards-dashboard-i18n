@@ -1051,6 +1051,6 @@ export default {
   "config.field.experimental.promptInputAccounts.hint": "按账号邮箱匹配，不区分大小写。",
   "config.option.always": "始终等满超时",
   "config.option.panel-offline-fast-fail": "面板离线时快速失败",
-  "config.field.webhook.notifyHumanPrompt.label": "需要人工处理时推送",
-  "config.field.webhook.notifyHumanPrompt.desc": "登录需要人工输入验证码时，通过上面已启用的渠道推一条通知，提醒你打开面板。",
+  "config.toggle.webhook.notifyHumanPrompt.label": "需要人工处理时推送",
+  "config.toggle.webhook.notifyHumanPrompt.desc": "登录需要人工输入验证码或授权时，通过已配置的通知渠道推一条消息，提醒你打开面板。",
 };

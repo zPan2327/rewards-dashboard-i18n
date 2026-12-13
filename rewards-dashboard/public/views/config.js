@@ -237,10 +237,6 @@ const TOGGLE_GROUPS = [
         label: "ntfy webhook",
         desc: "Enable ntfy notifications",
       },
-      "webhook.notifyHumanPrompt": {
-        label: "Notify when a human is needed",
-        desc: "When login needs a code you must type, push one message to the channels above so you know to open the dashboard.",
-      },
       "webhook.webhookLogFilter.enabled": {
         label: "Webhook log filter",
         desc: "Enable webhook log filtering",
@@ -256,6 +252,13 @@ for (const group of TOGGLE_GROUPS) {
   }
 }
 const OTHER_GROUP_TITLE = "config.group.other";
+// 人工干预推送属于「其他设置」：它跨了登录和通知两处，放在 WEBHOOK 卡片里
+// 容易让人以为只跟 webhook 过滤有关。保留 meta 以便未翻译语言下仍有英文兜底。
+TOGGLE_META["webhook.notifyHumanPrompt"] = {
+  label: "Notify when a human is needed",
+  desc: "Push one message to your configured notification channels when a login needs a code you must type, so you know to open the dashboard.",
+  group: OTHER_GROUP_TITLE,
+};
 const TOGGLE_GROUP_ORDER = [
   ...TOGGLE_GROUPS.map((g) => g.title),
   OTHER_GROUP_TITLE,
