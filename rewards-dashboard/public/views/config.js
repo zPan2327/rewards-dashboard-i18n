@@ -237,6 +237,10 @@ const TOGGLE_GROUPS = [
         label: "ntfy webhook",
         desc: "Enable ntfy notifications",
       },
+      "webhook.notifyHumanPrompt": {
+        label: "Notify when a human is needed",
+        desc: "When login needs a code you must type, push one message to the channels above so you know to open the dashboard.",
+      },
       "webhook.webhookLogFilter.enabled": {
         label: "Webhook log filter",
         desc: "Enable webhook log filtering",

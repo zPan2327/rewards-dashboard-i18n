@@ -1050,4 +1050,6 @@ export default {
   "config.field.experimental.promptInputAccounts.hint": "Matched by account email, case-insensitive.",
   "config.option.always": "Always wait",
   "config.option.panel-offline-fast-fail": "Fail fast when dashboard offline",
+  "config.field.webhook.notifyHumanPrompt.label": "Notify when a human is needed",
+  "config.field.webhook.notifyHumanPrompt.desc": "Push one message to the channels above when a login needs a code you must type.",
 };

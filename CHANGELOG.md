@@ -4,6 +4,15 @@
 
 ---
 
+## v2.2.0-i18n.12-beta.9 — 2026-12-14
+
+配套脚本 `5.0.0-ch.10-beta.8`。
+
+### 新增
+
+- WEBHOOK 分组增加「需要人工处理时推送」开关（`webhook.notifyHumanPrompt`，默认开）。
+  关掉后登录卡住只弹面板，不往 Server酱 / ntfy / Telegram / PushPlus / Discord 发消息。
+
 ## v2.2.0-i18n.12-beta.8 — 2026-12-14
 
 配套脚本 `5.0.0-ch.10-beta.7` 及以上。
