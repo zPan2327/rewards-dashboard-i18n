@@ -312,7 +312,9 @@ function redrawActive() {
 function connectStream() {
   // 换服务器/重连时，旧的挂起提示一律作废，避免把 A 服务器的码填到 B
   resetPrompts();
-  const es = new EventSource(`/api/events?serverId=${encodeURIComponent(selectedServer())}`);
+  // 把右上角选中的语言带给面板，由它透传到控制接口，人工干预通知按这个语言发
+  const lang = encodeURIComponent(getLocale());
+  const es = new EventSource(`/api/events?serverId=${encodeURIComponent(selectedServer())}&lang=${lang}`);
 
   es.addEventListener("open", () => {
     state.streamOpen = true;

@@ -22,6 +22,9 @@ class EventHub extends EventEmitter {
     this.sanitize = sanitize;
     // 上游连接要上报"有多少浏览器在看"；多服务器时由 fanout 统一提供
     this.viewersProvider = null;
+    // 右上角选中的语言，同样透传给上游控制接口，用于人工干预通知
+    this.localeProvider = null;
+    this.locale = "zh-CN";
 
     this.clients = new Set();
     this.buffer = []; // [{ seq, event, data }]
@@ -90,6 +93,7 @@ class EventHub extends EventEmitter {
         lastEventId: this.upstreamLastId,
         signal: controller.signal,
         viewers: this.viewersProvider ? this.viewersProvider() : this.clients.size,
+        locale: this.localeProvider ? this.localeProvider() : this.locale,
       });
       if (this.stopped || generation !== this.generation) {
         req.destroy();
@@ -239,7 +243,7 @@ class EventHub extends EventEmitter {
     if (this.forward) this.forward(event, payload);
   }
 
-  addClient(req, res, snapshot) {
+  addClient(req, res, snapshot, locale = null) {
     res.writeHead(200, SSE_HEADERS);
     if (typeof res.flushHeaders === "function") res.flushHeaders();
     if (res.socket) {
@@ -263,6 +267,14 @@ class EventHub extends EventEmitter {
 
     const wasEmpty = this.clients.size === 0;
     this.clients.add(res);
+    // 浏览器上报了语言且发生变化时，带新 locale 重连上游，让控制接口更新通知语言
+    if (locale === "en" || locale === "zh-CN") {
+      if (this.locale !== locale) {
+        this.locale = locale;
+        this.emit("locale-changed");
+        this._refreshViewers();
+      }
+    }
     if (wasEmpty) this._refreshViewers();
     this.emit("viewers-changed");
 

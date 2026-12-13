@@ -832,7 +832,8 @@ async function handleApi(req, res, url) {
     const snapshot = runtime ? runtime.currentState() : {
       reachable: false, authOk: false, timezone: TIMEZONE, codes: [],
     };
-    return multiHub.addClient(req, res, snapshot, connectionList());
+    const lang = searchParams.get("lang");
+    return multiHub.addClient(req, res, snapshot, connectionList(), lang);
   }
 
   if (!serverId) return sendJson(res, 400, { error: "Select a server first." });

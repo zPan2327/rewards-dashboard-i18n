@@ -29,6 +29,9 @@ class MultiEventHub {
       },
     });
     hub.viewersProvider = () => this.fanout.clients.size;
+    // 语言由 fanout 统一收集；切换语言时带新 locale 重连各上游
+    hub.localeProvider = () => this.fanout.locale;
+    this.fanout.on("locale-changed", () => hub._refreshViewers());
     this.servers.set(serverId, hub);
     return hub;
   }
@@ -45,8 +48,8 @@ class MultiEventHub {
     this.fanout.broadcast(event, payload);
   }
 
-  addClient(req, res, snapshot, connections = null) {
-    this.fanout.addClient(req, res, snapshot);
+  addClient(req, res, snapshot, connections = null, locale = null) {
+    this.fanout.addClient(req, res, snapshot, locale);
     if (connections)
       res.write(`event: connections\ndata: ${JSON.stringify({ connections })}\n\n`);
   }

@@ -159,11 +159,13 @@ class ControlApiClient {
     });
   }
 
-  sse({ replay = 200, lastEventId = null, signal = undefined, viewers = null } = {}) {
+  sse({ replay = 200, lastEventId = null, signal = undefined, viewers = null, locale = null } = {}) {
     return new Promise((resolve, reject) => {
       const q = new URLSearchParams({ replay: String(replay) });
       // 告诉控制接口「面板里到底有没有人看着」，它据此决定要不要等满超时
       if (viewers != null) q.set("viewers", String(viewers));
+      // 右上角选中的语言，用于人工干预通知（面板离线时控制接口会保留上次值）
+      if (locale != null) q.set("locale", String(locale));
       let target;
       try {
         target = this._target(`/events?${q.toString()}`);
