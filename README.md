@@ -25,7 +25,7 @@
 
 ### 界面预览
 
-脚本 `5.0.0-ch.11` + 仪表盘 `v2.2.0-i18n.13` 的实机截图（深色模式、简体中文）：
+脚本 `5.0.0-ch.12` + 仪表盘 `v2.2.0-i18n.14` 的实机截图（深色模式、简体中文）：
 
 | 账号（活动状态 / 展开状态） | 定时任务 |
 | --- | --- |
@@ -55,7 +55,7 @@
 | [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) | 自动化脚本：中国热搜查询源、微信推送、中文运行摘要；日志正文保持英文原文 |
 | **rewards-dashboard-i18n**（本仓库） | 仪表盘：界面与日志的中文化（展示层字典，不改数据） |
 
-当前配套版本：脚本 `5.0.0-ch.11` ↔ 仪表盘 `v2.2.0-i18n.13`。安装步骤见
+当前配套版本：脚本 `5.0.0-ch.12` ↔ 仪表盘 `v2.2.0-i18n.14`。安装步骤见
 [脚本侧 README](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/README.md)，
 逐版本变化见[脚本侧 CHANGELOG](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/CHANGELOG.md)。
 
@@ -125,7 +125,8 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 | tag | 说明 |
 | --- | --- |
 | `latest` | 每次都指向最新一次发布 |
-| `v2.2.0-i18n.13` | **当前推荐**：验证码弹窗与人工干预通知转正（beta 线正式版） |
+| `v2.2.0-i18n.14` | **当前推荐**：主题文案与选中项汉化、首屏语言防闪（配套脚本 ch.12） |
+| `v2.2.0-i18n.13` | 验证码弹窗与人工干预通知转正（beta 线正式版） |
 | `v2.2.0-i18n.12` | 登录状态枚举与实机日志残留英文补齐（日志 95% / 错误 98%） |
 | `v2.2.0-i18n.11` | 移动端积分回退 / 日志换行与 App 文案修复 |
 | `v2.2.0` | 上游基线：多服务器、SQLite 隔离、账号活动表格 |
@@ -133,7 +134,7 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 | `v1.3.6-i18n.3` | 更旧：基于上游 v1.3.6，仅供回滚 |
 
 完整 tag 列表见 [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)；
-从 v2.2.0 起每个小版本的变更要点已汇总在 `v2.2.0-i18n.13` 的 Release 说明里。
+从 v2.2.0 起每个小版本的变更要点已汇总在 `v2.2.0-i18n.14` 的 Release 说明里。
 
 ---
 
@@ -170,7 +171,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.13` 后 `docker compose up -d`。
+用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.14` 后 `docker compose up -d`。
 仪表盘数据（`./data`）与 `CONTROL_API_URL` / `CONTROL_API_TOKEN` 不需要改。
 
 ---
