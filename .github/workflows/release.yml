@@ -58,13 +58,18 @@ jobs:
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
-          # 预发布标签（含 -）只推版本标签，不动 latest
+          # 只有 -beta / -alpha / -rc 等真正的预发布才不动 latest；
+          # 稳定标签形如 v2.2.0-i18n.13，中间的 - 是版本命名的一部分。
+          IS_PRE=false
+          case "$TAG" in
+            *-beta*|*-alpha*|*-rc*|*-test*) IS_PRE=true ;;
+          esac
+          echo "is_pre=$IS_PRE" >> "$GITHUB_OUTPUT"
           echo "tags<<__TAGS__" >> "$GITHUB_OUTPUT"
           echo "$IMAGE:$TAG" >> "$GITHUB_OUTPUT"
-          case "$TAG" in
-            *-*) ;;
-            *) echo "$IMAGE:latest" >> "$GITHUB_OUTPUT" ;;
-          esac
+          if [ "$IS_PRE" = "false" ]; then
+            echo "$IMAGE:latest" >> "$GITHUB_OUTPUT"
+          fi
           echo "__TAGS__" >> "$GITHUB_OUTPUT"
 
       # Update the version based on the tag
@@ -101,7 +106,7 @@ jobs:
           # 发布说明取自 CHANGELOG.md 中与标签同名的小节；
           # 找不到该小节时退回自动生成的 compare 链接。
           PRE=""
-          case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          case "$TAG" in *-beta*|*-alpha*|*-rc*|*-test*) PRE="--prerelease" ;; esac
           if [ -f CHANGELOG.md ] && grep -q "^## ${TAG}" CHANGELOG.md; then
             awk -v tag="$TAG" '
               $0 ~ "^## " tag { found=1; next }
