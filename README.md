@@ -170,7 +170,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.11` 后 `docker compose up -d`。
+用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.13` 后 `docker compose up -d`。
 仪表盘数据（`./data`）与 `CONTROL_API_URL` / `CONTROL_API_TOKEN` 不需要改。
 
 ---
