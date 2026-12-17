@@ -4,6 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // 首屏语言防闪：中文（默认）在 app.js 应用词典前先隐藏 body，避免静态英文先闪一下；
+      // 英文界面静态 HTML 本身就是英文，不需要隐藏。4 秒兜底避免脚本异常时页面一直不可见。
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem("rewards-dashboard:locale");
+        } catch (error) {
+          // 无法读取 localStorage 时按默认中文处理
+        }
+        if (stored !== "en") {
+          document.documentElement.classList.add("i18n-pending");
+          document.documentElement.lang = "zh-CN";
+          setTimeout(function () {
+            document.documentElement.classList.remove("i18n-pending");
+          }, 4000);
+        }
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icon.png" type="image/png">

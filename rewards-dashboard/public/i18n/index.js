@@ -212,6 +212,8 @@ export function applyI18n(root = document) {
 export function initI18n() {
   document.documentElement.lang = currentId;
   applyI18n(document);
+  // 词典已应用，撤掉 index.html 首屏防闪遮罩
+  document.documentElement.classList.remove("i18n-pending");
 }
 
 /** Test/debug helper: does any locale define this key? */

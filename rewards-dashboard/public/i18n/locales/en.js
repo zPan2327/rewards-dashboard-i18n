@@ -33,6 +33,7 @@ export default {
 
   // ── Theme names (theme picker) ──────────────────────────────────────────
   "themes.default": "Default",
+  "themes.ashen": "Ashen",
   "themes.catppuccin": "Catppuccin",
   "themes.dracula": "Dracula",
   "themes.everforest": "Everforest",

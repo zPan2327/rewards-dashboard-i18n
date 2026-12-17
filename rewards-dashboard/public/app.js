@@ -181,6 +181,7 @@ function initTheme() {
     els.themeMenu,
     themes.map((theme) => ({ ...theme, name: themeLabel(theme) })),
     (id) => setTheme(id, true),
+    { ariaLabel: (name) => `${t("app.themeLabel")}: ${name}` },
   );
 
   const storedThemeId = getStoredThemeId();

@@ -6,7 +6,7 @@ function setPreview(preview, palette) {
   preview.style.setProperty("--preview-surface", palette.surface);
 }
 
-export function createThemeSelector(trigger, label, menu, themes, onSelect) {
+export function createThemeSelector(trigger, label, menu, themes, onSelect, { ariaLabel = (name) => name } = {}) {
   const wrapper = trigger.parentElement;
   const triggerPreview = trigger.querySelector(".theme-preview");
   let selectedIndex = 0;
@@ -87,8 +87,10 @@ export function createThemeSelector(trigger, label, menu, themes, onSelect) {
   return {
     update(theme, mode) {
       selectedIndex = themes.findIndex((item) => item.id === theme.id);
-      label.textContent = theme.name;
-      trigger.setAttribute("aria-label", `Theme: ${theme.name}`);
+      // 用构建选择器时已本地化的列表项显示选中项（调用方可能传入原始 theme）
+      const selected = themes[selectedIndex] || theme;
+      label.textContent = selected.name;
+      trigger.setAttribute("aria-label", ariaLabel(selected.name));
       setPreview(triggerPreview, theme.palettes[mode]);
       options.forEach(({ option, preview }, index) => {
         option.setAttribute("aria-selected", String(index === selectedIndex));

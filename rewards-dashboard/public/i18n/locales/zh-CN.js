@@ -30,6 +30,7 @@ export default {
 
   // ── 主题名称（主题选择框） ──────────────────────────────────────────────
   "themes.default": "默认",
+  "themes.ashen": "苍灰",
   "themes.catppuccin": "卡布奇诺",
   "themes.dracula": "德古拉",
   "themes.everforest": "常青森林",
