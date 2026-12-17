@@ -39,9 +39,9 @@
 | --- | --- |
 | ![日志](./docs/Screenshot-logs.png) | ![运行](./docs/Screenshot-runs.png) |
 
-| 诊断 | |
+| 诊断 | 验证码弹窗（6 位 TOTP / 邮箱） |
 | --- | --- |
-| ![诊断](./docs/Screenshot-diagnostics.png) | |
+| ![诊断](./docs/Screenshot-diagnostics.png) | ![验证码](./docs/Screenshot-verification-code.png) |
 
 
 

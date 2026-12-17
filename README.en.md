@@ -63,9 +63,9 @@ Simplified Chinese):
 | --- | --- |
 | ![Logs](./docs/Screenshot-logs.png) | ![Runs](./docs/Screenshot-runs.png) |
 
-| Diagnostics | |
+| Diagnostics | Verification code dialog (6-digit TOTP / email) |
 | --- | --- |
-| ![Diagnostics](./docs/Screenshot-diagnostics.png) | |
+| ![Diagnostics](./docs/Screenshot-diagnostics.png) | ![Verification code](./docs/Screenshot-verification-code.png) |
 
 
 ### Companion script (recommended)
