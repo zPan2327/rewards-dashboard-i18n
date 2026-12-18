@@ -62,7 +62,7 @@ function lineHtml(e) {
   const translated = logMessage(rawMessage);
   const message = restoreLogNewlines(translated);
   const msgTitle = translated !== rawMessage ? ` title="${U.escapeAttr(rawMessage)}"` : "";
-  return `<div class="log-line log-line--${U.escapeAttr(e.level)}" data-server-id="${U.escapeAttr(e.serverId || "")}">
+  return `<div class="log-line log-line--${U.escapeAttr(e.level)}" data-log-key="${U.escapeAttr(entryKey(e))}" data-server-id="${U.escapeAttr(e.serverId || "")}">
         <span class="log-time">${U.escapeHtml(time)}</span>
         <span class="log-server${hasRemovedHistory ? "" : " multi-server-only"}">${U.escapeHtml(e.serverName || e.serverId)}</span>
         <span class="log-level log-level--${U.escapeAttr(e.level)}">${U.escapeHtml(e.level)}</span>
@@ -76,6 +76,52 @@ function atBottom(box) {
   return box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 }
 
+function firstVisibleLine(box) {
+  const children = box.children;
+  if (!children.length) return null;
+  const boxTop = box.getBoundingClientRect().top;
+  let lo = 0;
+  let hi = children.length - 1;
+  let found = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (children[mid].getBoundingClientRect().bottom > boxTop) {
+      found = children[mid];
+      hi = mid - 1;
+    } else {
+      lo = mid + 1;
+    }
+  }
+  return found;
+}
+
+function findLineByKey(box, key) {
+  for (const child of box.children) {
+    if (child.dataset.logKey === key) return child;
+  }
+  return null;
+}
+
+// 重建日志 DOM 后的 scrollTop：
+// - 跟随时贴底；
+// - 否则以重建前的「第一条可见日志」为锚点还原阅读位置（新日志只追加在底部时位置完全不变，
+//   轮询补行/顶部裁掉旧行也不会把视口往下拽）；
+// - 锚点找不到（被过滤/裁掉）时退回重建前的 scrollTop。
+export function resolveLogScrollTop({
+  following,
+  scrollTopAfter,
+  prevTop,
+  maxScroll,
+  anchorBefore,
+  anchorAfter,
+}) {
+  const clamp = (n) => Math.max(0, Math.min(maxScroll, n));
+  if (following) return maxScroll;
+  if (Number.isFinite(anchorBefore) && Number.isFinite(anchorAfter))
+    return clamp(scrollTopAfter + (anchorAfter - anchorBefore));
+  return clamp(prevTop);
+}
+
 function renderAll() {
   const box = U.$("#logBox", rootEl);
   const visible = entries.filter(matches);
@@ -84,11 +130,41 @@ function renderAll() {
     : `<p class="empty-note">${U.escapeHtml(t("logs.noMatch"))}</p>`;
   // 内容没变就不动 DOM：轮询兜底每 10s 跑一次，重建会把阅读位置冲掉
   if (html !== lastHtml) {
-    const gap = box.scrollHeight - box.scrollTop - box.clientHeight;
+    const following = autoscroll && follow;
+    const shown = box.clientHeight > 0;
+    const prevTop = box.scrollTop;
+    let anchor = null;
+    if (!following && shown) {
+      const line = firstVisibleLine(box);
+      if (line) {
+        anchor = {
+          key: line.dataset.logKey,
+          offset: line.getBoundingClientRect().top - box.getBoundingClientRect().top,
+        };
+      }
+    }
     box.innerHTML = html;
     lastHtml = html;
-    if (autoscroll && follow) box.scrollTop = box.scrollHeight;
-    else box.scrollTop = Math.max(0, box.scrollHeight - box.clientHeight - gap);
+    if (shown) {
+      if (following) {
+        box.scrollTop = box.scrollHeight;
+      } else {
+        let anchorAfter = NaN;
+        if (anchor && anchor.key) {
+          const line = findLineByKey(box, anchor.key);
+          if (line)
+            anchorAfter = line.getBoundingClientRect().top - box.getBoundingClientRect().top;
+        }
+        box.scrollTop = resolveLogScrollTop({
+          following: false,
+          scrollTopAfter: box.scrollTop,
+          prevTop,
+          maxScroll: Math.max(0, box.scrollHeight - box.clientHeight),
+          anchorBefore: anchor ? anchor.offset : NaN,
+          anchorAfter,
+        });
+      }
+    }
   }
   updateMeta();
   updateJump();
@@ -159,13 +235,23 @@ function addEntry(entry, live) {
 
   if (matches(entry)) {
     const box = U.$("#logBox", rootEl);
-    const wasAtBottom = atBottom(box);
+    // 面板隐藏（切到其他标签页）时 clientHeight 为 0，atBottom 会误判成「在底部」，
+    // 不能因此把 follow 重置为 true；保持切走前的跟随状态。
+    const shown = box.clientHeight > 0;
+    const wasAtBottom = shown ? atBottom(box) : follow;
+    const stick = autoscroll && wasAtBottom;
     if (box.querySelector(".empty-note")) { box.innerHTML = ""; lastHtml = ""; }
     box.insertAdjacentHTML("beforeend", lineHtml(entry));
-    while (box.childElementCount > MAX_LINES) box.firstElementChild.remove();
+    while (box.childElementCount > MAX_LINES) {
+      const first = box.firstElementChild;
+      const removedHeight = first.offsetHeight;
+      first.remove();
+      // 顶部裁掉旧行时同步补偿滚动位置，避免正在阅读的位置往上跳
+      if (shown && !stick) box.scrollTop = Math.max(0, box.scrollTop - removedHeight);
+    }
     // 用户翻看旧日志时不要拽回底部；只有原本就在底部才跟随
     follow = wasAtBottom;
-    if (autoscroll && follow) box.scrollTop = box.scrollHeight;
+    if (shown && stick) box.scrollTop = box.scrollHeight;
     lastHtml = ""; // 增量插入后与快照不一致，等下次整渲染重新同步
     updateJump();
   }
@@ -274,6 +360,8 @@ export default {
       "scroll",
       U.debounce(() => {
         const box = U.$("#logBox", rootEl);
+        // 面板隐藏时（切到其他标签页）不更新 follow，否则会被误判成「回到底部」
+        if (!box || box.clientHeight === 0) return;
         const bottom = atBottom(box);
         if (bottom !== follow) {
           follow = bottom;

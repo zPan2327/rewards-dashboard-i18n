@@ -4,6 +4,15 @@
 
 ---
 
+## v2.4.0-i18n.2 — 2026-12-18
+
+### 修复
+
+- **查看旧日志时不再被自动滚动**：日志页在非跟随状态（已往上翻看历史日志）重建列表时，改为以「当前第一条可见日志」为锚点还原滚动位置（新增 `resolveLogScrollTop()`）；此前按「距底部距离不变」恢复，只要 10 秒轮询补进新行就会把视口往下推一段。
+- **切到其他标签页再回来不再跳到底部**：日志面板隐藏时 `clientHeight` 为 0，`atBottom()` 曾误判为「在底部」，新日志一到就把跟随状态 `follow` 重置为 true；现在隐藏期间保持原有跟随状态，隐藏时的滚动事件也不会改写跟随状态。
+- **顶部裁剪旧行时保持阅读位置**：实时插入超过 3000 行裁掉最旧行时，按被裁行高补偿 `scrollTop`。
+- Service Worker 缓存版本 `v21` → `v22`，确保客户端拿到新版日志页脚本。
+
 ## v2.4.0-i18n.1 — 2026-12-18
 
 同步上游 [mgrimace/rewards-dashboard v2.4.0](https://github.com/mgrimace/rewards-dashboard/releases/tag/v2.4.0)（含 v2.3.0 全部改动），中文界面与日志翻译全量保留并适配新增文案。配套脚本 [Microsoft-Rewards-Script-Ch `5.0.0-ch.12`](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/releases)。
