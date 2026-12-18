@@ -758,7 +758,8 @@ export function translateLogMessage(message, localeId) {
   if (localeId !== "zh-CN") return message;
 
   // 已经是中文的行（机器人侧的中文摘要）只处理其中的英文标签/取值，避免二次处理
-  if (/[\u4e00-\u9fa5]/.test(message)) return localizeCounts(translateMixedValues(message));
+  if (/[\u4e00-\u9fa5]/.test(message))
+    return localizeIdentifiers(localizeCounts(translateMixedValues(message)));
 
   const parts = splitSegments(String(message));
   let changed = false;
@@ -781,14 +782,16 @@ export function translateLogMessage(message, localeId) {
   // 配置覆盖行（`.workers.doPunchCards = [set]`）没有短语也没有字段，
   // 只有末尾的标记需要中文化，因此单独判断一次。
   const hasMarker = /\[set\]|\(forced\)/.test(message);
-  if (!changed && !hasMarker) return message;
+  if (!changed && !hasMarker) return localizeIdentifiers(message);
 
   // 配置覆盖那类标记顺手中文化（键名本身保持原样，见 docs/i18n.md 的术语约定）
-  return localizeCounts(
-    parts
-      .join(" | ")
-      .replace(/\[set\]/g, "[已设置]")
-      .replace(/\(forced\)/g, "（强制）"),
+  return localizeIdentifiers(
+    localizeCounts(
+      parts
+        .join(" | ")
+        .replace(/\[set\]/g, "[已设置]")
+        .replace(/\(forced\)/g, "（强制）"),
+    ),
   );
 }
 
@@ -1321,3 +1324,224 @@ Object.assign(VALUES, {
   punchcard: "打卡任务",
   apppromotion: "应用推广",
 });
+
+// ══════════════════════════════════════════════════════════════════
+// ch.12 补译（2026-12-18 真实日志跑出来的剩余英文）
+//   1) 字段 / 取值 / 片段 / 句式补全
+//   2) 任务 ID（offerId）→ 中文任务名
+//   3) 活动 / worker 机器名（doClaimBonusPoints 等）→ 中文
+// ══════════════════════════════════════════════════════════════════
+
+Object.assign(FIELDS, {
+  source: "来源", // 修正前面被后写词条覆盖成「词源」的字段名
+  bing: "Bing 搜索",
+  surface: "界面",
+  nextSurface: "下一界面",
+  matchedBy: "匹配方式",
+  renderedOfferIds: "已渲染任务ID",
+  roots: "根选择器",
+  timeoutMs: "超时毫秒",
+  selector: "选择器",
+  containers: "容器数",
+  remainingMs: "剩余毫秒",
+  step: "步骤",
+  scrollTop: "滚动位置",
+  distance: "距离",
+  children: "子项数",
+  scroll: "滚动方式",
+  pointProgress: "积分进度",
+  reportedCredits: "已上报积分",
+  balanceDelta: "余额变化",
+  check: "检查",
+  expiredCookiesRemoved: "已清理过期Cookie",
+  complete: "已完成",
+});
+
+Object.assign(VALUES, {
+  true: "是",
+  false: "否",
+  "true (forced)": "是（强制）",
+  unconfirmed: "未确认",
+  interrupted: "已中断",
+  "offer ID": "任务 ID",
+  "destination URL": "目标链接",
+  direct: "直接",
+  flyout: "浮出面板",
+  earn: "任务页",
+  bingapp: "Bing 应用",
+  "rewards-api": "奖励接口",
+  "node-http": "Node 内置 HTTP",
+  "page-model": "页面模型",
+  "unknown->unknown": "未知→未知",
+  "offer-not-confirmed": "任务未确认",
+  "offer not confirmed": "任务未确认",
+  "no-claimable-bonus": "没有可领取的奖励",
+  "perk-unavailable": "特权不可用",
+  "offer-not-present": "任务未提供",
+  "app-data-loaded": "应用数据已加载",
+  "already-complete": "已完成",
+  "quota-available": "配额可用",
+  "no-protection-days": "无可用保护天数",
+  "n/a": "无",
+  UrlReward: "链接奖励",
+  SearchOnBing: "Bing 搜索",
+  DailyCheckIn: "每日签到",
+  ReadToEarn: "阅读赚积分",
+});
+
+Object.assign(SEGMENTS, {
+  "no claimable bonus": "没有可领取的奖励",
+});
+
+PHRASES.push(
+  ["Matched rendered card", "匹配到已渲染卡片"],
+  ["GhostCursor click sent", "GhostCursor 已发送点击"],
+  ["Quest snapshot", "打卡任务快照"],
+  ["Locating rendered card", "定位已渲染卡片"],
+  ["Jumping directly to matched card", "直接跳转到匹配卡片"],
+  ["Checking rendered surface", "检查已渲染界面"],
+  ["Rendered surface has no usable card", "已渲染界面没有可用卡片"],
+  ["Using rendered earn fallback", "使用已渲染任务页回退"],
+  ["Clicking rendered Rewards card", "点击已渲染奖励卡片"],
+  ["Offer verification", "任务验证"],
+  ["Browser card verified", "浏览器卡片已验证"],
+  ["Card scroll containers ready", "卡片滚动容器就绪"],
+  ["Jumping to check lazy cards", "跳转检查懒加载卡片"],
+  [
+    "Card not matched in the DOM; checking lazy content with instant scroll jumps",
+    "DOM 中未找到卡片，改用即时滚动检查懒加载内容",
+  ],
+  ["Nothing to claim", "没有可领取的积分"],
+  ["skip (quota unavailable)", "跳过（配额不可用）"],
+  ["skip (complete, {n}/{n})", "跳过（已完成，{n}/{n}）"],
+  ["Run completed with incomplete activities.", "运行完成，但存在未完成的任务。"],
+);
+
+// 新增 PHRASES 之后必须重建编译缓存
+COMPILED.length = 0;
+for (const [pattern, zh] of PHRASES) COMPILED.push({ ...compile(pattern), zh });
+
+// 任务 ID（offerId）→ 中文任务名：offerId=、Parsed offer ids 列表等所有位置
+const OFFER_NAMES = {
+  WW_pcparent_RewardsApp_weekly_Exclusive_Decw3_2026_punchcard:
+    "奖励应用每周专属打卡（2026年12月第3周）",
+  ENWW_pcparent_FY27_BingMonthlyPC_Dec_punchcard: "Bing 电脑端月度打卡（FY27·12月）",
+  ZHstar_Rewards_DailyGlobalOffer_Evergreen_Monday: "每日全球任务·周一（常驻）",
+  ZHstar_Rewards_DailyGlobalOffer_Evergreen_Thursday: "每日全球任务·周四（常驻）",
+  ZHstar_Rewards_DailyGlobalOffer_Evergreen_Tuesday: "每日全球任务·周二（常驻）",
+  WW_Bing_Campaign_v5_Sweeps_AnnounceIW_banner: "Bing 抽奖活动 v5 公告横幅",
+  WW_Bing_Campaign_v5_Sweeps_InstantWin_banner: "Bing 抽奖活动 v5 即时开奖横幅",
+  WW_Rewards_DRW_Hero_Banner_202610: "奖励主页主横幅（2026-10）",
+  WW_Rewards_Campaign_RAF_Engagement_20250926_2: "推荐好友互动活动（2025-09-26）之二",
+  eligibility_edgeBarChrome_100points_202507: "Edge 边栏 100 积分（2025-07）",
+  Gamification_DailySet_ZHCN_20261218_Child1: "每日任务（2026-12-18）第 1 项",
+  Gamification_DailySet_ZHCN_20261218_Child2: "每日任务（2026-12-18）第 2 项",
+  Gamification_DailySet_ZHCN_20261218_Child3: "每日任务（2026-12-18）第 3 项",
+  Gamification_Sapphire_DailyCheckIn: "每日签到（蓝宝石）",
+  ENUS_readarticle3_30points: "阅读文章 3 篇（30 积分）",
+};
+
+// 活动 / worker 机器名 → 中文
+const ACTIVITY_NAMES = {
+  doClaimBonusPoints: "领取奖励积分",
+  doEnsureStreakProtection: "确保连续保护",
+  doActivateSearchPerk: "激活搜索特权",
+  doDailyCheckIn: "每日签到",
+  doDailySet: "每日任务",
+  doMorePromotions: "更多推广任务",
+  doPunchCards: "打卡任务",
+  doAppPromotions: "应用推广任务",
+  doDesktopSearch: "桌面搜索",
+  doMobileSearch: "移动搜索",
+  doBonusSearches: "额外搜索",
+  doReadToEarn: "阅读赚积分",
+  "more-promotions": "更多推广任务",
+  "mobile-search-quota": "移动端搜索配额",
+  "desktop-search-quota": "桌面端搜索配额",
+  "daily-check-in": "每日签到",
+  "read-to-earn": "阅读赚积分",
+  "app-data": "应用数据",
+};
+
+// 句式修正（在标识符替换之前执行，保证整句命中）
+const CH12_FIXES = [
+  [
+    /doClaimBonusPoints always claims through the API in both modes\./g,
+    "领取奖励积分在两种模式下始终通过 API 领取。",
+  ],
+  [/doDailyCheckIn, doAppPromotions\./g, "每日签到、应用推广任务。"],
+  [/More promotions \(([^)]*)\): offer not confirmed/g, "更多推广任务（$1）：任务未确认"],
+  [/Ntfy delivery failed \(HTTP (\d+)\)\./g, "Ntfy 通知发送失败（HTTP $1）。"],
+  [/Run started\. Waiting for completion…/g, "运行已开始，等待完成…"],
+  [
+    /Live state: memory-only; completed summaries: config\/run-history\.json/g,
+    "实时状态：仅内存；已完成摘要：config/run-history.json",
+  ],
+  [/\bconfig writes: on\b/g, "配置写入：开启"],
+  [/\bschedule writes: on\b/g, "调度写入：开启"],
+  [/\bsession deletion: account-scoped\b/g, "会话清理：按账号隔离"],
+  [/Auth: shared token required \(API_TOKEN\)/g, "鉴权：需要共享令牌（API_TOKEN）"],
+  [/CORS origin: \*/g, "CORS 来源：*"],
+  [
+    /microsoft-rewards-script control API listening on (http:\/\/\S+)(?: \(headless - no UI\))?/g,
+    "微软奖励脚本控制接口监听于 $1（无界面模式）",
+  ],
+  [/\bLaunch command: /g, "启动命令："],
+  [
+    /Control API requested stop; closing sessions and flushing output/g,
+    "控制接口请求停止；正在关闭会话并刷新输出",
+  ],
+  [/dailyset:(\d+\/\d+)/g, "每日任务：$1"],
+  [/bingapp:(\d+\/\d+)/g, "Bing 应用：$1"],
+  [/领取奖励积分 在两种模式下/g, "领取奖励积分在两种模式下"],
+  [/每日签到、应用推广任务。 这些任务/g, "每日签到、应用推广任务。这些任务"],
+  [/(\.\w[\w.]* = )true\b/g, "$1是"],
+  [/(\.\w[\w.]* = )false\b/g, "$1否"],
+];
+
+// [RUN-PLAN] 调试 JSON 里的说明文字（仅 5 句，整句替换）
+const RUN_PLAN_TEXT = [
+  [
+    "Signs in first. Retains its browser for rendered Rewards tasks; closes when browser work finishes",
+    "先登录；为已渲染奖励任务保留浏览器，浏览器工作完成后关闭",
+  ],
+  [
+    "Opens after desktop work and browser cleanup when needed. Retains its browser for rendered Rewards tasks; closes when browser work finishes",
+    "在桌面端任务完成并按需清理浏览器后打开；为已渲染奖励任务保留浏览器，浏览器工作完成后关闭",
+  ],
+  ["Unavailable until authenticated Rewards data is read", "读取到已认证的奖励数据前不可用"],
+  ["Next run; restart the API for its environment settings", "下次运行时生效；环境设置需重启接口"],
+  ["rendered Rewards tasks", "已渲染奖励任务"],
+];
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// 已翻译中文句子里偶尔仍以英文出现的取值/数据源名
+const LITERAL_NAMES = {
+  "rewards-api": "奖励接口",
+  "node-http": "Node 内置 HTTP",
+  "page-model": "页面模型",
+};
+// 长的先替换，避免短名吃掉长名
+const IDENT_REPLACERS = Object.entries({ ...OFFER_NAMES, ...ACTIVITY_NAMES, ...LITERAL_NAMES })
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([id, zh]) => ({
+    // 前面不能紧挨字母/数字/下划线/连字符/点：`.workers.doPunchCards` 这类配置键名保持原样
+    re: new RegExp(`(?<![A-Za-z0-9_.-])${escapeRe(id)}(?![A-Za-z0-9_-])`, "g"),
+    zh,
+  }));
+
+/**
+ * 渲染后的最后一步：把任务 ID / 活动名换成中文，并处理 `(skip)` 等尾巴。
+ * 未收录的 ID / 机器名保持原样（上游新增任务时不会乱翻）。
+ */
+function localizeIdentifiers(text) {
+  if (!text) return text;
+  let out = String(text);
+  for (const [re, zh] of CH12_FIXES) out = out.replace(re, zh);
+  for (const [en, zh] of RUN_PLAN_TEXT) out = out.split(en).join(zh);
+  for (const { re, zh } of IDENT_REPLACERS) out = out.replace(re, zh);
+  // 「UrlReward」这类引号里的枚举值走 VALUES
+  out = out.replace(/「([A-Za-z][\w-]*)」/g, (m, w) => VALUES[w] ?? m);
+  out = out.replace(/\(skip\)/g, "（跳过）");
+  return out;
+}

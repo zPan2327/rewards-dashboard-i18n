@@ -13,6 +13,15 @@
 - **顶部裁剪旧行时保持阅读位置**：实时插入超过 3000 行裁掉最旧行时，按被裁行高补偿 `scrollTop`。
 - Service Worker 缓存版本 `v21` → `v22`，确保客户端拿到新版日志页脚本。
 
+### 日志翻译补全（按 2026-12-16～18 真实脚本日志逐行核对）
+
+- **任务 ID 中文化**：`offerId=…`、`Parsed offer ids` 列表里的任务 ID 渲染成中文任务名（如 `ENWW_pcparent_FY27_BingMonthlyPC_Dec_punchcard` → 「Bing 电脑端月度打卡（FY27·12月）」）；列表里的 `(skip)` → 「（跳过）」。未收录的新任务 ID 保持原样。
+- **活动 / worker 名中文化**：`doClaimBonusPoints`（领取奖励积分）、`doEnsureStreakProtection`（确保连续保护）、`doActivateSearchPerk`（激活搜索特权）、`more-promotions`、`daily-check-in`、`read-to-earn` 等 18 个机器名在日志任意位置（行首、`activity=`、句子中）都显示中文；配置覆盖行的键名（`.workers.doPunchCards`）保持原样。
+- **ch.12 新调试句式补齐**：`Matched rendered card`、`GhostCursor click sent`、`Quest snapshot`、`Locating rendered card`、`Checking rendered surface`、`Offer verification`、`Browser card verified`、`Card scroll containers ready`、`Jumping to check lazy cards` 等卡片渲染/验证日志整句中文化；`skip (quota unavailable)` / `skip (complete, 60/60)`、`no claimable bonus`、`Nothing to claim` 等尾部短语补译。
+- **字段与取值**：修正 `source` 被后写词条覆盖成「词源」的问题（恢复「来源」）；补齐 `matchedBy`、`pointProgress`、`reportedCredits`、`balanceDelta`、`roots`、`timeoutMs`、`selector`、`containers`、`step`、`scrollTop`、`distance` 等字段及 `interrupted`、`offer-not-confirmed`、`n/a` 等取值。
+- **其他句式**：`Run completed with incomplete activities.`、`Ntfy delivery failed (HTTP 502).`、`Run started. Waiting for completion…`、`Live state: …`、`Auth: shared token required (API_TOKEN) | CORS origin: *`、`Launch command: …`、`Control API requested stop; …`、`[RUN-PLAN]` JSON 内 5 句说明文字。
+- 新增 `test/logs-ch12-i18n.test.js` 回归；`npm test` 35/35 通过，`npm run i18n:check` 通过。
+
 ## v2.4.0-i18n.1 — 2026-12-18
 
 同步上游 [mgrimace/rewards-dashboard v2.4.0](https://github.com/mgrimace/rewards-dashboard/releases/tag/v2.4.0)（含 v2.3.0 全部改动），中文界面与日志翻译全量保留并适配新增文案。配套脚本 [Microsoft-Rewards-Script-Ch `5.0.0-ch.12`](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/releases)。

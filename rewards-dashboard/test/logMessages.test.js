@@ -129,7 +129,7 @@ test("短语里的 {rest} 尾巴也要翻（遇到句号再切一次）", async 
     "App-only API exceptions enabled in browser mode: doDailyCheckIn, doAppPromotions. These workers still obtain an app access token and use the Microsoft Rewards app-platform API.",
     "zh-CN",
   );
-  assert.ok(out.startsWith("浏览器模式下仅走 API 的任务例外：doDailyCheckIn"), out);
+  assert.ok(out.startsWith("浏览器模式下仅走 API 的任务例外：每日签到、应用推广任务"), out);
   assert.ok(out.includes("这些任务仍会获取应用访问令牌"), out);
   assert.ok(!out.includes("These workers"), out);
 });
