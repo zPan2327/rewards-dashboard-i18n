@@ -89,14 +89,16 @@ per-version changes: [script-side CHANGELOG](https://github.com/zPan2327/Microso
 
 ## Feature overview
 
-- **Overview**: run status, point totals (toggle points / estimated value), estimated time remaining, account timeline and heat map; selecting a server filters the overview to it, while all servers are combined.
-- **Accounts**: bulk run, expand state (collapsed / expand activities / expand everything, remembered), per-day activity status and point detail, streak board.
-- **Logs**: SSE push plus a 10-second polling fallback; filter by level and keyword, pausable auto-scroll; reading old logs no longer yanks you to the bottom, and a "jump to latest" button sits at the bottom; load, download and clear.
-- **Runs**: daily-points chart (14 / 30 / 90 days) and a run history table (status, duration, accounts, points, script version).
-- **Schedule**: cron expressions and presets, account selection, auto-run toggle, plus time zone and next/last run state.
-- **Config**: options not applicable to the detected bot version are greyed out (`v5 only` / `v4 only`); "show details" can reveal sensitive config; the Webhooks group can set a points goal alert.
-- **Diagnostics**: session management and error snapshots (error.txt / DUMP.HTML); the first error line is translated while stack traces stay intact.
-- **Connections**: manage multiple Control APIs with independent accounts, history, schedules and controls; edit / test / disable / export / remove; each server can store a currency and points conversion rate, and stored tokens use a two-step delete confirmation.
+- **Overview**: stat cards (accounts tracked, combined balance, last run, accounts in error, schedule), run progress and account rows; combined balance / last gain toggle between points and estimated value (using each server's currency and conversion rate); estimated time remaining appears once at least three comparable runs are available; selecting a server filters the overview to it, while **All servers** combines them.
+- **Accounts**: configured accounts merged with what logs observed (current balance, daily accumulation bars, today's gain, success/error state, streak and protection days, plus a details drawer with slot, geo, language, TOTP, recovery email, proxy and lifetime collected); bulk run and expand state (collapsed / expand activities / expand everything, remembered); option to include removed and disabled servers to browse retained history (removal clears that connection's URL and token); accounts live in the bot's `.env`, this tab only reports them.
+- **Logs**: SSE push plus a 10-second polling fallback; server / level filters, keyword search, pause (buffers while paused), pausable auto-scroll, load more, download, clear; reading old logs no longer yanks you to the bottom, and a "jump to latest" button sits at the bottom; removed or disabled servers only keep the dashboard's parsed activity, not full upstream logs.
+- **Runs**: daily-points chart (14 / 30 / 90 days), server-filtered run history table (status, duration, accounts, points, script version) with **Load older runs** / **Show all recorded runs**; expandable process-exit records from enabled APIs (exits that existed only in a removed upstream API are unavailable).
+- **Schedule**: the dashboard's own cron (presets, live-validated cron field and description, account exclusions, missed-run recovery, "skip if already running", next/last run times and last result); with Docker you can also choose the bot container's Docker cron (requires `API_ALLOW_SCHEDULE_WRITE=true` on the bot side).
+- **Config**: options not applicable to the detected bot version are greyed out (`v5 only` / `v4 only`); quick toggles plus a raw JSON editor; saving sends a PATCH of only the fields you changed, so redacted secrets are never overwritten and editing a redacted field is refused with an explanation; bot validator errors come back inline; the Webhooks group can set a points goal alert (keeps alerting until you raise or clear the goal).
+- **Diagnostics**: session management (clear an account's session data when login fails) and error snapshots (error.txt / DUMP.HTML); the first error line is translated while stack traces stay intact.
+- **Connections**: manage multiple Control APIs with independent accounts, history, schedules and controls; edit / test / disable / export / remove; each server can store a currency, reward cost and worth (rate calculated automatically) or a points-per-unit rate, used for Overview estimates; stored tokens use a two-step delete confirmation; export a single-server backup `dashboard-single-server-*.sqlite` for rollback (backups can contain sensitive history).
+
+The control strip is always visible above the tabs: **Start**, **Stop**, **Restart**, plus **Force stop** and **Shut down API** in the ⋮ menu. Login approval codes pop up at the top of the page as soon as they appear in the logs, with a countdown.
 
 ---
 
@@ -189,6 +191,35 @@ Both containers must be able to reach each other: put them on the same Docker ne
 (this project's `compose.yaml` already joins the external `rewards` network), or copy the
 service into the bot's own `compose.yaml` — see
 [`sample-stack-compose.yaml`](./sample-stack-compose.yaml).
+
+---
+
+## Dashboard authentication
+
+Browser login is controlled by `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`: Basic Auth is enabled only when **both** are non-empty. Leave either one empty to open the dashboard without a login prompt (this does not disable the token check between the dashboard and the Control API — each saved connection token must still match its `API_TOKEN`).
+
+> [!CAUTION]
+> Connection tokens, webhook secrets and similar values are stored unencrypted in SQLite (`data/dashboard.sqlite`). Protect `data/`, `.env`, the Docker host and backups; always enable dashboard login when it is reachable by others.
+
+---
+
+## Bare-metal quick start (optional)
+
+Requires Node **22.13+** (uses the built-in `node:sqlite`); the dashboard has no third-party npm dependencies.
+
+```bash
+# in the bot repo
+API_TOKEN=some-long-random-string node scripts/api/server.js
+
+# in the dashboard (CONTROL_API_TOKEN must equal the bot's API_TOKEN)
+cd rewards-dashboard
+cp env.example .env       # initial CONTROL_API_URL + CONTROL_API_TOKEN
+npm start                 # http://localhost:8890
+```
+
+> [!NOTE]
+> The initial `.env` connection is imported once as **Default Server**; manage later changes in **Connections**.
+> Stop the old dashboard before upgrading: migration writes a `dashboard-before-multiserver-*.sqlite` backup in the data directory, and custom schemas may need manual migration.
 
 ---
 
@@ -298,6 +329,47 @@ Full write-up: **[docs/parser-zh.md](./docs/parser-zh.md)** (Chinese).
 
 When updating the bundled icons, overwrite `public/vendor/phosphor/` with the `style.css`
 and `Phosphor.woff2` of the same version.
+
+---
+
+## Runtime architecture
+
+- **One SSE connection per enabled server, fanned out by the dashboard**: each Control API has its own stream, `Last-Event-ID` cursor and reconnect backoff; the browser holds one stream and the dashboard associates events with their originating server.
+- **Two data paths**: log lines go to the browser live *and* through the parser into SQLite (`lib/store.js`). The API keeps a 2,000-line in-memory buffer that dies with the process; the dashboard's point history, run records, activity and schedules survive restarts of both.
+- **Live points**: the bot prints its balance and every gain, and the API folds those lines into a running tally (`GET /points`), so the Overview shows points climbing during a run; when an account finishes, the live tally is replaced by the authoritative `ACCOUNT-END` numbers.
+- **Separate authentication layers**: each connection token is sent only from the dashboard to its Control API as a Bearer token; browser access uses the optional `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` pair.
+- **No third-party frontend dependencies**: charts are hand-rolled inline SVG (`public/charts.js`) reading CSS variables, so they follow the theme and work offline.
+
+---
+
+## Environment
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `CONTROL_API_URL` | — | Initial connection URL; legacy database fallback is `http://microsoft-rewards-script:3010` |
+| `CONTROL_API_TOKEN` | — | Initial connection token; ignored after migration |
+| `DASHBOARD_USERNAME` | — | Optional Basic-auth username; auth is enabled only when username and password are set |
+| `DASHBOARD_PASSWORD` | — | Optional Basic-auth password; leave either credential empty to disable login |
+| `PORT` | `8890` | Dashboard listen port |
+| `TZ` | `UTC` | Buckets points into days and evaluates cron — set it (e.g. `Asia/Shanghai`) |
+| `DASHBOARD_TITLE` | `Microsoft Rewards` | Header title |
+| `POLL_MS` | `5000` | Status poll interval in ms (logs are streamed, not polled) |
+| `LOG_REPLAY` | `300` | Log lines to replay when the stream connects |
+| `DATA_DIR` | `./data` | Where `dashboard.sqlite` lives (the only folder anything writes to); `/data` in Docker |
+
+---
+
+## Troubleshooting
+
+> [!TIP]
+> You can show/hide email accounts (e.g. for screenshots) with the Show/Hide Email Addresses toggle on the bottom-right page footer.
+
+- **"Control API unreachable"**: the dashboard cannot open a TCP connection. Check the URL in Connections. In Docker, `localhost` means the dashboard's own container: use the API's service name, or `host.docker.internal` with `extra_hosts`.
+- **"Control API rejected our token"**: replace the connection token with the Control API's `API_TOKEN`.
+- **No browser login prompt**: both `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` must be non-empty; authentication is disabled when either is empty.
+- **Saving config returns 403**: the Control API was started without `API_ALLOW_CONFIG_WRITE=true`.
+- **Daily bars roll over at the wrong time**: `TZ` is not set.
+- **A scheduled run did not fire**: check the Schedule tab's missed-run policy, excluded accounts and "Last result"; points goal alerts also require the webhook log filter enabled in whitelist mode.
 
 ---
 
