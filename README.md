@@ -27,25 +27,25 @@
 
 脚本 `5.0.0-ch.12` + 仪表盘 `v2.4.0-i18n.1` 的实机截图（深色模式、简体中文）：
 
-| 账号（活动状态 / 展开状态） | 定时任务 |
+| 总览（积分 / 估值切换、多服务器过滤） | 账号（活动状态 / 展开状态） |
 | --- | --- |
-| ![账号](./docs/Screenshot-accounts.png) | ![定时任务](./docs/Screenshot-schedule.png) |
-
-| 连接（多服务器） | 配置 |
-| --- | --- |
-| ![连接](./docs/Screenshot-connections.png) | ![配置](./docs/Screenshot-config.png) |
+| ![总览](./docs/Screenshot-overview.png) | ![账号](./docs/Screenshot-accounts.png) |
 
 | 日志 | 运行（每日积分与历史） |
 | --- | --- |
 | ![日志](./docs/Screenshot-logs.png) | ![运行](./docs/Screenshot-runs.png) |
 
-| 诊断 |
+| 定时任务 | 连接（多服务器 / 积分估值） |
+| --- | --- |
+| ![定时任务](./docs/Screenshot-schedule.png) | ![连接](./docs/Screenshot-connections.png) |
+
+| 诊断（会话与错误快照） | 验证码弹窗（6 位 TOTP / 邮箱） |
+| --- | --- |
+| ![诊断](./docs/Screenshot-diagnostics.png) | ![验证码](./docs/Screenshot-verification-code.png) |
+
+| 配置（完整配置页，长图） |
 | --- |
-| ![诊断](./docs/Screenshot-diagnostics.png) | 
-| 验证码弹窗（6 位 TOTP / 邮箱） |
-| ![验证码](./docs/Screenshot-verification-code.png) |
-
-
+| ![配置](./docs/Screenshot-config.png) |
 
 ### 配套脚本（推荐）
 

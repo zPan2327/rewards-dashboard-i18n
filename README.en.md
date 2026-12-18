@@ -53,22 +53,25 @@ authentication and data structures are unchanged.
 Real screenshots of script `5.0.0-ch.12` + dashboard `v2.4.0-i18n.1` (dark theme,
 Simplified Chinese):
 
-| Accounts (activity status / expand state) | Schedule |
+| Overview (points / value toggle, multi-server filter) | Accounts (activity status / expand state) |
 | --- | --- |
-| ![Accounts](./docs/Screenshot-accounts.png) | ![Schedule](./docs/Screenshot-schedule.png) |
-
-| Connections (multi-server) | Config |
-| --- | --- |
-| ![Connections](./docs/Screenshot-connections.png) | ![Config](./docs/Screenshot-config.png) |
+| ![Overview](./docs/Screenshot-overview.png) | ![Accounts](./docs/Screenshot-accounts.png) |
 
 | Logs | Runs (daily points and history) |
 | --- | --- |
 | ![Logs](./docs/Screenshot-logs.png) | ![Runs](./docs/Screenshot-runs.png) |
 
-| Diagnostics | Verification code dialog (6-digit TOTP / email) |
+| Schedule | Connections (multi-server / points value) |
+| --- | --- |
+| ![Schedule](./docs/Screenshot-schedule.png) | ![Connections](./docs/Screenshot-connections.png) |
+
+| Diagnostics (sessions and error dumps) | Verification code dialog (6-digit TOTP / email) |
 | --- | --- |
 | ![Diagnostics](./docs/Screenshot-diagnostics.png) | ![Verification code](./docs/Screenshot-verification-code.png) |
 
+| Config (full config page, tall screenshot) |
+| --- |
+| ![Config](./docs/Screenshot-config.png) |
 
 ### Companion script (recommended)
 
