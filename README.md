@@ -9,7 +9,7 @@
 
 如果这个项目对你有用，欢迎点个 **Star** ⭐，这是继续维护的最大动力。
 
-[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard) 的**简体中文 / 多语言（i18n）分支**，当前基线为上游 **v2.2.0**。
+[`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard) 的**简体中文 / 多语言（i18n）分支**，当前基线为上游 **v2.4.0**。
 
 在原版基础上加入了一套完整、可长期跟随上游更新的国际化方案：
 
@@ -21,11 +21,11 @@
 - 内置**四个自检工具**：`i18n-check`（字典与占位符）、`bot-i18n-check`（机器人源码覆盖）、`i18n-audit`（三层审计 + 同词异译）、`i18n-shadow-check`（兜底模板是否吞掉专用译文），同步上游后一眼看出差异；
 - **另外独立维护了一处 `lib/parser.js` 的中文日志解析补丁**，让总览页能正确解析中文日志（与本仓库的 i18n 无关）：见 [docs/parser-zh.md](./docs/parser-zh.md)。
 
-上游 v2.2.0 的全部功能（多服务器连接、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览、移动端布局）均已保留，除语言相关与上述解析补丁外，不改接口、鉴权与数据结构。
+上游 v2.4.0 的全部功能（多服务器连接、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览、移动端布局，以及 v2.3.0 / v2.4.0 新增的积分估值与货币换算、剩余时间估算、多服务器总览过滤、积分目标提醒、调度器补跑修复）均已保留并完成中文化，除语言相关与上述解析补丁外，不改接口、鉴权与数据结构。
 
 ### 界面预览
 
-脚本 `5.0.0-ch.12` + 仪表盘 `v2.2.0-i18n.14` 的实机截图（深色模式、简体中文）：
+脚本 `5.0.0-ch.12` + 仪表盘 `v2.4.0-i18n.1` 的实机截图（深色模式、简体中文）：
 
 | 账号（活动状态 / 展开状态） | 定时任务 |
 | --- | --- |
@@ -57,7 +57,7 @@
 | [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) | 自动化脚本：中国热搜查询源、微信推送、中文运行摘要；日志正文保持英文原文 |
 | **rewards-dashboard-i18n**（本仓库） | 仪表盘：界面与日志的中文化（展示层字典，不改数据） |
 
-当前配套版本：脚本 `5.0.0-ch.12` ↔ 仪表盘 `v2.2.0-i18n.14`。安装步骤见
+当前配套版本：脚本 `5.0.0-ch.12` ↔ 仪表盘 `v2.4.0-i18n.1`。安装步骤见
 [脚本侧 README](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/README.md)，
 逐版本变化见[脚本侧 CHANGELOG](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/CHANGELOG.md)。
 
@@ -65,14 +65,14 @@
 
 ## 功能一览
 
-- **总览**：运行状态、积分统计、账号时间轴与热力图；「连接」页可切换不同服务器。
+- **总览**：运行状态、积分统计（可在积分 / 估算价值间切换）、预计剩余时间、账号时间轴与热力图；顶部选择具体服务器时只统计该服务器，选择「所有服务器」时合并展示。
 - **账号**：批量运行、展开状态（收起 / 展开活动状态 / 全部展开，可记忆）、逐日活动状态与积分明细、连续打卡看板。
 - **日志**：SSE 推送 + 10 秒轮询兜底；按级别 / 关键词筛选，自动滚动可暂停；翻看旧日志不会被轮询拽底，底部有「回到最新」按钮；支持加载、下载、清空。
 - **运行**：每日积分图表（14 / 30 / 90 天），历史运行表格（状态、耗时、账号数、积分、脚本版本）。
 - **定时任务**：cron 表达式与常用预设、账号选择、自动运行开关，并展示时区与下次 / 上次运行状态。
-- **配置**：按机器人版本自动置灰不适用的开关（`v5 only` / `v4 only`）；可开启「显示详情」查看敏感配置。
+- **配置**：按机器人版本自动置灰不适用的开关（`v5 only` / `v4 only`）；可开启「显示详情」查看敏感配置；Webhook 分组可设置积分目标提醒。
 - **诊断**：会话管理、错误快照（error.txt / DUMP.HTML），错误首行翻译、堆栈原样保留。
-- **连接**：管理多台 Control API，各自独立的账号、历史、定时任务与控制；支持编辑 / 测试 / 停用 / 导出 / 移除。
+- **连接**：管理多台 Control API，各自独立的账号、历史、定时任务与控制；支持编辑 / 测试 / 停用 / 导出 / 移除；可为每个服务器设置货币与积分换算比例，令牌支持二次确认删除。
 
 ---
 
@@ -127,7 +127,8 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 | tag | 说明 |
 | --- | --- |
 | `latest` | 每次都指向最新一次发布 |
-| `v2.2.0-i18n.14` | **当前推荐**：主题文案与选中项汉化、首屏语言防闪（配套脚本 ch.12） |
+| `v2.4.0-i18n.1` | **当前推荐**：同步上游 v2.4.0（积分估值 / 剩余时间 / 多服务器总览过滤 / 积分目标提醒 / 调度器修复）并完成中文化 |
+| `v2.2.0-i18n.14` | 主题文案与选中项汉化、首屏语言防闪（配套脚本 ch.12） |
 | `v2.2.0-i18n.13` | 验证码弹窗与人工干预通知转正（beta 线正式版） |
 | `v2.2.0-i18n.12` | 登录状态枚举与实机日志残留英文补齐（日志 95% / 错误 98%） |
 | `v2.2.0-i18n.11` | 移动端积分回退 / 日志换行与 App 文案修复 |
@@ -136,7 +137,7 @@ docker pull ghcr.io/zpan2327/rewards-dashboard-i18n:latest
 | `v1.3.6-i18n.3` | 更旧：基于上游 v1.3.6，仅供回滚 |
 
 完整 tag 列表见 [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)；
-从 v2.2.0 起每个小版本的变更要点已汇总在 `v2.2.0-i18n.14` 的 Release 说明里。
+从 v2.2.0 起每个小版本的变更要点已汇总在 `v2.4.0-i18n.1` 的 Release 说明里。
 
 ---
 
@@ -162,10 +163,9 @@ environment:
 
 ---
 
-## 升级到 v2.2.0
+## 升级到 v2.4.0
 
-上游 v2.2.0 是大版本：新增多服务器、SQLite 服务器隔离、账号活动表格、邮箱掩码、主题预览和移动端布局。
-本分支已全量合并上游 diff，保留全部中文文案与 `lib/parser.js` 解析补丁；数据库会在首次启动时自动迁移并备份。
+上游 v2.4.0（含 v2.3.0）新增积分估值与货币换算、预计剩余时间、多服务器总览过滤、积分目标提醒，并修复调度器补跑。本分支已全量合并上游 v2.2.0 → v2.4.0 的改动，保留全部中文文案与 `lib/parser.js` 解析补丁；首次启动会自动为 `dashboard_connections` 补充货币与积分比例等新列，并照常备份。
 
 ```bash
 git pull
@@ -173,7 +173,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.2.0-i18n.14` 后 `docker compose up -d`。
+用 GHCR 镜像时，把 `compose.yaml` 的 `image:` 指向 `v2.4.0-i18n.1` 后 `docker compose up -d`。
 仪表盘数据（`./data`）与 `CONTROL_API_URL` / `CONTROL_API_TOKEN` 不需要改。
 
 ---
@@ -267,7 +267,7 @@ grep -c "开始处理账户" rewards-dashboard/lib/parser.js    # 输出 0 就�
 ```bash
 git remote add upstream https://github.com/mgrimace/rewards-dashboard.git
 git fetch upstream --tags
-git merge upstream/<新tag>          # 当前基线 v2.2.0，上游提交是真正的祖先
+git merge upstream/<新tag>          # 当前基线 v2.4.0，上游提交是真正的祖先
 
 cd rewards-dashboard
 node tools/i18n-check.mjs

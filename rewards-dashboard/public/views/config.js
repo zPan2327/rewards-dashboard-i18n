@@ -1,5 +1,6 @@
 import * as U from "../util.js";
 import { api } from "../api.js";
+import { findGoal, withGoal, goalAction, goalButtonLabel } from "../pointsGoal.js";
 
 import { applyI18n, hasKey, t, tp } from "../i18n/index.js";
 
@@ -800,7 +801,7 @@ function renderSettings() {
         <div class="acc-detail-group">
             <h3 class="acc-detail-group-title">${U.escapeHtml(t(title))}</h3>
             ${toggles.length ? `<div class="switch-grid">${toggles.map(switchHtml).join("")}</div>` : ""}
-            ${title === "config.group.webhooks" ? webhookFilterTipHtml() : ""}
+            ${title === "config.group.webhooks" ? webhookFilterTipHtml() + pointsGoalHtml() : ""}
             ${fields
           ? `<div class="field-grid">${Object.entries(fields)
             .map(([path, def]) => fieldHtml(path, def))
@@ -997,6 +998,47 @@ function webhookFilterTipHtml() {
         </p>`;
 }
 
+const GOAL_FILTER_PATH = "webhook.webhookLogFilter";
+
+function pointsGoalHtml() {
+  const filter = getDeep(loaded, GOAL_FILTER_PATH) || {};
+  const current = findGoal(filter.regexPatterns);
+  const blacklist = filter.mode === "blacklist";
+  let status = "";
+  if (blacklist) {
+    status = t("config.goal.status.blacklist");
+  } else if (current && filter.enabled === false) {
+    status = t("config.goal.status.filterOff");
+  } else if (current) {
+    status = t("config.goal.status.alerting", { goal: current.goal.toLocaleString() });
+  }
+  return `
+        <div class="notice notice--info cfg-tip">
+            <strong>${U.escapeHtml(t("config.goal.heading"))}</strong>
+            ${t("config.goal.desc")}
+            <span class="notice-actions">
+                <input id="cfgGoalInput" class="input cfg-goal-input" type="number" inputmode="numeric" min="1" step="1"
+                    aria-label="${U.escapeAttr(t("config.goal.aria"))}" placeholder="${U.escapeAttr(t("config.goal.placeholder"))}" value="${current ? current.goal : ""}" ${blacklist ? "disabled" : ""}>
+                <button type="button" id="cfgGoalSave" class="btn btn-primary btn-small" ${blacklist ? "disabled" : ""}>${U.escapeHtml(current ? t("config.goal.update") : t("config.goal.set"))}</button>
+                ${current ? `<button type="button" id="cfgGoalClear" class="btn btn-small">${U.escapeHtml(t("common.clear"))}</button>` : ""}
+                ${status ? `<span class="notice-sub">${status}</span>` : ""}
+            </span>
+        </div>`;
+}
+
+async function commitGoal(goal) {
+  const filter = getDeep(loaded, GOAL_FILTER_PATH) || {};
+  const patterns = withGoal(filter.regexPatterns, goal);
+  const patch = nest(`${GOAL_FILTER_PATH}.regexPatterns`, patterns);
+  await save(
+    patch,
+    goal == null
+      ? t("config.saveDesc.goalCleared")
+      : t("config.saveDesc.goalSaved", { goal: goal.toLocaleString() }),
+  );
+  afterSave(patch);
+}
+
 function bindFieldEvents(host) {
   host.querySelectorAll("input.input[data-path]").forEach((input) => {
     if (input.disabled) return; // locked/redacted - nothing to bind
@@ -1105,6 +1147,37 @@ function bindFieldEvents(host) {
       }
     });
   });
+
+  const goalInput = U.$("#cfgGoalInput", host);
+  const goalSave = U.$("#cfgGoalSave", host);
+  const goalClear = U.$("#cfgGoalClear", host);
+  const runGoal = async (goal) => {
+    [goalInput, goalSave, goalClear].forEach((el) => el && (el.disabled = true));
+    try {
+      await commitGoal(goal);
+    } catch {
+      // save() already explained why
+      [goalInput, goalSave, goalClear].forEach((el) => el && (el.disabled = false));
+    }
+  };
+  const savedGoal = () =>
+    findGoal(getDeep(loaded, GOAL_FILTER_PATH)?.regexPatterns)?.goal ?? null;
+  goalSave?.addEventListener("click", () => {
+    const action = goalAction(goalInput.value, savedGoal());
+    if (action.type === "invalid") {
+      U.toast(t("config.goal.toast.invalid"), "error");
+      return;
+    }
+    runGoal(action.type === "clear" ? null : action.goal);
+  });
+  // Emptying the field with a goal saved turns the button into "Clear goal".
+  goalInput?.addEventListener("input", () => {
+    if (goalSave) goalSave.textContent = goalButtonLabel(goalInput.value, savedGoal());
+  });
+  goalInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") goalSave?.click();
+  });
+  goalClear?.addEventListener("click", () => runGoal(null));
 
   const tipBtn = U.$("#cfgWebhookFilterTipBtn", host);
   tipBtn?.addEventListener("click", async () => {

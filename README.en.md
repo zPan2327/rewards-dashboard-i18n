@@ -11,7 +11,7 @@ If this project is useful to you, please give it a **Star** ⭐ — it is the bi
 
 A **Simplified Chinese / multilingual (i18n) fork** of
 [`mgrimace/rewards-dashboard`](https://github.com/mgrimace/rewards-dashboard),
-currently based on upstream **v2.2.0**.
+currently based on upstream **v2.4.0**.
 
 On top of the original it adds a complete internationalization layer, built to keep
 following upstream without re-translating anything:
@@ -41,14 +41,16 @@ following upstream without re-translating anything:
   overview tab can read Chinese bot logs (unrelated to i18n): see
   [docs/parser-zh.md](./docs/parser-zh.md).
 
-All upstream v2.2.0 features (multi-server connections, SQLite server isolation, the
-account activity table, e-mail masking, theme preview and the mobile layout) are kept.
-Apart from language work and the parsing patch above, API paths, authentication and data
-structures are unchanged.
+All upstream v2.4.0 features (multi-server connections, SQLite server isolation, the
+account activity table, e-mail masking, theme preview and the mobile layout, plus the
+v2.3.0 / v2.4.0 additions: points-value currency conversion, estimated time remaining,
+multi-server overview filtering, points goal alerts and scheduler recovery) are kept and
+localized. Apart from language work and the parsing patch above, API paths,
+authentication and data structures are unchanged.
 
 ### Screenshots
 
-Real screenshots of script `5.0.0-ch.12` + dashboard `v2.2.0-i18n.14` (dark theme,
+Real screenshots of script `5.0.0-ch.12` + dashboard `v2.4.0-i18n.1` (dark theme,
 Simplified Chinese):
 
 | Accounts (activity status / expand state) | Schedule |
@@ -79,7 +81,7 @@ This repo is the **official companion dashboard** for
 | [Microsoft-Rewards-Script-Ch](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch) | The automation script: China hot-search queries, WeChat push, Chinese run summaries — log bodies stay in the English original |
 | **rewards-dashboard-i18n** (this repo) | The dashboard: Chinese for the UI **and** the logs (presentation-layer dictionary; data untouched) |
 
-Current pairing: script `5.0.0-ch.12` <-> dashboard `v2.2.0-i18n.14`. Install steps:
+Current pairing: script `5.0.0-ch.12` <-> dashboard `v2.4.0-i18n.1`. Install steps:
 [script-side README](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/README.md),
 per-version changes: [script-side CHANGELOG](https://github.com/zPan2327/Microsoft-Rewards-Script-Ch/blob/v5-china/CHANGELOG.md).
 
@@ -87,14 +89,14 @@ per-version changes: [script-side CHANGELOG](https://github.com/zPan2327/Microso
 
 ## Feature overview
 
-- **Overview**: run status, point totals, account timeline and heat map; switch servers from the Connections tab.
+- **Overview**: run status, point totals (toggle points / estimated value), estimated time remaining, account timeline and heat map; selecting a server filters the overview to it, while all servers are combined.
 - **Accounts**: bulk run, expand state (collapsed / expand activities / expand everything, remembered), per-day activity status and point detail, streak board.
 - **Logs**: SSE push plus a 10-second polling fallback; filter by level and keyword, pausable auto-scroll; reading old logs no longer yanks you to the bottom, and a "jump to latest" button sits at the bottom; load, download and clear.
 - **Runs**: daily-points chart (14 / 30 / 90 days) and a run history table (status, duration, accounts, points, script version).
 - **Schedule**: cron expressions and presets, account selection, auto-run toggle, plus time zone and next/last run state.
-- **Config**: options not applicable to the detected bot version are greyed out (`v5 only` / `v4 only`); "show details" can reveal sensitive config.
+- **Config**: options not applicable to the detected bot version are greyed out (`v5 only` / `v4 only`); "show details" can reveal sensitive config; the Webhooks group can set a points goal alert.
 - **Diagnostics**: session management and error snapshots (error.txt / DUMP.HTML); the first error line is translated while stack traces stay intact.
-- **Connections**: manage multiple Control APIs with independent accounts, history, schedules and controls; edit / test / disable / export / remove.
+- **Connections**: manage multiple Control APIs with independent accounts, history, schedules and controls; edit / test / disable / export / remove; each server can store a currency and points conversion rate, and stored tokens use a two-step delete confirmation.
 
 ---
 
@@ -150,7 +152,8 @@ Common tags:
 | tag | Notes |
 | --- | --- |
 | `latest` | Always points at the newest release |
-| `v2.2.0-i18n.14` | **Current recommendation**: localized theme names and selected item, first-paint language flash fix (with script ch.12) |
+| `v2.4.0-i18n.1` | **Current recommendation**: synced upstream v2.4.0 (points value / ETA / multi-server overview filter / points goal alert / scheduler fix) and localized |
+| `v2.2.0-i18n.14` | Localized theme names and selected item, first-paint language flash fix (with script ch.12) |
 | `v2.2.0-i18n.13` | Code-input dialog and human-intervention notifications promoted to stable |
 | `v2.2.0-i18n.12` | Login state enums and the remaining English log lines from real runs (95% / 98% coverage) |
 | `v2.2.0-i18n.11` | Mobile point-claim fallback, log newline and App wording fixes (97% / 92% coverage) |
@@ -160,7 +163,7 @@ Common tags:
 
 The full tag list is on the [Releases](https://github.com/zPan2327/rewards-dashboard-i18n/releases)
 page. Since v2.2.0, the changes of every sub-release are summarized in the
-`v2.2.0-i18n.14` release notes.
+`v2.4.0-i18n.1` release notes.
 
 ---
 
@@ -189,12 +192,13 @@ service into the bot's own `compose.yaml` — see
 
 ---
 
-## Upgrading to v2.2.0
+## Upgrading to v2.4.0
 
-Upstream v2.2.0 is a major release: multi-server, SQLite server isolation, the account
-activity table, e-mail masking, theme preview and a redesigned mobile layout. This fork
-merged the full upstream diff and kept every Chinese string plus the `lib/parser.js`
-patch; the database is migrated automatically with a backup on first start.
+Upstream v2.4.0 (including v2.3.0) adds points-value currency conversion, estimated
+time remaining, the multi-server overview filter, points goal alerts and the scheduler
+recovery fix. This fork merged the full v2.2.0 -> v2.4.0 upstream diff and kept every
+Chinese string plus the `lib/parser.js` patch; on first start the database automatically
+adds the currency and points-rate columns to `dashboard_connections` with a backup.
 
 ```bash
 git pull
@@ -202,7 +206,7 @@ docker compose build --pull
 docker compose up -d
 ```
 
-If you use the GHCR image, point `image:` at `v2.2.0-i18n.14` and run
+If you use the GHCR image, point `image:` at `v2.4.0-i18n.1` and run
 `docker compose up -d`. Dashboard data (`./data`) and `CONTROL_API_URL` /
 `CONTROL_API_TOKEN` need no changes.
 
@@ -304,7 +308,7 @@ The whole point of this fork: **an upstream release must not require re-translat
 ```bash
 git remote add upstream https://github.com/mgrimace/rewards-dashboard.git
 git fetch upstream --tags
-git merge upstream/<new-tag>       # baseline is v2.2.0; upstream is a real ancestor
+git merge upstream/<new-tag>       # baseline is v2.4.0; upstream is a real ancestor
 
 cd rewards-dashboard
 node tools/i18n-check.mjs

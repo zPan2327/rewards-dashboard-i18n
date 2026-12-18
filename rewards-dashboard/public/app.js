@@ -114,6 +114,7 @@ const ctx = {
     return state.status;
   },
   statusFor: (id) => state.statuses.get(id),
+  selectedServer,
   refresh: () => refreshActive(true),
 };
 
@@ -512,6 +513,8 @@ function renderControlStrip() {
     if (run?.accountsTotal)
       bits.push(t("ctl.accounts", { seen: run.accountsSeen || 0, total: run.accountsTotal }));
     if (run?.collected != null) bits.push(t("ctl.points", { points: U.fmtSigned(run.collected) }));
+    const estimate = U.runEstimateLabel(s);
+    if (estimate) bits.push(estimate);
   } else if (outcome) {
     const processed = run?.accountsSeen || run?.totals?.accountsProcessed || run?.accountsTotal;
     if (processed) bits.push(t("ctl.accountsProcessed", { count: processed }));
@@ -727,7 +730,7 @@ async function init() {
     const list = (await api.connections()).connections || [];
     const enabled = list.filter((item) => item.enabled);
     if (!enabled.some((item) => item.id === selectedServer())) selectServer("");
-    if (!selectedServer() && enabled.length === 1) selectServer(enabled[0].id);
+    if (!selectedServer() && list.length === 1 && enabled.length === 1) selectServer(enabled[0].id);
     renderServerSelect(list);
   } catch (error) {
     renderServerSelect([]);
@@ -752,6 +755,7 @@ setInterval(() => {
 // only changes with the clock, not with SSE pushes, so repaint it on a timer.
 setInterval(() => {
   if (state.status?.botRunning) renderControlStrip();
+  currentView()?.onTick?.(ctx);
 }, 15000);
 window.addEventListener("focus", () => refreshActive(true));
 window.addEventListener(
